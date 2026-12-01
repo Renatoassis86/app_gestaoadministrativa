@@ -80,6 +80,15 @@ export default async function PedidosDashboard() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem' }}>
+          <a href="/hub/pedidos/exportar" download style={{
+            display: 'inline-flex', alignItems: 'center', gap: '.4rem',
+            border: '1px solid #86efac', color: '#15803d', background: '#f0fdf4',
+            padding: '.5rem 1rem', borderRadius: 9999,
+            fontSize: '.78rem', fontWeight: 700, textDecoration: 'none',
+            fontFamily: 'var(--font-montserrat, sans-serif)',
+          }}>
+            ⬇ Baixar todos em Excel
+          </a>
           <Link href="/formulario-pedidos" target="_blank" rel="noopener noreferrer" style={{
             display: 'inline-flex', alignItems: 'center', gap: '.4rem',
             border: '1px solid #bae6fd', color: '#0369a1', background: '#f0f9ff',

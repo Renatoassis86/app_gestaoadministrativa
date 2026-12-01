@@ -51,6 +51,18 @@ export default async function PropostaComercialPage({
         subtitle={abaInicial === 'bilinguismo' ? 'Formulários de implantação do departamento de inglês preenchidos pelas escolas' : 'Formulários do Currículo Paideia preenchidos pelas escolas'}
         actions={
           <div style={{ display: 'flex', gap: '.65rem', alignItems: 'center' }}>
+            <a
+              href="/comercial/proposta/exportar"
+              download
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: '.35rem', padding: '.45rem 1rem',
+                borderRadius: 9999, background: '#f0fdf4', color: '#15803d', border: '1px solid #86efac', textDecoration: 'none',
+                fontSize: '.78rem', fontWeight: 700, fontFamily: 'var(--font-montserrat,sans-serif)',
+              }}
+            >
+              ⬇ Baixar todos em Excel
+            </a>
+
             <Link
               href="/formulario"
               target="_blank"
