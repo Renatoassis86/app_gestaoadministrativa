@@ -1,3 +1,5 @@
+'use client'
+
 import { enviarFormularioPublico } from '@/lib/actions'
 
 const ESTADOS_BR = [
@@ -40,6 +42,29 @@ function Field({ label, name, type = 'text', required, options, step, min }: {
           style={{ width: '100%', padding: '.55rem .85rem', fontSize: '.875rem', border: '1px solid #CBD5E1', borderRadius: 8, outline: 'none' }} />
       )}
     </div>
+  )
+}
+
+
+const CAMPOS_PESSOA = ['nome', 'cpf', 'rg', 'orgao', 'email', 'celular']
+
+function CopiarBtn({ rotulo, de, para }: { rotulo: string; de: string; para: string }) {
+  function copiar(e: React.MouseEvent<HTMLButtonElement>) {
+    const form = e.currentTarget.form
+    if (!form) return
+    const faltando = CAMPOS_PESSOA.every(c => !(form.elements.namedItem(`${de}_${c}`) as HTMLInputElement | null)?.value)
+    if (faltando) { alert('Preencha primeiro os dados da pessoa que será copiada.'); return }
+    for (const c of CAMPOS_PESSOA) {
+      const origem = form.elements.namedItem(`${de}_${c}`) as HTMLInputElement | null
+      const destino = form.elements.namedItem(`${para}_${c}`) as HTMLInputElement | null
+      if (origem && destino) destino.value = origem.value
+    }
+  }
+  return (
+    <button type="button" onClick={copiar}
+      style={{ display: 'block', marginBottom: '.75rem', padding: '.45rem .9rem', background: '#fff7ed', color: '#c2410c', border: '1px solid #fed7aa', borderRadius: 9999, fontSize: '.78rem', fontWeight: 700, cursor: 'pointer' }}>
+      ⟳ {rotulo}
+    </button>
   )
 }
 
@@ -96,6 +121,9 @@ export default function FormularioPublico() {
                 <Field label="Nome da Escola" name="nome_escola" required />
                 <Field label="CNPJ" name="cnpj" />
               </Row>
+              <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderLeft: '4px solid #d97706', borderRadius: 8, padding: '.7rem .9rem', marginBottom: '1rem', fontSize: '.82rem', color: '#92400e', lineHeight: 1.5 }}>
+                <strong>Sujeito à análise de crédito.</strong> As condições comerciais e a assinatura do contrato dependem da aprovação do crédito da escola, com base no CNPJ informado.
+              </div>
               <Row>
                 <div style={{ gridColumn: 'span 2' }}><Field label="Rua" name="rua" /></div>
                 <Field label="Número" name="numero" />
@@ -147,52 +175,56 @@ export default function FormularioPublico() {
             </Section>
 
             <Section title="Representante Legal">
+              <p style={{ fontSize: '.8rem', color: '#64748b', margin: '0 0 1rem' }}>Todos os dados dos três representantes (legal, financeiro e pedagógico) são obrigatórios, porque são usados para elaborar o contrato. Se a mesma pessoa ocupa mais de uma função, use o botão de preenchimento automático.</p>
               <Row>
-                <Field label="Nome" name="legal_nome" />
-                <Field label="CPF" name="legal_cpf" />
-                <Field label="RG" name="legal_rg" />
-                <Field label="Órgão Emissor" name="legal_orgao" />
+                <Field label="Nome" name="legal_nome" required />
+                <Field label="CPF" name="legal_cpf" required />
+                <Field label="RG" name="legal_rg" required />
+                <Field label="Órgão Emissor" name="legal_orgao" required />
               </Row>
               <Row>
-                <div style={{ gridColumn: 'span 2' }}><Field label="Rua" name="legal_rua" /></div>
-                <Field label="Número" name="legal_numero" />
+                <div style={{ gridColumn: 'span 2' }}><Field label="Rua" name="legal_rua" required /></div>
+                <Field label="Número" name="legal_numero" required />
               </Row>
               <Row>
                 <Field label="Complemento" name="legal_complemento" />
-                <Field label="Bairro" name="legal_bairro" />
-                <Field label="Cidade" name="legal_cidade" />
-                <Field label="Estado" name="legal_estado" options={ESTADOS_BR} />
-                <Field label="CEP" name="legal_cep" />
+                <Field label="Bairro" name="legal_bairro" required />
+                <Field label="Cidade" name="legal_cidade" required />
+                <Field label="Estado" name="legal_estado" options={ESTADOS_BR} required />
+                <Field label="CEP" name="legal_cep" required />
               </Row>
               <Row>
-                <Field label="E-mail" name="legal_email" type="email" />
-                <Field label="Celular" name="legal_celular" />
+                <Field label="E-mail" name="legal_email" type="email" required />
+                <Field label="Celular" name="legal_celular" required />
               </Row>
             </Section>
 
             <Section title="Representante Financeiro">
+              <CopiarBtn rotulo="O representante financeiro é a mesma pessoa do representante legal" de="legal" para="fin" />
               <Row>
-                <Field label="Nome" name="fin_nome" />
-                <Field label="CPF" name="fin_cpf" />
-                <Field label="RG" name="fin_rg" />
-                <Field label="Órgão Emissor" name="fin_orgao" />
+                <Field label="Nome" name="fin_nome" required />
+                <Field label="CPF" name="fin_cpf" required />
+                <Field label="RG" name="fin_rg" required />
+                <Field label="Órgão Emissor" name="fin_orgao" required />
               </Row>
               <Row>
-                <Field label="E-mail" name="fin_email" type="email" />
-                <Field label="Celular" name="fin_celular" />
+                <Field label="E-mail" name="fin_email" type="email" required />
+                <Field label="Celular" name="fin_celular" required />
               </Row>
             </Section>
 
             <Section title="Representante Pedagógico">
+              <CopiarBtn rotulo="O representante pedagógico é a mesma pessoa do representante legal" de="legal" para="ped" />
+              <CopiarBtn rotulo="O representante pedagógico é a mesma pessoa do representante financeiro" de="fin" para="ped" />
               <Row>
-                <Field label="Nome" name="ped_nome" />
-                <Field label="CPF" name="ped_cpf" />
-                <Field label="RG" name="ped_rg" />
-                <Field label="Órgão Emissor" name="ped_orgao" />
+                <Field label="Nome" name="ped_nome" required />
+                <Field label="CPF" name="ped_cpf" required />
+                <Field label="RG" name="ped_rg" required />
+                <Field label="Órgão Emissor" name="ped_orgao" required />
               </Row>
               <Row>
-                <Field label="E-mail" name="ped_email" type="email" />
-                <Field label="Celular" name="ped_celular" />
+                <Field label="E-mail" name="ped_email" type="email" required />
+                <Field label="Celular" name="ped_celular" required />
               </Row>
             </Section>
 
