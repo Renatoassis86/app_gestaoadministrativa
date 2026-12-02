@@ -3,6 +3,7 @@
 import { ReactNode } from 'react'
 import { ChevronRight, Home } from 'lucide-react'
 import Link from 'next/link'
+import BotaoExcel from '@/components/ui/BotaoExcel'
 
 interface Breadcrumb {
   label: string
@@ -110,11 +111,10 @@ export default function PageHeader({ title, subtitle, actions, breadcrumbs, badg
         </div>
       </div>
 
-      {actions && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexShrink: 0 }}>
-          {actions}
-        </div>
-      )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '.5rem', flexShrink: 0 }}>
+        <BotaoExcel />
+        {actions}
+      </div>
     </header>
   )
 }

@@ -16,6 +16,12 @@ const ROTULOS: Record<string, string> = {
   investimento_sistema_atual: 'Investimento atual no sistema de ensino (R$)',
   nome_representante_legal: 'Representante legal', legal_cargo: 'Cargo do representante legal',
   pacote_interesse: 'Pacote de interesse', vencimento_primeira_parcela: 'Vencimento da 1ª parcela', numero_parcelas: 'Nº de parcelas',
+  escola_nome: 'Escola', escola_cnpj: 'CNPJ da escola', ordem: 'Ordem', categoria: 'Categoria', modelo: 'Modelo',
+  inf2: 'Infantil 2', inf3: 'Infantil 3', inf4: 'Infantil 4', inf5: 'Infantil 5', valor_kit: 'Valor do kit (atual)',
+  reaj_infantil: 'Reajuste Infantil', reaj_1ano: 'Reajuste 1º ano', reaj_incompleto: 'Reajuste kit incompleto',
+  valor_contrato: 'Valor do contrato', valor_parcela: 'Valor da parcela', vencimento: 'Vencimento',
+  parcelamentos: 'Parcelamentos', data_primeira_parcela: 'Data da 1ª parcela', email_aditivo: 'E-mail para envio do aditivo',
+  aditivo_enviado: 'Aditivo enviado', linha: 'Linha (Paideia/Bilinguismo)', nome: 'Nome',
   infantil2_qtd: 'Infantil 2', infantil3_qtd: 'Infantil 3', infantil4_qtd: 'Infantil 4', infantil5_qtd: 'Infantil 5',
   fund1_ano1_qtd: '1º ano Fund I', fund1_ano2_qtd: '2º ano Fund I', fund1_ano3_qtd: '3º ano Fund I',
   fund1_ano4_qtd: '4º ano Fund I', fund1_ano5_qtd: '5º ano Fund I',
@@ -49,11 +55,11 @@ function valor(v: unknown): string | number {
 }
 
 // Ordem das colunas: as primeiras (identificação) vêm na frente; o restante segue a ordem do banco. `id` não sai.
-export function abaDeLinhas(linhas: Record<string, any>[], primeiras: string[] = []) {
+export function abaDeLinhas(linhas: Record<string, any>[], primeiras: string[] = [], rotulosExtra: Record<string, string> = {}) {
   const chaves: string[] = []
   for (const k of primeiras) if (linhas.some(l => k in l)) chaves.push(k)
   for (const l of linhas) for (const k of Object.keys(l)) if (k !== 'id' && !chaves.includes(k)) chaves.push(k)
-  const titulos = chaves.map(rotulo)
+  const titulos = chaves.map(k => rotulosExtra[k] ?? rotulo(k))
   const dados = linhas.map(l => chaves.map(k => valor(l[k])))
   const ws = XLSX.utils.aoa_to_sheet([titulos, ...dados])
   ws['!cols'] = titulos.map((t, i) => ({ wch: Math.max(12, Math.min(40, Math.max(t.length, ...dados.slice(0, 50).map(r => String(r[i]).length)) + 2)) }))
