@@ -22,7 +22,7 @@ export default async function FichasB2B() {
   const ficha = (e: (typeof dados.escolas)[number]) => (
           <details key={e.escola} style={{ background: '#fff', border: '1px solid #E2E8F0', borderRadius: 12, padding: '.2rem 1rem' }}>
             <summary style={{ cursor: 'pointer', padding: '.8rem 0', display: 'flex', gap: '.75rem', alignItems: 'center', flexWrap: 'wrap' }}>
-              <strong style={{ color: '#0f172a' }}>{e.escola}</strong>
+              <strong style={{ color: '#0f172a' }}>{e.lote ? `${e.ordem}. ` : ''}{e.escola}</strong>
               <span style={{ fontSize: '.7rem', fontWeight: 700, padding: '.15rem .6rem', borderRadius: 999, background: e.status.startsWith('MIGRA') ? '#fffbeb' : '#f0f9ff', color: e.status.startsWith('MIGRA') ? '#92400e' : '#0369a1', border: '1px solid #e2e8f0' }}>{e.status}</span>
               {e.totalKits != null && <span style={{ fontSize: '.78rem', color: '#64748b' }}>{e.totalKits} kits</span>}
             </summary>
@@ -52,7 +52,7 @@ export default async function FichasB2B() {
         <div>
           <h1 style={{ fontFamily: 'var(--font-cormorant,serif)', fontSize: '1.4rem', fontWeight: 700, color: '#0f172a', margin: 0 }}>Fichas B2B 2027 · Portal Eskolare</h1>
           <span style={{ fontSize: '.78rem', color: '#64748b' }}>
-            Lote a subir: {escolas.length} escolas · {totalKits} kits · {novas} novas · {migram} migram para boleto · levantamento de {dados.gerado_em.split('-').reverse().join('/')}, pelo dado mais recente de cada campo
+            Lote a subir, na ordem da 1ª parcela: {escolas.length} escolas · {totalKits} kits · {novas} novas · {migram} migram para boleto · levantamento de {dados.gerado_em.split('-').reverse().join('/')}, pelo dado mais recente de cada campo
           </span>
         </div>
         <div style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap' }}>

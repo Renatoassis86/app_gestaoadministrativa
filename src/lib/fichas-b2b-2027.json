@@ -3,6 +3,1567 @@
  "escolas": [
   {
    "lote": true,
+   "ordem": 1,
+   "escola": "Escola Cultura Cristã",
+   "status": "Já era boleto",
+   "nota": "CNPJ do cadastro antigo (42.836.209/0001-58) é inválido (dígito verificador). Prevalece o da previsão (42.836.290/0001-58), que é válido.",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "42.836.290/0001-58",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Escola Cultura Cristã LTDA (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Nome na plataforma",
+       "Escola Cultura Cristã",
+       "Cadastro da escola, atualizado em 11/09/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Rua Dilermando Réis, 330 - Jatiúca, Maceió - AL, 57035-858",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "CAIO CESAR BREDERODES GUEIROS · 82993118182 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Representante legal",
+       "CAIO CESAR BREDERODES GUEIROS",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "CAIO CESAR BREDERODES GUEIROS · 82993118182 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "4x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 10/12/2026 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 28 · Infantil III: 34",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Total de kits",
+       "62",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 22/01/2027)",
+       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 62
+  },
+  {
+   "lote": true,
+   "ordem": 2,
+   "escola": "Imago Dei Escola Cristã Clássica",
+   "status": "Já era boleto",
+   "nota": "",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "56.258.613/0001-88",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Imago Dei Escola Cristã Clássica (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "Imago Dei Escola Cristã Clássica",
+       "Cadastro da escola, atualizado em 11/11/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Rua Primeiro de Maio, 3673. Estrela. CEP 68.742-175. Castanhal - PA",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Lilian Cavalcante · 91981188288 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Representante legal",
+       "Lilian Silva de Sousa Cavalcante",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "Lilian Cavalcante · 91981188288 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "4x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 10/12/2026 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil IV: 18 · Infantil V: 13 · 1º ano: 12 · 2º ano: 16 · 3º ano: 14 · 4º ano: 14 · 5º ano: 12",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Total de kits",
+       "99",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40 · adesão: 1º ano: R$ 1.450,00 · 2º ano: R$ 1.450,00 · 3º ano: R$ 1.450,00 · 4º ano: R$ 1.450,00 · 5º ano: R$ 1.450,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 11/01/2027)",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 99
+  },
+  {
+   "lote": true,
+   "ordem": 3,
+   "escola": "Escola Alfa 2",
+   "status": "Já era boleto",
+   "nota": "CNPJ do cadastro antigo (23.731.313/0001-15) difere do informado na previsão; prevalece o da previsão (mais recente). Razão social \"Cultural Empreendimentos Educacionais Ltda\" foi dita por vc e não consta na plataforma.",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "09.030.499/0001-54",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "ESCOLA ALFA2 (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "Escola Alfa2",
+       "Cadastro da escola, atualizado em 02/08/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Av. dos Holandeses, nº 4, Quadra 31-Calhau, Próximo ao Golden Shopping em frente a Revemar.",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "RAFAELA DUTRA FERREIRA · 98982256968 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Representante legal",
+       "IRACI GONCALVES VIEIRA",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "RAFAELA DUTRA FERREIRA · 98982256968 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "4x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 28/12/2026 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 9 · Infantil III: 12 · Infantil IV: 9 · Infantil V: 10",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Total de kits",
+       "40",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 18/01/2027)",
+       "Previsão de pedidos, enviada em 23/10/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 40
+  },
+  {
+   "lote": true,
+   "ordem": 4,
+   "escola": "Instituto Educacional Reverendo Olavo Nunes",
+   "status": "Já era boleto",
+   "nota": "Também tem formulário do Bilinguismo (silver, 12 parcelas).",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "14.858.296/0001-90",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "INSTITUTO EDUCACIONAL REVERENDO OLAVO NUNES (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "INSTITUTO EDUCACIONAL REVERENDO OLAVO NUNES",
+       "Cadastro da escola, atualizado em 11/11/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Rua Vinte e Cinco de Julho, 437. CEP 91030270. Porto Alegre/RS",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "JONATA BEIERTORF · 51997046176 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Representante legal",
+       "OLAVO NUNES NETO",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "JONATA BEIERTORF · 51997046176 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "10x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 10/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "olavonunesneto@gmail.com (aditivo enviado: sim)",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 12 · Infantil III: 16 · Infantil IV: 25 · Infantil V: 25 · 1º ano: 40",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Total de kits",
+       "118",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40 · adesão: 1º ano: R$ 1.450,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 08/10/2027)",
+       "Previsão de pedidos, enviada em 09/10/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 118
+  },
+  {
+   "lote": true,
+   "ordem": 5,
+   "escola": "Logos Escola Cristã Clássica (Indaiatuba)",
+   "status": "Já era boleto",
+   "nota": "Também tem formulário do Bilinguismo (bronze, 14 parcelas, 1º vencimento 12/11/2026).",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "55.506.144/0001-06",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Logos Escola Cristã Classica (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "Logos Escola Cristã Clássica",
+       "Cadastro da escola, atualizado em 11/09/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "CEP:13340-501     Rua Alemanha , 51 . Chácara do trevo. Indaiatuba SP",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Cristiane Campos Sales · 19 99921-5591 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Representante legal",
+       "Cristiane Campos Sales",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "Cristiane Campos Sales · 19 99921-5591 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "4x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 10/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil III: 30 · Infantil IV: 30 · Infantil V: 30 · 1º ano: 20 · 2º ano: 20 · 3º ano: 20",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Total de kits",
+       "150",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40 · adesão: 1º ano: R$ 1.450,00 · 2º ano: R$ 1.450,00 · 3º ano: R$ 1.450,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 25/01/2027)",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 150
+  },
+  {
+   "lote": true,
+   "ordem": 6,
+   "escola": "Escola Cristã Clássica Coram Deo",
+   "status": "Já era boleto",
+   "nota": "",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "48.691.800/0001-22",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Escola Cristã Clássica Coram Deo (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "Escola Cristã Clássica Coram Deo",
+       "Cadastro da escola, atualizado em 11/11/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Rua Sorocaba, 614, Precabura, Eusebio-CE CEP: 61.773-780",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Patricia Alencar de Albuquerque · 85 981879833 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Representante legal",
+       "Pedro Mariano Chaves Pamplona",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "Patricia Alencar de Albuquerque · 85 981879833 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "8x  (renegociado em 2026 para 2027)",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 10/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "alencarpatricia83@gmail.com",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 13 · Infantil III: 13 · Infantil IV: 13 · Infantil V: 13 · 1º ano: 13",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Total de kits",
+       "65",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 939,96 · adesão: 1º ano: R$ 1.200,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 18/01/2027)",
+       "Previsão de pedidos, enviada em 13/10/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 65
+  },
+  {
+   "lote": true,
+   "ordem": 7,
+   "escola": "Colégio Luz",
+   "status": "Já era boleto",
+   "nota": "",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "51.884.235/0001-24",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Colégio Luz (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Nome na plataforma",
+       "COLÉGIO LUZ",
+       "Cadastro da escola, atualizado em 02/08/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Av. Mario Jorge Menezes Vieira, Nº 1000, Bairro Coroa do Meio, Aracaju, CEP. 49.035-100",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Paula Costa Souza Pasquetti · 79991370606 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Representante legal",
+       "Rodrigo Fioravanti Pasquetti",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "Paula Costa Souza Pasquetti · 79991370606 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "R$ 14.900,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Nº de parcelas",
+       "5x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 10/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "rodrigopasquetti@gmail.com",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 6 · Infantil III: 8 · Infantil IV: 0 + 10 só Inglês · Infantil V: 0 + 12 só Inglês",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Total de kits",
+       "36",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40 · kit incompleto: R$ 365,54",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "Contrato R$ 14.900,00; sem preço por série para conferir",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 13/01/2027)",
+       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 36
+  },
+  {
+   "lote": true,
+   "ordem": 8,
+   "escola": "Colégio Gauss",
+   "status": "Já era boleto",
+   "nota": "",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "16.516.272/0001-89",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "COLEGIO GAUSS (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "Colégio Gauss",
+       "Cadastro da escola, atualizado em 02/08/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "RUA ACRE 213 - ILHOTAS - TERESINA-PI",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "JOÃO DANIEL AGUIAR DE OLIVEIRA · 86981112309 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Representante legal",
+       "SHEILA LIMA AGUIAR DE OLIVEIRA",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "JOÃO DANIEL AGUIAR DE OLIVEIRA · 86981112309 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "12x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 10/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "sheilaaguiar0102@gmail.com",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 20 · Infantil III: 1 · Infantil V: 52 · 1º ano: 25 · 2º ano: 33 · 3º ano: 47 · 4º ano: 47 · 5º ano: 43",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Total de kits",
+       "268",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40 · 1º ano: R$ 1.044,40 · adesão: 2º ano: R$ 1.150,00 · 3º ano: R$ 1.150,00 · 4º ano: R$ 1.150,00 · 5º ano: R$ 1.150,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 26/01/2027)",
+       "Previsão de pedidos, enviada em 15/10/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 268
+  },
+  {
+   "lote": true,
+   "ordem": 9,
    "escola": "Cidade Viva Academy",
    "status": "Já era boleto (escola da casa)",
    "nota": "",
@@ -102,8 +1663,8 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
+       "1ª parcela em 10/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
       ],
       [
        "Formas de pagamento",
@@ -196,7 +1757,983 @@
    "totalKits": 421
   },
   {
+   "lote": true,
+   "ordem": 10,
+   "escola": "Escola Cristã Clássica Lumini Deo",
+   "status": "Já era boleto",
+   "nota": "",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "60.133.596/0001-20",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Escola Cristã Clássica Lumini Deo (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "Escola Cristã Clássica Lumini Deo",
+       "Cadastro da escola, atualizado em 02/08/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Sexta Avenida Nº56 Centro",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Mayara Pereira Alves · (64) 99996-0592 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Representante legal",
+       "Mayara Pereira Alves",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "Mayara Pereira Alves · (64) 99996-0592 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "10x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 15/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 2 · Infantil III: 4 · Infantil IV: 1 · 1º ano: 3 · 2º ano: 7",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Total de kits",
+       "17",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40 · adesão: 1º ano: R$ 1.450,00 · 2º ano: R$ 1.450,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 18/01/2027)",
+       "Previsão de pedidos, enviada em 06/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 17
+  },
+  {
+   "lote": true,
+   "ordem": 11,
+   "escola": "Lamad Classical Christian School",
+   "status": "Já era boleto",
+   "nota": "Os 71 kits \"sem Inglês\" (Inf III 21, IV 30, V 20) são desta escola, na previsão.",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "52.063.683/0001-20",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "LAMAD CLASSICAL CHISRTIAN SCHOLL (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Nome na plataforma",
+       "LAMAD",
+       "Cadastro da escola, atualizado em 02/08/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Rua Arthur de Sá Menezes , 383, Pituba . 41.810-480",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "DENISE ALVES DA SILVA · 71992078631 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Representante legal",
+       "Nelicio Ferreira da Silva Junior",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "DENISE ALVES DA SILVA · 71992078631 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "R$ 56.200,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Nº de parcelas",
+       "8x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 15/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "escolalamad@gmail.com",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 12 · Infantil III: 0 + 21 sem Inglês · Infantil IV: 0 + 30 sem Inglês · Infantil V: 0 + 20 sem Inglês · 1º ano: 12",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Total de kits",
+       "95",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40 · kit incompleto: R$ 887,74 · adesão: 1º ano: R$ 1.450,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "Contrato R$ 56.200,00; sem preço por série para conferir",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 25/01/2027)",
+       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 95
+  },
+  {
+   "lote": true,
+   "ordem": 12,
+   "escola": "Florescer Complexo Educacional",
+   "status": "Já era boleto",
+   "nota": "",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "50.641.029/0001-20",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Florescer Complexo Educacional (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "Complexo Educacional Florescer",
+       "Cadastro da escola, atualizado em 02/08/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Avenida Nicola Accieri, 1611",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Gracilene Caldana · 19997447115 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Representante legal",
+       "William Ferreira",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "Gracilene Caldana · 19997447115 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "12x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 15/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "priscilahassferreira@gmail.com",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 5 · Infantil III: 14 · Infantil IV: 17 · Infantil V: 11 · 1º ano: 23 · 2º ano: 24 · 3º ano: 11 · 4º ano: 11 · 5º ano: 9",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Total de kits",
+       "125",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40 · 1º ano: R$ 1.044,40 · adesão: 2º ano: R$ 1.450,00 · 3º ano: R$ 1.450,00 · 4º ano: R$ 1.450,00 · 5º ano: R$ 1.450,00",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 25/01/2027)",
+       "Previsão de pedidos, enviada em 11/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 125
+  },
+  {
+   "lote": true,
+   "ordem": 13,
+   "escola": "Moreh Christian Center",
+   "status": "Já era boleto",
+   "nota": "Endereço da previsão veio só \"471\". Parcela \"25/01**\" = renegociado em 2026 para 2027, sem ano informado.",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "62.252.914/0001-05",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Moreh Christian Center (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "MOREH CHRISTAL CENTER",
+       "Cadastro da escola, atualizado em 02/08/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "471",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Igor Garcia Lobo · 24993198410 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Representante legal",
+       "Igor Garcia Lobo",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "Igor Garcia Lobo · 24993198410 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "6x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 25/01/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 12 · Infantil III: 6 · Infantil IV: 12",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Total de kits",
+       "30",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 10/02/2027)",
+       "Previsão de pedidos, enviada em 13/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 30
+  },
+  {
+   "lote": true,
+   "ordem": 14,
+   "escola": "Colégio Lírio dos Vales",
+   "status": "Já era boleto",
+   "nota": "",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "05.372.648/0001-02",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "Colégio Lírio dos Vales (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "não tenho",
+       ""
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Rua Erico Sophia Brandão, 292, Parque Getúlio Vargas, CEP 44076730",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Lilian Miranda dos Santos · (75)98241-2259 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Representante legal",
+       "Thales Borges Rodrigues Lima",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Financeiro",
+       "não tenho",
+       ""
+      ],
+      [
+       "Quem recebe os kits",
+       "Lilian Miranda dos Santos · (75)98241-2259 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "4x",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "1ª parcela em 10/02/2027 (planilha enviada em 03/12/2026)",
+       "Planilha de datas da 1ª parcela (03/12/2026)"
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "escolalirio2@hotmail.com (aditivo enviado: sim)",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 10 · Infantil III: 10 · Infantil IV: 25 · Infantil V: 18",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Total de kits",
+       "63",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "Infantil: R$ 1.044,40",
+       "Tabela de reajustes, atualizada em 26/11/2026"
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 27/01/2027)",
+       "Previsão de pedidos, enviada em 08/10/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 63
+  },
+  {
    "lote": false,
+   "ordem": 0,
    "escola": "Colégio Excelência",
    "status": "MIGRA de loja Eskolare para boleto",
    "nota": "Tabela de reajustes (26/11) ainda marca Eskolare; o pedido 2027 marca Boleto. Preços abaixo são os da loja Eskolare 2026.",
@@ -390,589 +2927,8 @@
    "totalKits": 104
   },
   {
-   "lote": true,
-   "escola": "Colégio Gauss",
-   "status": "Já era boleto",
-   "nota": "",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "16.516.272/0001-89",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "COLEGIO GAUSS (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "Colégio Gauss",
-       "Cadastro da escola, atualizado em 02/08/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "RUA ACRE 213 - ILHOTAS - TERESINA-PI",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "JOÃO DANIEL AGUIAR DE OLIVEIRA · 86981112309 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Representante legal",
-       "SHEILA LIMA AGUIAR DE OLIVEIRA",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "JOÃO DANIEL AGUIAR DE OLIVEIRA · 86981112309 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "12x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "sheilaaguiar0102@gmail.com",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 20 · Infantil III: 1 · Infantil V: 52 · 1º ano: 25 · 2º ano: 33 · 3º ano: 47 · 4º ano: 47 · 5º ano: 43",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Total de kits",
-       "268",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40 · 1º ano: R$ 1.044,40 · adesão: 2º ano: R$ 1.150,00 · 3º ano: R$ 1.150,00 · 4º ano: R$ 1.150,00 · 5º ano: R$ 1.150,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 26/01/2027)",
-       "Previsão de pedidos, enviada em 15/10/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 268
-  },
-  {
-   "lote": true,
-   "escola": "Colégio Luz",
-   "status": "Já era boleto",
-   "nota": "",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "51.884.235/0001-24",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Colégio Luz (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Nome na plataforma",
-       "COLÉGIO LUZ",
-       "Cadastro da escola, atualizado em 02/08/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Av. Mario Jorge Menezes Vieira, Nº 1000, Bairro Coroa do Meio, Aracaju, CEP. 49.035-100",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "Paula Costa Souza Pasquetti · 79991370606 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Representante legal",
-       "Rodrigo Fioravanti Pasquetti",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "Paula Costa Souza Pasquetti · 79991370606 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "R$ 14.900,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Nº de parcelas",
-       "5x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "rodrigopasquetti@gmail.com",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 6 · Infantil III: 8 · Infantil IV: 0 + 10 só Inglês · Infantil V: 0 + 12 só Inglês",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Total de kits",
-       "36",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40 · kit incompleto: R$ 365,54",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "Contrato R$ 14.900,00; sem preço por série para conferir",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 13/01/2027)",
-       "Previsão de pedidos, enviada em 19/10/2026 (atualizada em 13/11/2026)"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 36
-  },
-  {
    "lote": false,
-   "escola": "Colégio Lírio dos Vales",
-   "status": "Já era boleto",
-   "nota": "",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "05.372.648/0001-02",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Colégio Lírio dos Vales (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "não tenho",
-       ""
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Rua Erico Sophia Brandão, 292, Parque Getúlio Vargas, CEP 44076730",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "Lilian Miranda dos Santos · (75)98241-2259 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Representante legal",
-       "Thales Borges Rodrigues Lima",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "Lilian Miranda dos Santos · (75)98241-2259 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "4x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/02/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "escolalirio2@hotmail.com (aditivo enviado: sim)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 10 · Infantil III: 10 · Infantil IV: 25 · Infantil V: 18",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Total de kits",
-       "63",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 27/01/2027)",
-       "Previsão de pedidos, enviada em 08/10/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 63
-  },
-  {
-   "lote": false,
+   "ordem": 0,
    "escola": "Colégio Pleroma",
    "status": "Nova adesão (formulário)",
    "nota": "Existem 2 cadastros Pleroma (39.304.681/0001-17 e 66.408.321/0001-38). Usei o do formulário de 31/07/2026.",
@@ -1167,6 +3123,7 @@
   },
   {
    "lote": false,
+   "ordem": 0,
    "escola": "Colégio Presbiteriano da Penha",
    "status": "Nova adesão (formulário)",
    "nota": "Formulário sem nomes de representantes; sem previsão de pedidos. \"Colégio Cristão da Penha\" é outra escola.",
@@ -1361,6 +3318,7 @@
   },
   {
    "lote": false,
+   "ordem": 0,
    "escola": "Colégio Verum",
    "status": "Nova adesão",
    "nota": "A previsão (19/11) foi preenchida por Jessé Meireles de Souza, o mesmo \"responsável\" de First Christian e Flechas: parece ser da equipe, não da escola. Conferir quem recebe os kits.",
@@ -1555,588 +3513,7 @@
   },
   {
    "lote": false,
-   "escola": "Escola Alfa 2",
-   "status": "Já era boleto",
-   "nota": "CNPJ do cadastro antigo (23.731.313/0001-15) difere do informado na previsão; prevalece o da previsão (mais recente). Razão social \"Cultural Empreendimentos Educacionais Ltda\" foi dita por vc e não consta na plataforma.",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "09.030.499/0001-54",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "ESCOLA ALFA2 (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "Escola Alfa2",
-       "Cadastro da escola, atualizado em 02/08/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Av. dos Holandeses, nº 4, Quadra 31-Calhau, Próximo ao Golden Shopping em frente a Revemar.",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "RAFAELA DUTRA FERREIRA · 98982256968 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Representante legal",
-       "IRACI GONCALVES VIEIRA",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "RAFAELA DUTRA FERREIRA · 98982256968 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "4x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/12/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 9 · Infantil III: 12 · Infantil IV: 9 · Infantil V: 10",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Total de kits",
-       "40",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 18/01/2027)",
-       "Previsão de pedidos, enviada em 23/10/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 40
-  },
-  {
-   "lote": true,
-   "escola": "Escola Cristã Clássica Coram Deo",
-   "status": "Já era boleto",
-   "nota": "",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "48.691.800/0001-22",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Escola Cristã Clássica Coram Deo (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "Escola Cristã Clássica Coram Deo",
-       "Cadastro da escola, atualizado em 11/11/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Rua Sorocaba, 614, Precabura, Eusebio-CE CEP: 61.773-780",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "Patricia Alencar de Albuquerque · 85 981879833 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Representante legal",
-       "Pedro Mariano Chaves Pamplona",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "Patricia Alencar de Albuquerque · 85 981879833 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "8x  (renegociado em 2026 para 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "alencarpatricia83@gmail.com",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 13 · Infantil III: 13 · Infantil IV: 13 · Infantil V: 13 · 1º ano: 13",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Total de kits",
-       "65",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 939,96 · adesão: 1º ano: R$ 1.200,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 18/01/2027)",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 65
-  },
-  {
-   "lote": false,
-   "escola": "Escola Cristã Clássica Lumini Deo",
-   "status": "Já era boleto",
-   "nota": "",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "60.133.596/0001-20",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Escola Cristã Clássica Lumini Deo (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "Escola Cristã Clássica Lumini Deo",
-       "Cadastro da escola, atualizado em 02/08/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Sexta Avenida Nº56 Centro",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "Mayara Pereira Alves · (64) 99996-0592 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Representante legal",
-       "Mayara Pereira Alves",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "Mayara Pereira Alves · (64) 99996-0592 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "10x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 15/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 2 · Infantil III: 4 · Infantil IV: 1 · 1º ano: 3 · 2º ano: 7",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Total de kits",
-       "17",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40 · adesão: 1º ano: R$ 1.450,00 · 2º ano: R$ 1.450,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 18/01/2027)",
-       "Previsão de pedidos, enviada em 06/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 17
-  },
-  {
-   "lote": false,
+   "ordem": 0,
    "escola": "Escola Cristã Flechas",
    "status": "Nova adesão",
    "nota": "Previsão (24/11) tem 6 kits Infantil V; planilha de pedidos da gráfica tem 5. Prevalece a previsão, mais recente. Responsável da previsão é o mesmo de Verum e First.",
@@ -2331,200 +3708,7 @@
   },
   {
    "lote": false,
-   "escola": "Escola Cultura Cristã",
-   "status": "Já era boleto",
-   "nota": "CNPJ do cadastro antigo (42.836.209/0001-58) é inválido (dígito verificador). Prevalece o da previsão (42.836.290/0001-58), que é válido.",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "42.836.290/0001-58",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Escola Cultura Cristã LTDA (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Nome na plataforma",
-       "Escola Cultura Cristã",
-       "Cadastro da escola, atualizado em 11/09/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Rua Dilermando Réis, 330 - Jatiúca, Maceió - AL, 57035-858",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "CAIO CESAR BREDERODES GUEIROS · 82993118182 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Representante legal",
-       "CAIO CESAR BREDERODES GUEIROS",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "CAIO CESAR BREDERODES GUEIROS · 82993118182 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "4x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/12/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 28 · Infantil III: 34",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Total de kits",
-       "62",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 22/01/2027)",
-       "Previsão de pedidos, enviada em 05/11/2026 (atualizada em 06/11/2026)"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 62
-  },
-  {
-   "lote": false,
+   "ordem": 0,
    "escola": "First Christian Classical School",
    "status": "Nova adesão",
    "nota": "Responsável da previsão (Jessé Meireles de Souza) é o mesmo de Verum e Flechas. Conferir.",
@@ -2718,201 +3902,8 @@
    "totalKits": 35
   },
   {
-   "lote": true,
-   "escola": "Florescer Complexo Educacional",
-   "status": "Já era boleto",
-   "nota": "",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "50.641.029/0001-20",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Florescer Complexo Educacional (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "Complexo Educacional Florescer",
-       "Cadastro da escola, atualizado em 02/08/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Avenida Nicola Accieri, 1611",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "Gracilene Caldana · 19997447115 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Representante legal",
-       "William Ferreira",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "Gracilene Caldana · 19997447115 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "12x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 15/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "priscilahassferreira@gmail.com",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 5 · Infantil III: 14 · Infantil IV: 17 · Infantil V: 11 · 1º ano: 23 · 2º ano: 24 · 3º ano: 11 · 4º ano: 11 · 5º ano: 9",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Total de kits",
-       "125",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40 · 1º ano: R$ 1.044,40 · adesão: 2º ano: R$ 1.450,00 · 3º ano: R$ 1.450,00 · 4º ano: R$ 1.450,00 · 5º ano: R$ 1.450,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 25/01/2027)",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 125
-  },
-  {
    "lote": false,
+   "ordem": 0,
    "escola": "For Life School",
    "status": "Nova adesão (formulário)",
    "nota": "CNPJ do formulário veio incompleto de formatação (55134888/0001-47), mas é válido.",
@@ -3104,976 +4095,6 @@
     }
    ],
    "totalKits": null
-  },
-  {
-   "lote": false,
-   "escola": "Imago Dei Escola Cristã Clássica",
-   "status": "Já era boleto",
-   "nota": "",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "56.258.613/0001-88",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Imago Dei Escola Cristã Clássica (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "Imago Dei Escola Cristã Clássica",
-       "Cadastro da escola, atualizado em 11/11/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Rua Primeiro de Maio, 3673. Estrela. CEP 68.742-175. Castanhal - PA",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "Lilian Cavalcante · 91981188288 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Representante legal",
-       "Lilian Silva de Sousa Cavalcante",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "Lilian Cavalcante · 91981188288 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "4x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/12/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil IV: 18 · Infantil V: 13 · 1º ano: 12 · 2º ano: 16 · 3º ano: 14 · 4º ano: 14 · 5º ano: 12",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Total de kits",
-       "99",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40 · adesão: 1º ano: R$ 1.450,00 · 2º ano: R$ 1.450,00 · 3º ano: R$ 1.450,00 · 4º ano: R$ 1.450,00 · 5º ano: R$ 1.450,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 11/01/2027)",
-       "Previsão de pedidos, enviada em 11/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 99
-  },
-  {
-   "lote": false,
-   "escola": "Instituto Educacional Reverendo Olavo Nunes",
-   "status": "Já era boleto",
-   "nota": "Também tem formulário do Bilinguismo (silver, 12 parcelas).",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "14.858.296/0001-90",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "INSTITUTO EDUCACIONAL REVERENDO OLAVO NUNES (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "INSTITUTO EDUCACIONAL REVERENDO OLAVO NUNES",
-       "Cadastro da escola, atualizado em 11/11/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Rua Vinte e Cinco de Julho, 437. CEP 91030270. Porto Alegre/RS",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "JONATA BEIERTORF · 51997046176 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Representante legal",
-       "OLAVO NUNES NETO",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "JONATA BEIERTORF · 51997046176 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "10x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "olavonunesneto@gmail.com (aditivo enviado: sim)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 12 · Infantil III: 16 · Infantil IV: 25 · Infantil V: 25 · 1º ano: 40",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Total de kits",
-       "118",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40 · adesão: 1º ano: R$ 1.450,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 08/10/2027)",
-       "Previsão de pedidos, enviada em 09/10/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 118
-  },
-  {
-   "lote": true,
-   "escola": "Lamad Classical Christian School",
-   "status": "Já era boleto",
-   "nota": "Os 71 kits \"sem Inglês\" (Inf III 21, IV 30, V 20) são desta escola, na previsão.",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "52.063.683/0001-20",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "LAMAD CLASSICAL CHISRTIAN SCHOLL (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Nome na plataforma",
-       "LAMAD",
-       "Cadastro da escola, atualizado em 02/08/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "Rua Arthur de Sá Menezes , 383, Pituba . 41.810-480",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "DENISE ALVES DA SILVA · 71992078631 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Representante legal",
-       "Nelicio Ferreira da Silva Junior",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "DENISE ALVES DA SILVA · 71992078631 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "R$ 56.200,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Nº de parcelas",
-       "8x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 15/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "escolalamad@gmail.com",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 12 · Infantil III: 0 + 21 sem Inglês · Infantil IV: 0 + 30 sem Inglês · Infantil V: 0 + 20 sem Inglês · 1º ano: 12",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Total de kits",
-       "95",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40 · kit incompleto: R$ 887,74 · adesão: 1º ano: R$ 1.450,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "Contrato R$ 56.200,00; sem preço por série para conferir",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 25/01/2027)",
-       "Previsão de pedidos, enviada em 16/10/2026 (atualizada em 13/11/2026)"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 95
-  },
-  {
-   "lote": false,
-   "escola": "Logos Escola Cristã Clássica (Indaiatuba)",
-   "status": "Já era boleto",
-   "nota": "Também tem formulário do Bilinguismo (bronze, 14 parcelas, 1º vencimento 12/11/2026).",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "55.506.144/0001-06",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Logos Escola Cristã Classica (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "Logos Escola Cristã Clássica",
-       "Cadastro da escola, atualizado em 11/09/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "CEP:13340-501     Rua Alemanha , 51 . Chácara do trevo. Indaiatuba SP",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "Cristiane Campos Sales · 19 99921-5591 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Representante legal",
-       "Cristiane Campos Sales",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "Cristiane Campos Sales · 19 99921-5591 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "4x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil III: 30 · Infantil IV: 30 · Infantil V: 30 · 1º ano: 20 · 2º ano: 20 · 3º ano: 20",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Total de kits",
-       "150",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40 · adesão: 1º ano: R$ 1.450,00 · 2º ano: R$ 1.450,00 · 3º ano: R$ 1.450,00",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 25/01/2027)",
-       "Previsão de pedidos, enviada em 13/10/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 150
-  },
-  {
-   "lote": false,
-   "escola": "Moreh Christian Center",
-   "status": "Já era boleto",
-   "nota": "Endereço da previsão veio só \"471\". Parcela \"25/01**\" = renegociado em 2026 para 2027, sem ano informado.",
-   "blocos": [
-    {
-     "titulo": "1. Identificação",
-     "campos": [
-      [
-       "CNPJ",
-       "62.252.914/0001-05",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Razão social (mantenedora)",
-       "Moreh Christian Center (nome informado pela escola; razão social formal não consta)",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Nome na plataforma",
-       "MOREH CHRISTAL CENTER",
-       "Cadastro da escola, atualizado em 02/08/2026"
-      ],
-      [
-       "Logo",
-       "não tenho",
-       ""
-      ],
-      [
-       "Endereço (entrega e faturamento)",
-       "471",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Entrega em outro local?",
-       "Não, mesmo endereço",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Inscrição estadual",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "2. Contatos",
-     "campos": [
-      [
-       "Contato principal (portal)",
-       "Igor Garcia Lobo · 24993198410 · e-mail: não tenho",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Representante legal",
-       "Igor Garcia Lobo",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Financeiro",
-       "não tenho",
-       ""
-      ],
-      [
-       "Quem recebe os kits",
-       "Igor Garcia Lobo · 24993198410 (responsável informado na previsão; horário: não tenho)",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Coordenação pedagógica",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "3. Contrato e cobrança",
-     "campos": [
-      [
-       "Contrato assinado (PDF)",
-       "não tenho",
-       ""
-      ],
-      [
-       "Valor total do contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Nº de parcelas",
-       "6x",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "% de cada parcela",
-       "não tenho",
-       ""
-      ],
-      [
-       "Vencimentos",
-       "25/01 (renegociado; ano não informado)",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Formas de pagamento",
-       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
-       "Planilha de pedidos 2027"
-      ],
-      [
-       "Juros de mora e multa",
-       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
-       ""
-      ],
-      [
-       "Descontos / bonificações",
-       "não tenho",
-       ""
-      ],
-      [
-       "E-mail do aditivo",
-       "não tenho",
-       ""
-      ]
-     ]
-    },
-    {
-     "titulo": "4. Pedido principal",
-     "campos": [
-      [
-       "Kits por série (previsão 2027)",
-       "Infantil II: 12 · Infantil III: 6 · Infantil IV: 12",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Total de kits",
-       "30",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ],
-      [
-       "Alunos por série",
-       "não tenho",
-       ""
-      ],
-      [
-       "Preço unitário acordado",
-       "Infantil: R$ 1.044,40",
-       "Tabela de reajustes, atualizada em 26/11/2026"
-      ],
-      [
-       "Kit anual ou semestral?",
-       "não tenho",
-       ""
-      ],
-      [
-       "Soma da tabela x contrato",
-       "não tenho",
-       ""
-      ],
-      [
-       "Início do acordo",
-       "não tenho (início do ano letivo na previsão: 10/02/2027)",
-       "Previsão de pedidos, enviada em 13/11/2026"
-      ]
-     ]
-    },
-    {
-     "titulo": "5. Frete",
-     "campos": [
-      [
-       "Primeiro pedido",
-       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
-       ""
-      ],
-      [
-       "Pedidos complementares",
-       "não tenho",
-       ""
-      ],
-      [
-       "Prazos de fabricação, separação e transporte",
-       "não tenho",
-       ""
-      ],
-      [
-       "Contagem do prazo",
-       "não tenho",
-       ""
-      ]
-     ]
-    }
-   ],
-   "totalKits": 30
   }
  ]
 }
