@@ -80,6 +80,15 @@ export default async function PedidosDashboard() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem' }}>
+          <Link href="/hub/pedidos/b2b" style={{
+            display: 'inline-flex', alignItems: 'center', gap: '.4rem',
+            border: '1px solid #fcd34d', color: '#92400e', background: '#fffbeb',
+            padding: '.5rem 1rem', borderRadius: 9999,
+            fontSize: '.78rem', fontWeight: 700, textDecoration: 'none',
+            fontFamily: 'var(--font-montserrat, sans-serif)',
+          }}>
+            Fichas B2B 2027
+          </Link>
           <a href="/hub/pedidos/exportar" download style={{
             display: 'inline-flex', alignItems: 'center', gap: '.4rem',
             border: '1px solid #86efac', color: '#15803d', background: '#f0fdf4',
