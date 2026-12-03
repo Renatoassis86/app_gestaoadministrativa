@@ -2,6 +2,7 @@
  "gerado_em": "2026-12-03",
  "escolas": [
   {
+   "lote": true,
    "escola": "Cidade Viva Academy",
    "status": "Já era boleto (escola da casa)",
    "nota": "",
@@ -101,7 +102,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/01/2026",
+       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -195,6 +196,7 @@
    "totalKits": 421
   },
   {
+   "lote": false,
    "escola": "Colégio Excelência",
    "status": "MIGRA de loja Eskolare para boleto",
    "nota": "Tabela de reajustes (26/11) ainda marca Eskolare; o pedido 2027 marca Boleto. Preços abaixo são os da loja Eskolare 2026.",
@@ -388,6 +390,7 @@
    "totalKits": 104
   },
   {
+   "lote": true,
    "escola": "Colégio Gauss",
    "status": "Já era boleto",
    "nota": "",
@@ -487,7 +490,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/01/2026",
+       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -581,6 +584,7 @@
    "totalKits": 268
   },
   {
+   "lote": true,
    "escola": "Colégio Luz",
    "status": "Já era boleto",
    "nota": "",
@@ -680,7 +684,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/01/2026",
+       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -774,6 +778,7 @@
    "totalKits": 36
   },
   {
+   "lote": false,
    "escola": "Colégio Lírio dos Vales",
    "status": "Já era boleto",
    "nota": "",
@@ -873,7 +878,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/02/2026",
+       "1ª parcela em 10/02/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -967,6 +972,7 @@
    "totalKits": 63
   },
   {
+   "lote": false,
    "escola": "Colégio Pleroma",
    "status": "Nova adesão (formulário)",
    "nota": "Existem 2 cadastros Pleroma (39.304.681/0001-17 e 66.408.321/0001-38). Usei o do formulário de 31/07/2026.",
@@ -1160,6 +1166,7 @@
    "totalKits": null
   },
   {
+   "lote": false,
    "escola": "Colégio Presbiteriano da Penha",
    "status": "Nova adesão (formulário)",
    "nota": "Formulário sem nomes de representantes; sem previsão de pedidos. \"Colégio Cristão da Penha\" é outra escola.",
@@ -1353,6 +1360,7 @@
    "totalKits": null
   },
   {
+   "lote": false,
    "escola": "Colégio Verum",
    "status": "Nova adesão",
    "nota": "A previsão (19/11) foi preenchida por Jessé Meireles de Souza, o mesmo \"responsável\" de First Christian e Flechas: parece ser da equipe, não da escola. Conferir quem recebe os kits.",
@@ -1546,6 +1554,7 @@
    "totalKits": 59
   },
   {
+   "lote": true,
    "escola": "Colégio Zoe (2ª unidade, Setúbal)",
    "status": "MIGRA de loja Eskolare para boleto",
    "nota": "Tabela de reajustes tem uma linha só \"ZOE\" (Eskolare, 26/11). Preços são os da loja Eskolare 2026.",
@@ -1739,6 +1748,7 @@
    "totalKits": 119
   },
   {
+   "lote": true,
    "escola": "Zoe Centro Educacional (1ª unidade, Pina)",
    "status": "MIGRA de loja Eskolare para boleto",
    "nota": "Tabela de reajustes tem uma linha só \"ZOE\" (Eskolare, 26/11). Preços são os da loja Eskolare 2026.",
@@ -1932,6 +1942,7 @@
    "totalKits": 71
   },
   {
+   "lote": false,
    "escola": "Escola Alfa 2",
    "status": "Já era boleto",
    "nota": "CNPJ do cadastro antigo (23.731.313/0001-15) difere do informado na previsão; prevalece o da previsão (mais recente). Razão social \"Cultural Empreendimentos Educacionais Ltda\" foi dita por vc e não consta na plataforma.",
@@ -2031,7 +2042,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/12/2026",
+       "1ª parcela em 10/12/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -2125,6 +2136,7 @@
    "totalKits": 40
   },
   {
+   "lote": true,
    "escola": "Escola Cristã Clássica Coram Deo",
    "status": "Já era boleto",
    "nota": "",
@@ -2224,7 +2236,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/01/2026",
+       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -2318,6 +2330,7 @@
    "totalKits": 65
   },
   {
+   "lote": false,
    "escola": "Escola Cristã Clássica Lumini Deo",
    "status": "Já era boleto",
    "nota": "",
@@ -2417,7 +2430,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 15/01/2026",
+       "1ª parcela em 15/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -2511,6 +2524,7 @@
    "totalKits": 17
   },
   {
+   "lote": false,
    "escola": "Escola Cristã Flechas",
    "status": "Nova adesão",
    "nota": "Previsão (24/11) tem 6 kits Infantil V; planilha de pedidos da gráfica tem 5. Prevalece a previsão, mais recente. Responsável da previsão é o mesmo de Verum e First.",
@@ -2704,6 +2718,7 @@
    "totalKits": 27
   },
   {
+   "lote": false,
    "escola": "Escola Cultura Cristã",
    "status": "Já era boleto",
    "nota": "CNPJ do cadastro antigo (42.836.209/0001-58) é inválido (dígito verificador). Prevalece o da previsão (42.836.290/0001-58), que é válido.",
@@ -2803,7 +2818,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/12/2026",
+       "1ª parcela em 10/12/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -2897,6 +2912,7 @@
    "totalKits": 62
   },
   {
+   "lote": false,
    "escola": "First Christian Classical School",
    "status": "Nova adesão",
    "nota": "Responsável da previsão (Jessé Meireles de Souza) é o mesmo de Verum e Flechas. Conferir.",
@@ -3090,6 +3106,7 @@
    "totalKits": 35
   },
   {
+   "lote": true,
    "escola": "Florescer Complexo Educacional",
    "status": "Já era boleto",
    "nota": "",
@@ -3189,7 +3206,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 15/01/2026",
+       "1ª parcela em 15/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -3283,6 +3300,7 @@
    "totalKits": 125
   },
   {
+   "lote": false,
    "escola": "For Life School",
    "status": "Nova adesão (formulário)",
    "nota": "CNPJ do formulário veio incompleto de formatação (55134888/0001-47), mas é válido.",
@@ -3476,6 +3494,7 @@
    "totalKits": null
   },
   {
+   "lote": false,
    "escola": "Imago Dei Escola Cristã Clássica",
    "status": "Já era boleto",
    "nota": "",
@@ -3575,7 +3594,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/12/2026",
+       "1ª parcela em 10/12/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -3669,6 +3688,7 @@
    "totalKits": 99
   },
   {
+   "lote": false,
    "escola": "Instituto Educacional Reverendo Olavo Nunes",
    "status": "Já era boleto",
    "nota": "Também tem formulário do Bilinguismo (silver, 12 parcelas).",
@@ -3768,7 +3788,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/01/2026",
+       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -3862,6 +3882,7 @@
    "totalKits": 118
   },
   {
+   "lote": true,
    "escola": "Lamad Classical Christian School",
    "status": "Já era boleto",
    "nota": "Os 71 kits \"sem Inglês\" (Inf III 21, IV 30, V 20) são desta escola, na previsão.",
@@ -3961,7 +3982,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 15/01/2026",
+       "1ª parcela em 15/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -4055,6 +4076,7 @@
    "totalKits": 95
   },
   {
+   "lote": false,
    "escola": "Logos Escola Cristã Clássica (Indaiatuba)",
    "status": "Já era boleto",
    "nota": "Também tem formulário do Bilinguismo (bronze, 14 parcelas, 1º vencimento 12/11/2026).",
@@ -4154,7 +4176,7 @@
       ],
       [
        "Vencimentos",
-       "1ª parcela em 10/01/2026",
+       "1ª parcela em 10/01/2026 (data do ciclo 2026 na tabela; confirmar a de 2027)",
        "Tabela de reajustes, atualizada em 26/11/2026"
       ],
       [
@@ -4248,6 +4270,395 @@
    "totalKits": 150
   },
   {
+   "lote": true,
+   "escola": "Colégio William Carey",
+   "status": "Nova adesão (fechou 2027)",
+   "nota": "No pedido da gráfica a escola está como Eskolare; entra no lote B2B por decisão de 03/12/2026. Previsão preenchida por Jessé Meireles de Souza (parece ser da equipe).",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "24.263.373/0001-13",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "COLÉGIO WILLIAM CAREY (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ],
+      [
+       "Nome na plataforma",
+       "Colégio William Carey",
+       "Cadastro da escola, atualizado em 11/11/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Rua Estevão Leão Bourroul, 2069 - Centro. Franca/SP. CEP: 14400-750",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Jessé Meireles de Souza · 84987142502 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ],
+      [
+       "Representante legal",
+       "CAIO SÉRGIO ALVES BAEZ · diretoria@colegiowilliamcarey.com.br · 16991688172 · CPF 01298350131",
+       "Previsão de pedidos, enviada em 19/11/2026; contatos do Formulário de cadastro, enviado em 22/06/2026"
+      ],
+      [
+       "Financeiro",
+       "Júlia Gonçalves Lemes · finaceiro@colegiowilliamcarey.com · 16991613162",
+       "Formulário de cadastro, enviado em 22/06/2026"
+      ],
+      [
+       "Quem recebe os kits",
+       "Jessé Meireles de Souza · 84987142502 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ],
+      [
+       "Coordenação pedagógica",
+       "Karla Stropa Goulart · coordenacao@colegiowilliamcarey.com.br · 16991540028",
+       "Formulário de cadastro, enviado em 22/06/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "não tenho",
+       ""
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "não tenho",
+       ""
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil II: 15 · Infantil III: 15 · Infantil IV: 25 · Infantil V: 35 · 1º ano: 40 · 2º ano: 15 · 3º ano: 30 · 4º ano: 25 · 5º ano: 25",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ],
+      [
+       "Total de kits",
+       "225",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "não tenho",
+       ""
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 26/01/2027)",
+       "Previsão de pedidos, enviada em 19/11/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 225
+  },
+  {
+   "lote": true,
+   "escola": "Veredas Escola Cristã Clássica",
+   "status": "Nova adesão (fechou 2027)",
+   "nota": "No pedido da gráfica a escola está como Eskolare; entra no lote B2B por decisão de 03/12/2026. Previsão (19/11) preenchida por \"Jessé\" (parece ser da equipe); calendário semestral.",
+   "blocos": [
+    {
+     "titulo": "1. Identificação",
+     "campos": [
+      [
+       "CNPJ",
+       "64.112.880/0001-70",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ],
+      [
+       "Razão social (mantenedora)",
+       "ESCOLA CRISTÃ VEREDAS LTDA (nome informado pela escola; razão social formal não consta)",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ],
+      [
+       "Nome na plataforma",
+       "Veredas Escola Cristã Clássica",
+       "Cadastro da escola, atualizado em 11/11/2026"
+      ],
+      [
+       "Logo",
+       "não tenho",
+       ""
+      ],
+      [
+       "Endereço (entrega e faturamento)",
+       "Rua Barão do Rio Branco, 731 - Centro. Panambi/RS. CEP: 98280-000",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ],
+      [
+       "Entrega em outro local?",
+       "Não, mesmo endereço",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ],
+      [
+       "Inscrição estadual",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "2. Contatos",
+     "campos": [
+      [
+       "Contato principal (portal)",
+       "Jessé · 84987142502 · e-mail: não tenho",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ],
+      [
+       "Representante legal",
+       "ANDRÉ LUIZ SOUZA SILVA · andresouzas@gmail.com.br · 55 981324182 · CPF 11466955600",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026); contatos do Formulário de cadastro, enviado em 27/05/2026"
+      ],
+      [
+       "Financeiro",
+       "André Luiz Souza Silva · andresouzas@gmail.com.br · 55 981324182",
+       "Formulário de cadastro, enviado em 27/05/2026"
+      ],
+      [
+       "Quem recebe os kits",
+       "Jessé · 84987142502 (responsável informado na previsão; horário: não tenho)",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ],
+      [
+       "Coordenação pedagógica",
+       "Taynara Mabel Puhl Souza · taynaramabel@outlook.com · 55 999580961",
+       "Formulário de cadastro, enviado em 27/05/2026"
+      ]
+     ]
+    },
+    {
+     "titulo": "3. Contrato e cobrança",
+     "campos": [
+      [
+       "Contrato assinado (PDF)",
+       "não tenho",
+       ""
+      ],
+      [
+       "Valor total do contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Nº de parcelas",
+       "não tenho",
+       ""
+      ],
+      [
+       "% de cada parcela",
+       "não tenho",
+       ""
+      ],
+      [
+       "Vencimentos",
+       "não tenho",
+       ""
+      ],
+      [
+       "Formas de pagamento",
+       "Boleto (modalidade do pedido 2027). Pix/cartão: não tenho",
+       "Planilha de pedidos 2027"
+      ],
+      [
+       "Juros de mora e multa",
+       "não tenho. O modelo de contrato do sistema traz multa de descumprimento 10% e rescisão 30%, sem juros de atraso. Jurídico confirmar 1% a.m. e 2%.",
+       ""
+      ],
+      [
+       "Descontos / bonificações",
+       "não tenho",
+       ""
+      ],
+      [
+       "E-mail do aditivo",
+       "não tenho",
+       ""
+      ]
+     ]
+    },
+    {
+     "titulo": "4. Pedido principal",
+     "campos": [
+      [
+       "Kits por série (previsão 2027)",
+       "Infantil III: 12 · Infantil IV: 14 · Infantil V: 8",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ],
+      [
+       "Total de kits",
+       "34",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ],
+      [
+       "Alunos por série",
+       "não tenho",
+       ""
+      ],
+      [
+       "Preço unitário acordado",
+       "não tenho",
+       ""
+      ],
+      [
+       "Kit anual ou semestral?",
+       "não tenho",
+       ""
+      ],
+      [
+       "Soma da tabela x contrato",
+       "não tenho",
+       ""
+      ],
+      [
+       "Início do acordo",
+       "não tenho (início do ano letivo na previsão: 15/02/2027)",
+       "Previsão de pedidos, enviada em 18/11/2026 (atualizada em 23/11/2026)"
+      ]
+     ]
+    },
+    {
+     "titulo": "5. Frete",
+     "campos": [
+      [
+       "Primeiro pedido",
+       "não tenho (regra geral do Education: R$ 0,00 por conta do Education; confirmar)",
+       ""
+      ],
+      [
+       "Pedidos complementares",
+       "não tenho",
+       ""
+      ],
+      [
+       "Prazos de fabricação, separação e transporte",
+       "não tenho",
+       ""
+      ],
+      [
+       "Contagem do prazo",
+       "não tenho",
+       ""
+      ]
+     ]
+    }
+   ],
+   "totalKits": 34
+  },
+  {
+   "lote": false,
    "escola": "Moreh Christian Center",
    "status": "Já era boleto",
    "nota": "Endereço da previsão veio só \"471\". Parcela \"25/01**\" = renegociado em 2026 para 2027, sem ano informado.",
