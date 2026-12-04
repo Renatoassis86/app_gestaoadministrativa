@@ -1,6 +1,8 @@
 import { carregarContratos } from '@/lib/contratos-data'
 import { ContratoCardsClient, type CardData } from '@/components/contratos/ContratoCardsClient'
 import { createClient } from '@/lib/supabase/server'
+import { carregarReajustes } from '@/lib/reajustes-dados'
+import { totalAlunos } from '@/lib/reajustes-campos'
 import { ParceirasCards, type Parceira } from '@/components/contratos/ParceirasCards'
 import { pendencias, totalKits, totalValor, type Modalidade } from '@/lib/contratos'
 
@@ -34,17 +36,18 @@ export default async function EscolasContratos() {
 
   // Cartão de cada escola parceira (tabela de reajustes): permite anexar o contrato mesmo antes do cadastro completo.
   const supabase = await createClient()
-  const { data: rj } = await supabase.from('contratos_reajustes').select('id, escola, categoria, modelo, inf2, inf3, inf4, inf5, escola_id').order('ordem')
-  const ids = (rj ?? []).map(r => r.escola_id).filter(Boolean) as string[]
+  const { erro: erroRj, linhas: rj } = await carregarReajustes(supabase)
+  if (erroRj) return <p style={{ color: '#991b1b', fontSize: '.88rem' }}>Não foi possível carregar os cartões das escolas: {erroRj}. Rode no SQL Editor do Supabase o arquivo <strong>supabase/add_reajustes_normalizado.sql</strong>.</p>
+  const ids = rj.map(r => r.escola_id).filter(Boolean) as string[]
   const [{ data: arqs }, { data: todas }] = await Promise.all([
     ids.length
       ? supabase.from('contratos_arquivos').select('*').in('escola_id', ids).order('created_at', { ascending: false })
       : Promise.resolve({ data: [] as any[] }),
     supabase.from('escolas').select('id, nome, cidade').order('nome'),
   ])
-  const parceiras: Parceira[] = (rj ?? []).map(r => ({
+  const parceiras: Parceira[] = rj.map(r => ({
     id: r.id, nome: r.escola, categoria: r.categoria, modelo: r.modelo,
-    kits: (r.inf2 ?? 0) + (r.inf3 ?? 0) + (r.inf4 ?? 0) + (r.inf5 ?? 0), escolaId: r.escola_id,
+    kits: totalAlunos(r, 'inf'), escolaId: r.escola_id,
     arquivos: (arqs ?? []).filter(a => a.escola_id === r.escola_id && (a.linha ?? 'paideia') === 'paideia').map(a => ({ ...a, categoria: a.categoria ?? 'contrato' })),
   }))
   return (

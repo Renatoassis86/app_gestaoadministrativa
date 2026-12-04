@@ -1,3 +1,5 @@
+import { SERIES, TIPOS_KIT, alunos, precoTexto, totalAlunos, valorEstimado } from '@/lib/reajustes-campos'
+import { carregarReajustes } from '@/lib/reajustes-dados'
 import { createClient } from '@/lib/supabase/server'
 import { abaDeLinhas, respostaXlsx } from '@/lib/exportar-xlsx'
 
@@ -41,13 +43,16 @@ async function lerTudo(supabase: Awaited<ReturnType<typeof createClient>>, tabel
   return { erro: null as string | null, linhas }
 }
 
-export async function GET(_req: Request, { params }: { params: Promise<{ recurso: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ recurso: string }> }) {
   const { recurso } = await params
+  if (recurso === 'b2b_escolas') return Response.redirect(new URL('/contratos/b2b/exportar', req.url), 307)   // lote B2B tem exportação própria, na ordem das colunas da ficha
   const r = RECURSOS[recurso]
   if (!r) return new Response('Lista não encontrada', { status: 404 })
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return new Response('Não autorizado', { status: 401 })
+
+  if (recurso === 'reajustes') return exportarReajustes(supabase)
 
   const { erro, linhas } = await lerTudo(supabase, r.tabela, r.ordem)
   if (erro) return new Response(erro, { status: 500 })
@@ -66,16 +71,37 @@ export async function GET(_req: Request, { params }: { params: Promise<{ recurso
     }
   }
 
-  let rotulosExtra: Record<string, string> = {}
-  if (r.especial === 'reajustes') {
-    const { data: cols } = await supabase.from('contratos_reajustes_colunas').select('id, rotulo').order('ordem')
-    for (const c of cols ?? []) rotulosExtra[`extra_${c.id}`] = c.rotulo
-    for (const l of linhas) {
-      for (const c of cols ?? []) l[`extra_${c.id}`] = l.extras?.[c.id] ?? ''
-      delete l.extras
-    }
-  }
+  const rotulosExtra: Record<string, string> = {}
 
   const primeiras = [...(r.primeiras ?? []), 'escola_nome', 'escola_cnpj']
   return respostaXlsx(r.arquivo, [{ nome: r.aba, ws: abaDeLinhas(linhas, primeiras, rotulosExtra) }])
+}
+
+// Reajustes 2027: uma linha por escola juntando as tabelas por tema (escola, alunos, preços, pagamento, aditivo) e as colunas criadas pelo usuário.
+async function exportarReajustes(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const [{ erro, linhas }, { data: cols }] = await Promise.all([
+    carregarReajustes(supabase),
+    supabase.from('contratos_reajustes_colunas').select('id, rotulo').order('ordem'),
+  ])
+  if (erro) return new Response(erro, { status: 500 })
+  const rotulos: Record<string, string> = {}
+  const dmy = (d: string | null) => (d ? d.split('-').reverse().join('/') : '')
+  const rows = linhas.map(l => {
+    const o: Record<string, any> = {
+      escola: l.escola, categoria: l.categoria ?? '', modelo: l.modelo ?? '',
+    }
+    rotulos.escola = 'Escola'; rotulos.categoria = 'Categoria'; rotulos.modelo = 'Modelo contratual'
+    for (const s of SERIES) { o[`alunos_${s.id}`] = alunos(l, s.id) ?? ''; rotulos[`alunos_${s.id}`] = `Alunos ${s.longo}` }
+    o.alunos_total = totalAlunos(l); rotulos.alunos_total = 'Total de alunos'
+    for (const t of TIPOS_KIT) for (const s of SERIES) { const k = `preco_${t.id}_${s.id}`; o[k] = precoTexto(l, t.id, s.id); rotulos[k] = `${t.rotulo} · ${s.longo}` }
+    o.valor_estimado = valorEstimado(l).total; rotulos.valor_estimado = 'Valor estimado (kit completo)'
+    const p = l.pagamento
+    Object.assign(o, { parcelamento: p.parcelamento ?? '', primeira_parcela: dmy(p.primeira_parcela) || (p.primeira_parcela_obs ?? ''), vencimento: p.vencimento ?? '', valor_parcela: p.valor_parcela ?? '', valor_contrato: p.valor_contrato ?? '',
+      email_aditivo: l.aditivo.email ?? '', aditivo_enviado: l.aditivo.enviado == null ? '' : l.aditivo.enviado ? 'sim' : 'não', aditivo_data_envio: dmy(l.aditivo.data_envio), observacoes: l.observacoes ?? '' })
+    Object.assign(rotulos, { parcelamento: 'Parcelamento', primeira_parcela: '1ª parcela', vencimento: 'Vencimento', valor_parcela: 'Valor da parcela', valor_contrato: 'Valor do contrato (informado)',
+      email_aditivo: 'E-mail do aditivo', aditivo_enviado: 'Aditivo enviado?', aditivo_data_envio: 'Data do envio do aditivo', observacoes: 'Observações' })
+    for (const c of cols ?? []) { o[`extra_${c.id}`] = l.extras?.[c.id] ?? ''; rotulos[`extra_${c.id}`] = c.rotulo }
+    return o
+  })
+  return respostaXlsx('Reajustes_2027', [{ nome: 'Reajustes 2027', ws: abaDeLinhas(rows, ['escola'], rotulos) }])
 }
