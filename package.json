@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test:robo": "node test-robo-registros.js",
-    "test:eskolare": "node --test tests/eskolare.test.mjs"
+    "test:eskolare": "node --test tests/eskolare.test.mjs",
+    "test:b2b": "node --test tests/b2b-escolas.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

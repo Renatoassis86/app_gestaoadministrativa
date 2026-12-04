@@ -22,6 +22,7 @@ const RECURSO_POR_ROTA: Record<string, string> = {
   '/contratos': 'contratos',
   '/contratos/visao-geral': 'contratos',
   '/contratos/escolas': 'reajustes',
+  '/contratos/b2b': 'b2b_escolas',
   '/contratos/reajustes': 'reajustes',
   '/contratos/repositorio': 'arquivos_contratos',
   '/contratos/bilinguismo': 'bilingue_escolas',

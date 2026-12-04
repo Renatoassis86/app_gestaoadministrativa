@@ -1,0 +1,166 @@
+'use client'
+
+import Link from 'next/link'
+import { useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { ArquivosEscola, type ArquivoContrato } from '@/components/contratos/ArquivosEscola'
+import { COR_STATUS } from '@/components/contratos/B2BLista'
+import { confirmarCamposB2B, salvarCampoB2B } from '@/lib/b2b-escolas-actions'
+import {
+  BLOCOS, aConferir, calcular, erroDeFormato, fmtData, fmtMoeda, impedimentosParaValidar, alertaPrazo, percentualPreenchido, obrigatoriosEmBranco, rotuloCurto,
+  type Campo, type Registro,
+} from '@/lib/b2b-escolas'
+
+export interface Evento { id: string; campo: string; valor_anterior: string | null; valor_novo: string | null; usuario_nome: string | null; created_at: string }
+const rotuloDe = (chave: string) => BLOCOS.flatMap(b => b.campos).find(c => c.chave === chave)?.rotulo ?? chave
+
+const base: React.CSSProperties = { width: '100%', boxSizing: 'border-box', padding: '.42rem .55rem', fontSize: '.84rem', border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff', color: '#0f172a', fontFamily: 'inherit', minWidth: 0 }
+
+function exibir(c: Campo, v: unknown): string {
+  if (v == null) return ''
+  if (c.tipo === 'moeda') return fmtMoeda(Number(v))
+  if (c.tipo === 'pct') return String(v).replace('.', ',')
+  if (c.tipo === 'simnao') return v === true ? 'sim' : v === false ? 'não' : ''
+  return String(v)
+}
+
+function CampoInput({ c, r, onSalvar, desabilitado }: { c: Campo; r: Registro; onSalvar: (c: Campo, v: string) => void; desabilitado?: boolean }) {
+  const atual = exibir(c, r[c.chave])
+  const [v, setV] = useState(atual)
+  const sair = () => { if (v !== atual) onSalvar(c, v) }
+  if (c.tipo === 'sel' || c.tipo === 'uf' || c.tipo === 'simnao') {
+    const ops = c.tipo === 'uf' ? ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'] : c.tipo === 'simnao' ? ['sim', 'não'] : [...(c.opcoes ?? [])]
+    return <select disabled={desabilitado} value={v} style={base} onChange={e => { setV(e.target.value); onSalvar(c, e.target.value) }}><option value="">—</option>{ops.map(o => <option key={o}>{o}</option>)}</select>
+  }
+  if (c.tipo === 'longo') return <textarea disabled={desabilitado} value={v} rows={Math.max(2, Math.ceil(v.length / 60))} style={{ ...base, resize: 'vertical' }} onChange={e => setV(e.target.value)} onBlur={sair} />
+  return <input disabled={desabilitado} value={v} type={c.tipo === 'data' ? 'date' : 'text'} placeholder={c.padrao ? `padrão ${c.padrao}` : undefined} style={base}
+    inputMode={['int', 'moeda', 'pct', 'cep', 'tel'].includes(c.tipo) ? 'decimal' : undefined}
+    onChange={e => setV(e.target.value)} onBlur={sair} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
+}
+
+export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: Evento[]; arquivos: ArquivoContrato[] }) {
+  const router = useRouter()
+  const [pend, start] = useTransition()
+  const [msg, setMsg] = useState<{ t: 'ok' | 'erro'; m: string } | null>(null)
+  const calc = calcular(r)
+  const pct = percentualPreenchido(r)
+  const faltam = new Set(obrigatoriosEmBranco(r).map(c => c.chave))
+  const imp = impedimentosParaValidar(r)
+  const alerta = alertaPrazo(r)
+  const cor = COR_STATUS[r.status] ?? COR_STATUS['A validar']
+
+  async function salvar(c: Campo, valor: string) {
+    const res = await salvarCampoB2B(r.id, c.chave, valor)
+    if (!res.ok) { setMsg({ t: 'erro', m: res.error ?? 'Erro' }); router.refresh(); return }
+    setMsg({ t: 'ok', m: res.status && res.status !== r.status && c.chave !== 'status' ? `Salvo. Status voltou para “${res.status}” porque a escola deixou de atender às regras.` : 'Salvo' })
+    if (c.chave === 'cep' && typeof res.valor === 'string' && res.valor.replace(/\D/g, '').length === 8) await buscarCep(res.valor)
+    router.refresh()
+  }
+  async function buscarCep(cep: string) {
+    try {
+      const resp = await fetch(`https://viacep.com.br/ws/${cep.replace(/\D/g, '')}/json/`)
+      const d = await resp.json()
+      if (d.erro) { setMsg({ t: 'erro', m: 'CEP não encontrado. Confira o número.' }); return }
+      const mapa: [string, string][] = [['rua', d.logradouro], ['bairro', d.bairro], ['cidade', d.localidade], ['uf', d.uf]]
+      for (const [k, v] of mapa) if (v) await salvarCampoB2B(r.id, k, v)
+      setMsg({ t: 'ok', m: 'Endereço preenchido pelo CEP. Confira o número e o complemento.' })
+    } catch { setMsg({ t: 'erro', m: 'Não foi possível consultar o CEP agora. Preencha o endereço à mão.' }) }
+  }
+  const confirmar = (chaves: string[]) => start(async () => { const res = await confirmarCamposB2B(r.id, chaves); setMsg(res.ok ? { t: 'ok', m: 'Confirmado' } : { t: 'erro', m: res.error ?? 'Erro' }); router.refresh() })
+
+  return (
+    <section style={{ display: 'grid', gap: '1rem' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.7rem', alignItems: 'center' }}>
+        <Link href="/contratos/b2b" style={{ fontSize: '.8rem', color: '#15803d', fontWeight: 700 }}>← Lista</Link>
+        <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>{r.numero ? `${r.numero}. ` : ''}{r.escola}</h2>
+        <span style={{ fontSize: '.72rem', fontWeight: 800, padding: '.2rem .65rem', borderRadius: 999, color: cor.fg, background: cor.bg, border: `1px solid ${cor.bd}` }}>{r.status}</span>
+        <div style={{ marginLeft: 'auto', display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span style={{ fontSize: '.76rem', fontWeight: 700, color: msg?.t === 'erro' ? '#b91c1c' : '#047857', maxWidth: 360 }}>{pend ? 'Salvando…' : msg?.m}</span>
+          <a href={`/contratos/b2b/${r.id}/pdf`} target="_blank" rel="noreferrer" style={{ padding: '.45rem 1rem', borderRadius: 9999, background: '#fff', color: '#15803d', border: '1px solid #bbf7d0', fontWeight: 700, fontSize: '.8rem', textDecoration: 'none' }}>⬇ Ficha em PDF</a>
+        </div>
+      </div>
+
+      {alerta && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '.6rem .9rem', fontSize: '.82rem', color: '#991b1b', fontWeight: 700 }}>⚠ {alerta}</div>}
+      {r.status !== 'Validado' && imp.length > 0 && (
+        <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 12, padding: '.6rem .9rem', fontSize: '.8rem', color: '#92400e' }}>
+          <strong>Para validar falta:</strong> <ul style={{ margin: '.25rem 0 0 1rem', padding: 0 }}>{imp.map((m, i) => <li key={i}>{m}</li>)}</ul>
+        </div>
+      )}
+      {(r.a_conferir ?? []).length > 0 && (
+        <div style={{ background: '#fefce8', border: '1px solid #fde047', borderRadius: 12, padding: '.55rem .9rem', fontSize: '.8rem', color: '#854d0e', display: 'flex', gap: '.7rem', alignItems: 'center', flexWrap: 'wrap' }}>
+          <span><strong>{r.a_conferir!.length} campo(s) vieram da carga inicial e estão “a conferir”</strong> (em amarelo). Editar ou clicar em ✓ confirma.</span>
+          <button onClick={() => confirmar(r.a_conferir!)} disabled={pend} style={{ padding: '.3rem .8rem', borderRadius: 9999, border: '1px solid #fde047', background: '#fff', color: '#854d0e', fontWeight: 700, fontSize: '.74rem', cursor: 'pointer' }}>Confirmar todos</button>
+        </div>
+      )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '.8rem' }}>
+        <Resumo t="Preenchido" v={`${pct}%`} s="dos campos obrigatórios" />
+        <Resumo t="Total de kits" v={String(calc.totalKits)} s="séries + especiais" />
+        <Resumo t="Valor do pedido" v={calc.valorPedido > 0 ? fmtMoeda(calc.valorPedido) : '—'} s="kits × preços acordados" />
+        <Resumo t="Diferença p/ contrato" v={calc.diferenca == null ? '—' : fmtMoeda(calc.diferenca)} s={calc.diferenca == null ? 'sem valor do contrato' : calc.diferenca === 0 ? 'confere' : 'pedido − contrato'} cor={calc.diferenca == null ? undefined : calc.diferenca !== 0 ? '#b91c1c' : '#15803d'} />
+        <Resumo t="Valor de cada parcela" v={fmtMoeda(calc.valorParcela) || '—'} s={r.num_parcelas ? `${r.num_parcelas}x` : 'sem nº de parcelas'} />
+      </div>
+      {calc.datasParcelas.length > 0 && (
+        <div style={{ fontSize: '.78rem', color: '#475569' }}><strong>Datas das parcelas:</strong> {calc.datasParcelas.map(fmtData).join(' · ')}{r.parcelas_mesmo_dia === false ? ' (a escola pediu datas diferentes: ajustar à mão)' : ''}</div>
+      )}
+
+      {BLOCOS.map(b => (
+        <div key={b.id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: '1rem 1.2rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '.6rem', marginBottom: '.7rem' }}>
+            <h3 style={{ margin: 0, fontSize: '.9rem', fontWeight: 800, color: '#15803d' }}>{b.titulo}</h3>
+            {b.campos.some(c => aConferir(r, c.chave)) && <button onClick={() => confirmar(b.campos.map(c => c.chave))} disabled={pend} style={{ border: 'none', background: 'transparent', color: '#854d0e', fontWeight: 700, fontSize: '.72rem', cursor: 'pointer' }}>✓ confirmar bloco</button>}
+          </div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '.75rem' }}>
+            {b.campos.map(c => {
+              const conf = aConferir(r, c.chave), vaz = c.obrig && faltam.has(c.chave), err = erroDeFormato(c, r[c.chave])
+              return (
+                <div key={c.chave} style={{ minWidth: 0, borderRadius: 10, padding: '.4rem .5rem', background: conf ? '#fef9c3' : vaz ? '#fef2f2' : 'transparent', border: `1px solid ${conf ? '#fde047' : vaz ? '#fecaca' : 'transparent'}`, gridColumn: c.tipo === 'longo' ? '1 / -1' : undefined }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 6, fontSize: '.7rem', fontWeight: 700, color: '#475569', marginBottom: 3 }}>
+                    <span>{rotuloCurto(c) === c.rotulo ? c.rotulo : c.rotulo}{c.obrig ? ' *' : ''}</span>
+                    {conf && <button title="Confirmar este valor" onClick={() => confirmar([c.chave])} disabled={pend} style={{ border: 'none', background: 'transparent', color: '#854d0e', cursor: 'pointer', fontWeight: 800 }}>✓</button>}
+                  </div>
+                  {c.tipo === 'arquivo' ? (
+                    r.escola_id
+                      ? <div><div style={{ fontSize: '.78rem', color: r.contrato_anexado ? '#15803d' : '#b91c1c', fontWeight: 700, marginBottom: 4 }}>{r.contrato_anexado ? '✓ Contrato anexado' : 'Sem contrato anexado'}</div><ArquivosEscola escolaId={r.escola_id} inicial={arquivos} compacto /></div>
+                      : <div style={{ fontSize: '.78rem', color: '#b45309' }}>Sem vínculo com o cadastro da escola (o CNPJ não foi encontrado). Cadastre a escola no Comercial para anexar o contrato.</div>
+                  ) : (
+                    <CampoInput key={`${r.id}-${c.chave}-${exibir(c, r[c.chave])}`} c={c} r={r} onSalvar={salvar} desabilitado={c.chave === 'status' ? false : false} />
+                  )}
+                  {err && <div style={{ fontSize: '.7rem', color: '#b91c1c', marginTop: 3 }}>{err}</div>}
+                  {c.ajuda && !err && <div style={{ fontSize: '.68rem', color: '#94a3b8', marginTop: 3 }}>{c.ajuda}</div>}
+                </div>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+
+      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: '1rem 1.2rem' }}>
+        <h3 style={{ margin: '0 0 .6rem', fontSize: '.9rem', fontWeight: 800, color: '#0f172a' }}>Histórico de alterações</h3>
+        {historico.length === 0 ? <p style={{ margin: 0, fontSize: '.8rem', color: '#64748b' }}>Nenhuma alteração registrada ainda.</p> : (
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.78rem' }}>
+            <thead><tr>{['Quando', 'Quem', 'Campo', 'Antes', 'Depois'].map(h => <th key={h} style={{ textAlign: 'left', padding: '.3rem .4rem', color: '#64748b', borderBottom: '1px solid #e2e8f0' }}>{h}</th>)}</tr></thead>
+            <tbody>{historico.map(e => (
+              <tr key={e.id}>
+                <td style={{ padding: '.3rem .4rem', whiteSpace: 'nowrap' }}>{new Date(e.created_at).toLocaleString('pt-BR')}</td>
+                <td style={{ padding: '.3rem .4rem' }}>{e.usuario_nome ?? '—'}</td>
+                <td style={{ padding: '.3rem .4rem' }}>{rotuloDe(e.campo)}</td>
+                <td style={{ padding: '.3rem .4rem', color: '#64748b' }}>{e.valor_anterior ?? '—'}</td>
+                <td style={{ padding: '.3rem .4rem', fontWeight: 700 }}>{e.valor_novo ?? '—'}</td>
+              </tr>))}</tbody>
+          </table>
+        )}
+      </div>
+    </section>
+  )
+}
+
+function Resumo({ t, v, s, cor }: { t: string; v: string; s: string; cor?: string }) {
+  return (
+    <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: '.8rem 1rem', minWidth: 0 }}>
+      <div style={{ fontSize: '.62rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', color: '#94a3b8' }}>{t}</div>
+      <div style={{ fontSize: '1.3rem', fontWeight: 800, color: cor ?? '#0f172a' }}>{v}</div>
+      <div style={{ fontSize: '.72rem', color: '#64748b' }}>{s}</div>
+    </div>
+  )
+}
