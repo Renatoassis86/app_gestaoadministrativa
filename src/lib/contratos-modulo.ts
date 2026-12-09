@@ -5,6 +5,7 @@ export interface PaginaContratos {
   href: string
   status: 'disponível' | 'em estruturação'
   secao: string
+  urgente?: boolean
 }
 
 export const MODULO_CONTRATOS = {
@@ -17,6 +18,7 @@ export const MODULO_CONTRATOS = {
     { nome: 'Novo contrato Paideia', descricao: 'Cadastro dos dados de um novo contrato.', href: '/contratos/novo', secao: 'Contratos Paideia', status: 'disponível' },
     { nome: 'Repositório Paideia', descricao: 'Contratos assinados e termos aditivos de cada escola.', href: '/contratos/repositorio', secao: 'Contratos Paideia', status: 'disponível' },
     { nome: 'Reajustes 2027 (Paideia)', descricao: 'Tabela de reajustes e novas adesões por escola (Raissa e Isa).', href: '/contratos/reajustes', secao: 'Contratos Paideia', status: 'disponível' },
+    { nome: 'Cadastro Eskolare · boletos', descricao: 'Planilha com as escolas nas linhas e todos os dados do cadastro nas colunas: o que falta fica em vermelho, com anexo do contrato e edição com salvamento automático.', href: '/contratos/b2b/cadastro', secao: 'Contratos Paideia', status: 'disponível', urgente: true },
     { nome: 'Escolas B2B · Eskolare 2027', descricao: 'Ficha de validação das escolas do Portal B2B da Eskolare (Isa, Raissa e Renato).', href: '/contratos/b2b', secao: 'Contratos Paideia', status: 'disponível' },
     { nome: 'Painel do Bilinguismo', descricao: 'Indicadores dos contratos do Bilinguismo.', href: '/contratos/bilinguismo/painel', status: 'disponível', secao: 'Contratos Bilinguismo' },
     { nome: 'Escolas do Bilinguismo', descricao: 'Cartão de cada escola do Bilinguismo, com upload dos contratos.', href: '/contratos/bilinguismo/escolas', status: 'disponível', secao: 'Contratos Bilinguismo' },
