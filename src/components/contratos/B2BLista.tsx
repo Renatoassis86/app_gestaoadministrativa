@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { buscarDadosNaPlataforma, criarB2B, type RelatorioBusca } from '@/lib/b2b-escolas-actions'
+import { NovaEscolaB2B } from '@/components/contratos/NovaEscolaB2B'
+import { buscarDadosNaPlataforma, type RelatorioBusca } from '@/lib/b2b-escolas-actions'
 import { RESPONSAVEIS, SITUACOES, STATUS, alertaPrazo, calcular, diasAte, fmtData, fmtMoeda, obrigatoriosEmBranco, percentualPreenchido, rotuloCurto, type Registro } from '@/lib/b2b-escolas'
 
 export const COR_STATUS: Record<string, { fg: string; bg: string; bd: string }> = {
@@ -38,10 +39,7 @@ export function B2BLista({ registros }: { registros: Registro[] }) {
     })
   }, [registros, fStatus, fResp, fSit, asc])
   const alertas = registros.filter(r => alertaPrazo(r))
-  const nova = () => {
-    const n = prompt('Nome da escola:'); if (!n?.trim()) return
-    start(async () => { const r = await criarB2B(n); setErro(r.ok ? '' : r.error ?? 'Erro'); router.refresh() })
-  }
+  const [nova, setNova] = useState(false)
   return (
     <section>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.75rem', alignItems: 'center', marginBottom: '.9rem' }}>
@@ -53,7 +51,7 @@ export function B2BLista({ registros }: { registros: Registro[] }) {
           <button onClick={buscar} disabled={buscando} style={{ ...sel, fontWeight: 800, cursor: buscando ? 'wait' : 'pointer', background: '#16a34a', color: '#fff', borderColor: '#16a34a' }}>{buscando ? 'Buscando…' : '🔎 Buscar dados na plataforma'}</button>
           <Link href="/contratos/b2b/pendencias" style={{ ...sel, textDecoration: 'none', color: '#b45309', fontWeight: 700, borderColor: '#fde68a', background: '#fffbeb' }}>Painel de pendências</Link>
           <a href="/contratos/b2b/exportar" style={{ ...sel, textDecoration: 'none', color: '#15803d', fontWeight: 700, borderColor: '#bbf7d0', background: '#f0fdf4' }}>⬇ Lote em Excel</a>
-          <button onClick={nova} disabled={pend} style={{ padding: '.45rem 1rem', borderRadius: 9999, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 700, fontSize: '.8rem', cursor: 'pointer' }}>+ Escola</button>
+          <button onClick={() => setNova(true)} style={{ padding: '.45rem 1rem', borderRadius: 9999, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 700, fontSize: '.8rem', cursor: 'pointer' }}>+ Escola</button>
         </div>
       </div>
       {erro && <p style={{ color: '#991b1b', fontSize: '.82rem' }}>{erro}</p>}
@@ -114,6 +112,7 @@ export function B2BLista({ registros }: { registros: Registro[] }) {
           </tbody>
         </table>
       </div>
+      {nova && <NovaEscolaB2B onFechar={() => setNova(false)} />}
     </section>
   )
 }

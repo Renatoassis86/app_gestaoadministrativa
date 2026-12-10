@@ -26,7 +26,7 @@ export async function removerAnexo(r: Registro, a: Anexo): Promise<string | null
   return res.ok ? null : (res.error ?? 'Erro ao remover')
 }
 
-export function AnexosB2B({ r, lista, setLista, onNovo }: { r: Registro; lista: Anexo[]; setLista: (f: (l: Anexo[]) => Anexo[]) => void; onNovo: (a: Anexo) => void }) {
+export function AnexosB2B({ r, lista, setLista, onNovo, soContrato = false }: { r: Registro; lista: Anexo[]; setLista: (f: (l: Anexo[]) => Anexo[]) => void; onNovo: (a: Anexo) => void; soContrato?: boolean }) {
   const [envTipo, setEnvTipo] = useState<string | null>(null)
   const [erro, setErro] = useState('')
   const [tipoExtra, setTipoExtra] = useState<'aditivo' | 'outro'>('aditivo')
@@ -68,7 +68,7 @@ export function AnexosB2B({ r, lista, setLista, onNovo }: { r: Registro; lista: 
 
   return (
     <div style={{ display: 'grid', gap: '.8rem' }}>
-      {TIPOS.map(t => {
+      {TIPOS.filter(t => !soContrato || t.id === 'contrato').map(t => {
         const itens = lista.filter(a => (t.id === 'contrato' ? a.tipo === 'contrato' : a.tipo !== 'contrato'))
         const ok = t.id === 'contrato' ? itens.length > 0 : true
         return (

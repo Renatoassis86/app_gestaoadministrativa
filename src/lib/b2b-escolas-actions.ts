@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { carregarB2B } from '@/lib/b2b-escolas-dados'
-import { soDigitos } from '@/lib/eskolare-validacao'
+import { soDigitos, validarCnpj } from '@/lib/eskolare-validacao'
 import {
   BLOCOS, CAMPO, CHAVES_GRAVAVEIS, SITUACOES_APOS_VALIDACAO,
   erroDeFormato, fmtCep, fmtCnpj, fmtTel, impedimentosParaValidar, type Campo,
@@ -342,4 +342,25 @@ export async function removerArquivoB2B(id: string, path: string, arquivoId?: st
   const { error } = await admin.storage.from(BUCKET_CONTRATOS).remove([path])
   if (error) return { ok: false, error: error.message }
   rev(); revalidatePath('/contratos/b2b'); return { ok: true }
+}
+
+/** Cadastro guiado de escola nova: só nome e CNPJ. O resto vem do contrato anexado em seguida. Liga ao cadastro do Comercial pelo CNPJ, se existir. */
+export async function criarB2BGuiado(nome: string, cnpj: string): Promise<{ ok: boolean; error?: string; registro?: Record<string, any> }> {
+  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const { supabase, user } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  const n = nome.trim(); const dig = soDigitos(cnpj)
+  if (!n) return { ok: false, error: 'Informe o nome da escola.' }
+  if (!validarCnpj(dig)) return { ok: false, error: 'CNPJ inválido: confira os 14 números.' }
+  const { data: todas, error: e0 } = await supabase.from('b2b_escolas').select('numero, escola, cnpj')
+  if (e0) return { ok: false, error: e0.message }
+  const igual = (todas ?? []).find(x => soDigitos(x.cnpj ?? '') === dig)
+  if (igual) return { ok: false, error: `Este CNPJ já está cadastrado na escola “${igual.escola}”. Procure-a na lista.` }
+  const { data: cands } = await createAdminClient().from('escolas').select('id, cnpj').limit(5000)
+  const donas = (cands ?? []).filter(e => soDigitos(e.cnpj ?? '') === dig)
+  const numero = Math.max(0, ...(todas ?? []).map(x => Number(x.numero) || 0)) + 1
+  const { data, error } = await supabase.from('b2b_escolas').insert({ escola: n, cnpj: fmtCnpj(dig), numero, escola_id: donas.length === 1 ? donas[0].id : null, updated_by: user.id }).select('*').single()
+  if (error || !data) return { ok: false, error: error?.message ?? 'Não foi possível criar a escola.' }
+  rev(); revalidatePath('/contratos/b2b')
+  return { ok: true, registro: { ...data, a_conferir: [], contrato_anexado: false, contratos_diretos: [] } }
 }
