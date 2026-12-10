@@ -82,6 +82,20 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
         </div>
       </div>
 
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '.8rem' }}>
+        <div style={{ background: r.contrato_anexado ? '#f0fdf4' : '#fef2f2', border: `2px solid ${r.contrato_anexado ? '#86efac' : '#ef4444'}`, borderRadius: 14, padding: '.8rem 1rem' }}>
+          <div style={{ fontSize: '.84rem', fontWeight: 800, color: r.contrato_anexado ? '#15803d' : '#b91c1c', marginBottom: 6 }}>{r.contrato_anexado ? '✓ Contrato assinado anexado' : 'Anexe o contrato assinado (PDF)'}</div>
+          {r.escola_id
+            ? <ArquivosEscola escolaId={r.escola_id} inicial={arquivos} compacto />
+            : <CelulaContrato r={r} arqs={r.contratos_diretos ?? []} onAnexado={() => { setMsg({ t: 'ok', m: 'Contrato anexado' }); router.refresh() }} />}
+          <div style={{ fontSize: '.7rem', color: '#64748b', marginTop: 4 }}>Do contrato saem CNPJ, razão social, valor, parcelas, preços e kits.</div>
+        </div>
+        <div style={{ background: r.logo_enviada ? '#f0fdf4' : '#fef2f2', border: `2px solid ${r.logo_enviada ? '#86efac' : '#ef4444'}`, borderRadius: 14, padding: '.8rem 1rem' }}>
+          <div style={{ fontSize: '.84rem', fontWeight: 800, color: r.logo_enviada ? '#15803d' : '#b91c1c', marginBottom: 6 }}>{r.logo_enviada ? '✓ Logo anexada' : 'Anexe a logo da escola (PNG, até 5 MB)'}</div>
+          <LogoB2B id={r.id} enviada={r.logo_enviada === true} altura={34} onEnviada={() => { setMsg({ t: 'ok', m: 'Logo anexada' }); router.refresh() }} />
+        </div>
+      </div>
+
       {alerta && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '.6rem .9rem', fontSize: '.82rem', color: '#991b1b', fontWeight: 700 }}>⚠ {alerta}</div>}
       {r.status !== 'Validado' && imp.length > 0 && (
         <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 12, padding: '.6rem .9rem', fontSize: '.8rem', color: '#92400e' }}>
