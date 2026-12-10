@@ -50,7 +50,7 @@ function CampoInput({ c, r, onSalvar, desabilitado }: { c: Campo; r: Registro; o
     onChange={e => digitar(e.target.value)} {...comum} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
 }
 
-export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: Evento[]; arquivos: ArquivoContrato[] }) {
+export function B2BFicha({ r, historico, arquivos, mostrarHistorico = false }: { r: Registro; historico: Evento[]; arquivos: ArquivoContrato[]; mostrarHistorico?: boolean }) {
   const router = useRouter()
   const [pend, start] = useTransition()
   const [msg, setMsg] = useState<{ t: 'ok' | 'erro'; m: string } | null>(null)
@@ -167,7 +167,7 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
         </div>
       ))}
 
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: '1rem 1.2rem' }}>
+      {mostrarHistorico && <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 14, padding: '1rem 1.2rem' }}>
         <h3 style={{ margin: '0 0 .6rem', fontSize: '.9rem', fontWeight: 800, color: '#0f172a' }}>Histórico de alterações</h3>
         {historico.length === 0 ? <p style={{ margin: 0, fontSize: '.8rem', color: '#64748b' }}>Nenhuma alteração registrada ainda.</p> : (
           <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.78rem' }}>
@@ -182,7 +182,7 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
               </tr>))}</tbody>
           </table>
         )}
-      </div>
+      </div>}
       {revisando && <RevisaoFinal r={r} anexos={anexos} onFechar={() => setRevisando(false)} />}
     </section>
   )
