@@ -5,6 +5,7 @@ import { B2BFicha, type Evento } from '@/components/contratos/B2BFicha'
 import type { ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 60
 export const metadata = { title: 'Ficha da escola B2B · Contratos Education' }
 
 export default async function FichaB2B({ params }: { params: Promise<{ id: string }> }) {

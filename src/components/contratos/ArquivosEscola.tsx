@@ -9,7 +9,7 @@ export interface ArquivoContrato { id: string; nome: string; path: string; taman
 const kb = (n?: number | null) => (n == null ? '' : n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`)
 
 // Upload + lista de documentos de UMA escola. Usado no cartão da escola e no Repositório.
-export function ArquivosEscola({ escolaId, inicial, compacto = false, linha = 'paideia' }: { escolaId: string; inicial: ArquivoContrato[]; compacto?: boolean; linha?: 'paideia' | 'bilinguismo' }) {
+export function ArquivosEscola({ escolaId, inicial, compacto = false, linha = 'paideia', aoEnviar }: { escolaId: string; inicial: ArquivoContrato[]; compacto?: boolean; linha?: 'paideia' | 'bilinguismo'; aoEnviar?: (a: ArquivoContrato) => void }) {
   const [arquivos, setArquivos] = useState(inicial)
   const [categoria, setCategoria] = useState('contrato')
   const [enviando, setEnviando] = useState(false)
@@ -35,6 +35,7 @@ export function ArquivosEscola({ escolaId, inicial, compacto = false, linha = 'p
       setErro(error?.message ?? 'Erro ao registrar o arquivo.'); setEnviando(false); return
     }
     setArquivos(a => [data as ArquivoContrato, ...a]); setEnviando(false)
+    if ((data as ArquivoContrato).categoria === 'contrato') aoEnviar?.(data as ArquivoContrato)
     if (ref.current) ref.current.value = ''
   }
 

@@ -11,6 +11,8 @@ import {
 import { createAdminClient } from '@/lib/supabase/admin'
 import { exigirComercial } from '@/lib/eskolare-servidor'
 import { montarPrefill } from '@/lib/eskolare-prefill'
+import { lerContratoComIA, CAMPOS_CONTRATO } from '@/lib/b2b-contrato-ia'
+import { BUCKET_CONTRATOS } from '@/lib/contratos'
 import { acharEscola, nomesCasam, traduzirParaB2B } from '@/lib/b2b-busca'
 
 type R = Promise<{ ok: boolean; error?: string; valor?: unknown; status?: string }>
@@ -232,4 +234,50 @@ export async function urlLogoB2B(id: string): Promise<{ ok: boolean; url?: strin
   const { data, error } = await createAdminClient().storage.from(BUCKET_LOGOS).createSignedUrl(caminhoLogo(id), 120)
   if (error || !data) return { ok: false, error: 'Logo não encontrada no armazenamento (marcada como enviada, mas sem arquivo).' }
   return { ok: true, url: data.signedUrl }
+}
+
+export interface DivergenciaContrato { chave: string; rotulo: string; ficha: string; contrato: string }
+const igual = (c: Campo, a: unknown, b: unknown) => {
+  const dig = (x: unknown) => soDigitos(String(x ?? ''))
+  if (['cnpj', 'cep', 'tel'].includes(c.tipo)) return dig(a) === dig(b)
+  if (['int', 'moeda', 'pct'].includes(c.tipo)) return Number(a) === Number(b)
+  return String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase()
+}
+
+/** Lê o contrato anexado (PDF/imagem) com IA e preenche a ficha. Só entra em campo em branco (fica "a conferir");
+ *  quando o contrato diz outra coisa do que já está na ficha, nada é alterado: devolve a divergência para a pessoa decidir. */
+export async function extrairContratoB2B(id: string, path: string): Promise<{ ok: boolean; error?: string; preenchidos?: { campo: string; valor: string }[]; diferentes?: DivergenciaContrato[]; nada?: boolean }> {
+  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const { supabase, user, nome } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  const { data: r, error: e1 } = await supabase.from('b2b_escolas').select('*').eq('id', id).single()
+  if (e1 || !r) return { ok: false, error: e1?.message ?? 'Escola não encontrada' }
+  // só lê arquivos desta escola (pasta da ficha ou pasta da escola vinculada)
+  if (!(path.startsWith(`b2b/${id}/`) || (r.escola_id && path.startsWith(`${r.escola_id}/`))) || path.includes('..')) return { ok: false, error: 'Arquivo não pertence a esta escola.' }
+  const dl = await supabase.storage.from(BUCKET_CONTRATOS).download(path)
+  if (dl.error || !dl.data) return { ok: false, error: dl.error?.message ?? 'Não consegui abrir o arquivo do contrato.' }
+  const buf = Buffer.from(await dl.data.arrayBuffer())
+  if (buf.length > 30 * 1024 * 1024) return { ok: false, error: 'Arquivo grande demais para leitura (máx. 30 MB).' }
+  const lido = await lerContratoComIA(buf, path.split('.').pop() ?? '')
+  if (!lido.ok) return { ok: false, error: lido.error }
+
+  const upd: Record<string, unknown> = {}, novos: string[] = []
+  const preenchidos: { campo: string; valor: string }[] = [], diferentes: DivergenciaContrato[] = []
+  for (const chave of Object.keys(CAMPOS_CONTRATO)) {
+    const bruto = (lido.dados as Record<string, unknown>)[chave]
+    const c = CAMPO(chave)
+    if (!c || !CHAVES_GRAVAVEIS.has(chave) || bruto == null || String(bruto).trim() === '') continue
+    const conv = converter(c, String(bruto))
+    if (!conv.ok || conv.v == null || erroDeFormato(c, String(conv.v))) continue
+    const atual = r[chave]
+    if (atual == null || String(atual).trim() === '') { upd[chave] = conv.v; novos.push(chave); preenchidos.push({ campo: c.rotulo, valor: String(conv.v) }) }
+    else if (!igual(c, atual, conv.v)) diferentes.push({ chave, rotulo: c.rotulo, ficha: String(atual), contrato: String(conv.v) })
+  }
+  if (novos.length) {
+    const { error } = await supabase.from('b2b_escolas').update({ ...upd, a_conferir: Array.from(new Set([...(r.a_conferir ?? []), ...novos])), updated_at: new Date().toISOString(), updated_by: user.id }).eq('id', id)
+    if (error) return { ok: false, error: error.message }
+    await registrar(supabase, id, novos.map(k => ({ campo: k, antes: null, depois: upd[k] })), user.id, nome ? `${nome} (leitura do contrato)` : 'leitura do contrato')
+  }
+  rev(); revalidatePath('/contratos/b2b')
+  return { ok: true, preenchidos, diferentes, nada: !preenchidos.length && !diferentes.length }
 }
