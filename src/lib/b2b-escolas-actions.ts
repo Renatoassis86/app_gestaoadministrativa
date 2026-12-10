@@ -5,7 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import { carregarB2B } from '@/lib/b2b-escolas-dados'
 import { soDigitos } from '@/lib/eskolare-validacao'
 import {
-  CAMPO, CHAVES_GRAVAVEIS, SITUACOES_APOS_VALIDACAO,
+  BLOCOS, CAMPO, CHAVES_GRAVAVEIS, SITUACOES_APOS_VALIDACAO,
   erroDeFormato, fmtCep, fmtCnpj, fmtTel, impedimentosParaValidar, type Campo,
 } from '@/lib/b2b-escolas'
 import { createAdminClient } from '@/lib/supabase/admin'
@@ -237,6 +237,7 @@ export async function urlLogoB2B(id: string): Promise<{ ok: boolean; url?: strin
 }
 
 export interface DivergenciaContrato { chave: string; rotulo: string; ficha: string; contrato: string }
+const rotuloComBloco = (c: Campo) => { const b = BLOCOS.find(x => x.campos.some(k => k.chave === c.chave)); return b ? `${b.titulo.replace(/^\d+\.\s*/, '')} · ${c.rotulo.replace(/ \(.*/, '')}` : c.rotulo }
 const igual = (c: Campo, a: unknown, b: unknown) => {
   const dig = (x: unknown) => soDigitos(String(x ?? ''))
   if (['cnpj', 'cep', 'tel'].includes(c.tipo)) return dig(a) === dig(b)
@@ -282,8 +283,8 @@ export async function extrairContratoB2B(id: string, path: string): Promise<{ ok
     const conv = converter(c, String(bruto))
     if (!conv.ok || conv.v == null || erroDeFormato(c, String(conv.v))) continue
     const atual = r[chave]
-    if (atual == null || String(atual).trim() === '') { upd[chave] = conv.v; novos.push(chave); preenchidos.push({ campo: c.rotulo, valor: String(conv.v) }) }
-    else if (!igual(c, atual, conv.v)) diferentes.push({ chave, rotulo: c.rotulo, ficha: String(atual), contrato: String(conv.v) })
+    if (atual == null || String(atual).trim() === '') { upd[chave] = conv.v; novos.push(chave); preenchidos.push({ campo: rotuloComBloco(c), valor: String(conv.v) }) }
+    else if (!igual(c, atual, conv.v)) diferentes.push({ chave, rotulo: rotuloComBloco(c), ficha: String(atual), contrato: String(conv.v) })
   }
   if (novos.length) {
     const { error } = await supabase.from('b2b_escolas').update({ ...upd, a_conferir: Array.from(new Set([...(r.a_conferir ?? []), ...novos])), updated_at: new Date().toISOString(), updated_by: user.id }).eq('id', id)
