@@ -236,7 +236,7 @@ export async function urlLogoB2B(id: string): Promise<{ ok: boolean; url?: strin
   return { ok: true, url: data.signedUrl }
 }
 
-export interface DivergenciaContrato { chave: string; rotulo: string; ficha: string; contrato: string }
+export interface PropostaContrato { chave: string; rotulo: string; ficha: string; contrato: string }
 const rotuloComBloco = (c: Campo) => { const b = BLOCOS.find(x => x.campos.some(k => k.chave === c.chave)); return b ? `${b.titulo.replace(/^\d+\.\s*/, '')} · ${c.rotulo.replace(/ \(.*/, '')}` : c.rotulo }
 const igual = (c: Campo, a: unknown, b: unknown) => {
   const dig = (x: unknown) => soDigitos(String(x ?? ''))
@@ -245,9 +245,8 @@ const igual = (c: Campo, a: unknown, b: unknown) => {
   return String(a ?? '').trim().toLowerCase() === String(b ?? '').trim().toLowerCase()
 }
 
-/** Lê o contrato anexado (PDF/imagem) com IA e preenche a ficha. Só entra em campo em branco (fica "a conferir");
- *  quando o contrato diz outra coisa do que já está na ficha, nada é alterado: devolve a divergência para a pessoa decidir. */
-export async function extrairContratoB2B(id: string, path: string): Promise<{ ok: boolean; error?: string; naoEhDaEscola?: { mensagem: string; cnpjContrato?: string }; preenchidos?: { campo: string; valor: string }[]; diferentes?: DivergenciaContrato[]; nada?: boolean }> {
+/** Lê o contrato anexado (PDF/imagem) com IA e DEVOLVE UMA PROPOSTA. Nada é gravado: a pessoa revê o resumo e confirma (aplicarContratoB2B). */
+export async function extrairContratoB2B(id: string, path: string): Promise<{ ok: boolean; error?: string; naoEhDaEscola?: { mensagem: string; cnpjContrato?: string }; novos?: PropostaContrato[]; diferentes?: PropostaContrato[]; nada?: boolean }> {
   const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
   const { supabase, user, nome } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
@@ -274,8 +273,8 @@ export async function extrairContratoB2B(id: string, path: string): Promise<{ ok
   if (!(cnpjC.length === 14 && cnpjF.length === 14) && nomeC && ![r.escola, r.razao_social, r.nome_plataforma].some(n => n && nomesCasam(nomeC, n)))
     return { ok: true, naoEhDaEscola: { cnpjContrato: cnpjC.length === 14 ? fmtCnpj(cnpjC) : undefined, mensagem: `Este contrato não parece ser da escola ${r.escola}: ele fala de “${nomeC}”. Nada foi preenchido.` } }
 
-  const upd: Record<string, unknown> = {}, novos: string[] = []
-  const preenchidos: { campo: string; valor: string }[] = [], diferentes: DivergenciaContrato[] = []
+  // proposta (nada é gravado aqui): campos em branco que o contrato preenche e campos em que o contrato diz outra coisa
+  const novos: PropostaContrato[] = [], diferentes: PropostaContrato[] = []
   for (const chave of Object.keys(CAMPOS_CONTRATO)) {
     const bruto = (lido.dados as Record<string, unknown>)[chave]
     const c = CAMPO(chave)
@@ -283,16 +282,35 @@ export async function extrairContratoB2B(id: string, path: string): Promise<{ ok
     const conv = converter(c, String(bruto))
     if (!conv.ok || conv.v == null || erroDeFormato(c, String(conv.v))) continue
     const atual = r[chave]
-    if (atual == null || String(atual).trim() === '') { upd[chave] = conv.v; novos.push(chave); preenchidos.push({ campo: rotuloComBloco(c), valor: String(conv.v) }) }
-    else if (!igual(c, atual, conv.v)) diferentes.push({ chave, rotulo: rotuloComBloco(c), ficha: String(atual), contrato: String(conv.v) })
+    const item = { chave, rotulo: rotuloComBloco(c), ficha: atual == null || String(atual).trim() === '' ? '' : String(atual), contrato: String(conv.v) }
+    if (item.ficha === '') novos.push(item)
+    else if (!igual(c, atual, conv.v)) diferentes.push(item)
   }
-  if (novos.length) {
-    const { error } = await supabase.from('b2b_escolas').update({ ...upd, a_conferir: Array.from(new Set([...(r.a_conferir ?? []), ...novos])), updated_at: new Date().toISOString(), updated_by: user.id }).eq('id', id)
-    if (error) return { ok: false, error: error.message }
-    await registrar(supabase, id, novos.map(k => ({ campo: k, antes: null, depois: upd[k] })), user.id, nome ? `${nome} (leitura do contrato)` : 'leitura do contrato')
+  return { ok: true, novos, diferentes, nada: !novos.length && !diferentes.length }
+}
+
+/** Grava os campos que a pessoa marcou no resumo do contrato (confirmação). Cada valor é validado de novo aqui. */
+export async function aplicarContratoB2B(id: string, itens: { chave: string; valor: string }[]): Promise<{ ok: boolean; error?: string; aplicados?: number }> {
+  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const { supabase, user, nome } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  const { data: r, error: e1 } = await supabase.from('b2b_escolas').select('*').eq('id', id).single()
+  if (e1 || !r) return { ok: false, error: e1?.message ?? 'Escola não encontrada' }
+  const upd: Record<string, unknown> = {}
+  const hist: { campo: string; antes: unknown; depois: unknown }[] = []
+  for (const it of itens) {
+    const c = CAMPO(it.chave)
+    if (!c || !CHAVES_GRAVAVEIS.has(it.chave) || it.chave === 'status' || it.chave === 'situacao') continue
+    const conv = converter(c, it.valor)
+    if (!conv.ok || conv.v == null || erroDeFormato(c, String(conv.v))) continue
+    upd[it.chave] = conv.v; hist.push({ campo: it.chave, antes: r[it.chave], depois: conv.v })
   }
-  rev(); revalidatePath('/contratos/b2b')
-  return { ok: true, preenchidos, diferentes, nada: !preenchidos.length && !diferentes.length }
+  if (!hist.length) return { ok: true, aplicados: 0 }
+  const a_conferir = (r.a_conferir ?? []).filter((k: string) => !(k in upd))
+  const { error } = await supabase.from('b2b_escolas').update({ ...upd, a_conferir, updated_at: new Date().toISOString(), updated_by: user.id }).eq('id', id)
+  if (error) return { ok: false, error: error.message }
+  await registrar(supabase, id, hist, user.id, nome ? `${nome} (contrato confirmado)` : 'contrato confirmado')
+  rev(); revalidatePath('/contratos/b2b'); return { ok: true, aplicados: hist.length }
 }
 
 // ───────────── arquivos da escola B2B (contratos, aditivos e outros): o servidor libera o envio, porque gravar no bucket exige perfil supervisor

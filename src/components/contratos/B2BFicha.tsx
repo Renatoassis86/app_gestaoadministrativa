@@ -1,10 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { ExtratorContrato } from '@/components/contratos/ExtratorContrato'
 import { AnexosB2B, anexosIniciais, removerAnexo, type Anexo } from '@/components/contratos/AnexosB2B'
+import { RevisaoFinal } from '@/components/contratos/RevisaoFinal'
 import { LogoB2B } from '@/components/contratos/LogoB2B'
 import { ArquivosEscola, type ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import { COR_STATUS } from '@/components/contratos/B2BLista'
@@ -27,18 +28,26 @@ function exibir(c: Campo, v: unknown): string {
   return String(v)
 }
 
+// Pré-salvamento: enquanto a pessoa digita, o rascunho é gravado sozinho ~1,2 s depois da última tecla (e ao sair do campo).
 function CampoInput({ c, r, onSalvar, desabilitado }: { c: Campo; r: Registro; onSalvar: (c: Campo, v: string) => void; desabilitado?: boolean }) {
   const atual = exibir(c, r[c.chave])
   const [v, setV] = useState(atual)
-  const sair = () => { if (v !== atual) onSalvar(c, v) }
+  const foco = useRef(false)
+  const ultimo = useRef(atual)            // último valor já enviado ao servidor
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => { if (!foco.current) { setV(atual); ultimo.current = atual } }, [atual])
+  const enviar = (valor: string) => { if (timer.current) clearTimeout(timer.current); if (valor !== ultimo.current) { ultimo.current = valor; onSalvar(c, valor) } }
+  const digitar = (valor: string) => { setV(valor); if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => enviar(valor), 1200) }
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
   if (c.tipo === 'sel' || c.tipo === 'uf' || c.tipo === 'simnao') {
     const ops = c.tipo === 'uf' ? ['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'] : c.tipo === 'simnao' ? ['sim', 'não'] : [...(c.opcoes ?? [])]
-    return <select disabled={desabilitado} value={v} style={base} onChange={e => { setV(e.target.value); onSalvar(c, e.target.value) }}><option value="">—</option>{ops.map(o => <option key={o}>{o}</option>)}</select>
+    return <select disabled={desabilitado} value={v} style={base} onChange={e => { setV(e.target.value); enviar(e.target.value) }}><option value="">—</option>{ops.map(o => <option key={o}>{o}</option>)}</select>
   }
-  if (c.tipo === 'longo') return <textarea disabled={desabilitado} value={v} rows={Math.max(2, Math.ceil(v.length / 60))} style={{ ...base, resize: 'vertical' }} onChange={e => setV(e.target.value)} onBlur={sair} />
+  const comum = { onFocus: () => { foco.current = true }, onBlur: () => { foco.current = false; enviar(v) } }
+  if (c.tipo === 'longo') return <textarea disabled={desabilitado} value={v} rows={Math.max(2, Math.ceil(v.length / 60))} style={{ ...base, resize: 'vertical' }} onChange={e => digitar(e.target.value)} {...comum} />
   return <input disabled={desabilitado} value={v} type={c.tipo === 'data' ? 'date' : 'text'} placeholder={c.padrao ? `padrão ${c.padrao}` : undefined} style={base}
     inputMode={['int', 'moeda', 'pct', 'cep', 'tel'].includes(c.tipo) ? 'decimal' : undefined}
-    onChange={e => setV(e.target.value)} onBlur={sair} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
+    onChange={e => digitar(e.target.value)} {...comum} onKeyDown={e => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} />
 }
 
 export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: Evento[]; arquivos: ArquivoContrato[] }) {
@@ -46,6 +55,8 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
   const [pend, start] = useTransition()
   const [msg, setMsg] = useState<{ t: 'ok' | 'erro'; m: string } | null>(null)
   const [novoContrato, setNovoContrato] = useState<string | null>(null)
+  const [revisando, setRevisando] = useState(false)
+  const [salvoEm, setSalvoEm] = useState<string | null>(null)
   const [anexos, setAnexos] = useState<Anexo[]>(() => anexosIniciais(r, arquivos))
   const caminhoContrato = anexos.find(a => a.tipo === 'contrato')?.path ?? null
   const tirarDoContrato = async (path: string) => { const a = anexos.find(x => x.path === path); if (!a) return; const e = await removerAnexo(r, a); if (e) { setMsg({ t: 'erro', m: e }); return } setAnexos(l => l.filter(x => x.path !== path)); router.refresh() }
@@ -59,7 +70,8 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
   async function salvar(c: Campo, valor: string) {
     const res = await salvarCampoB2B(r.id, c.chave, valor)
     if (!res.ok) { setMsg({ t: 'erro', m: res.error ?? 'Erro' }); router.refresh(); return }
-    setMsg({ t: 'ok', m: res.status && res.status !== r.status && c.chave !== 'status' ? `Salvo. Status voltou para “${res.status}” porque a escola deixou de atender às regras.` : 'Salvo' })
+    setSalvoEm(new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }))
+    setMsg({ t: 'ok', m: res.status && res.status !== r.status && c.chave !== 'status' ? `Salvo. Status voltou para “${res.status}” porque a escola deixou de atender às regras.` : 'Rascunho salvo automaticamente' })
     if (c.chave === 'cep' && typeof res.valor === 'string' && res.valor.replace(/\D/g, '').length === 8) await buscarCep(res.valor)
     router.refresh()
   }
@@ -78,11 +90,12 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
   return (
     <section style={{ display: 'grid', gap: '1rem' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.7rem', alignItems: 'center' }}>
-        <Link href="/contratos/b2b" style={{ fontSize: '.8rem', color: '#15803d', fontWeight: 700 }}>← Planilha</Link>
+        <Link href="/contratos/b2b" style={{ fontSize: '.8rem', color: '#15803d', fontWeight: 700 }}>← Escolas</Link>
         <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>{r.numero ? `${r.numero}. ` : ''}{r.escola}</h2>
         <span style={{ fontSize: '.72rem', fontWeight: 800, padding: '.2rem .65rem', borderRadius: 999, color: cor.fg, background: cor.bg, border: `1px solid ${cor.bd}` }}>{r.status}</span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
-          <span style={{ fontSize: '.76rem', fontWeight: 700, color: msg?.t === 'erro' ? '#b91c1c' : '#047857', maxWidth: 360 }}>{pend ? 'Salvando…' : msg?.m}</span>
+          <span style={{ fontSize: '.76rem', fontWeight: 700, color: msg?.t === 'erro' ? '#b91c1c' : '#047857', maxWidth: 360 }}>{pend ? 'Salvando…' : msg?.m}{salvoEm && msg?.t !== 'erro' ? ` · ${salvoEm}` : ''}</span>
+          <button onClick={() => setRevisando(true)} style={{ padding: '.5rem 1.2rem', borderRadius: 9999, background: '#16a34a', color: '#fff', border: 'none', fontWeight: 900, fontSize: '.84rem', cursor: 'pointer' }}>✓ Revisar e confirmar o cadastro</button>
           <a href={`/contratos/b2b/${r.id}/pdf`} target="_blank" rel="noreferrer" style={{ padding: '.45rem 1rem', borderRadius: 9999, background: '#fff', color: '#15803d', border: '1px solid #bbf7d0', fontWeight: 700, fontSize: '.8rem', textDecoration: 'none' }}>⬇ Ficha em PDF</a>
         </div>
       </div>
@@ -91,7 +104,7 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
         <div>
           <AnexosB2B r={r} lista={anexos} setLista={setAnexos} onNovo={a => { setNovoContrato(a.path); router.refresh() }} />
           <ExtratorContrato id={r.id} caminho={caminhoContrato} autoPath={novoContrato} aoRemover={tirarDoContrato} />
-          <div style={{ fontSize: '.7rem', color: '#64748b', marginTop: 4 }}>Ao anexar, a plataforma lê o documento e preenche a ficha sozinha. Se o contrato for de outra escola, ela avisa e não preenche nada.</div>
+          <div style={{ fontSize: '.7rem', color: '#64748b', marginTop: 4 }}>Ao anexar, a plataforma lê o documento e mostra um resumo do que ele traz. Só atualiza a ficha depois que você marcar e confirmar. Se o contrato for de outra escola, ela avisa.</div>
         </div>
         <div style={{ background: r.logo_enviada ? '#f0fdf4' : '#fef2f2', border: `2px solid ${r.logo_enviada ? '#86efac' : '#ef4444'}`, borderRadius: 14, padding: '.8rem 1rem' }}>
           <div style={{ fontSize: '.84rem', fontWeight: 800, color: r.logo_enviada ? '#15803d' : '#b91c1c', marginBottom: 6 }}>{r.logo_enviada ? '✓ Logo anexada' : 'Anexe a logo da escola (PNG, até 5 MB)'}</div>
@@ -143,7 +156,7 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
                   ) : c.tipo === 'arquivo' ? (
                     <div style={{ fontSize: '.78rem', color: r.contrato_anexado ? '#15803d' : '#b91c1c', fontWeight: 700 }}>{r.contrato_anexado ? '✓ Contrato anexado (caixa no topo da página)' : 'Sem contrato: use o botão ANEXAR CONTRATO no topo da página'}</div>
                   ) : (
-                    <CampoInput key={`${r.id}-${c.chave}-${exibir(c, r[c.chave])}`} c={c} r={r} onSalvar={salvar} desabilitado={c.chave === 'status' ? false : false} />
+                    <CampoInput key={`${r.id}-${c.chave}`} c={c} r={r} onSalvar={salvar} desabilitado={c.chave === 'status' ? false : false} />
                   )}
                   {err && <div style={{ fontSize: '.7rem', color: '#b91c1c', marginTop: 3 }}>{err}</div>}
                   {c.ajuda && !err && <div style={{ fontSize: '.68rem', color: '#94a3b8', marginTop: 3 }}>{c.ajuda}</div>}
@@ -170,6 +183,7 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
           </table>
         )}
       </div>
+      {revisando && <RevisaoFinal r={r} anexos={anexos} onFechar={() => setRevisando(false)} />}
     </section>
   )
 }
