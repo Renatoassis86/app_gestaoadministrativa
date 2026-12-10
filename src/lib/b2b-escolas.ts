@@ -101,7 +101,7 @@ export const CHAVES_GRAVAVEIS = new Set(TODOS_CAMPOS.map(c => c.chave).filter(c 
 const NUMERICOS = new Set(TODOS_CAMPOS.filter(c => ['int', 'moeda', 'pct'].includes(c.tipo)).map(c => c.chave))
 export const ehNumerico = (chave: string) => NUMERICOS.has(chave)
 
-export type Registro = Record<string, any> & { id: string; a_conferir?: string[] | null; contrato_anexado?: boolean }
+export type Registro = Record<string, any> & { id: string; a_conferir?: string[] | null; contrato_anexado?: boolean; contratos_diretos?: { id: string; nome: string; path: string }[] }
 
 // ───────────── máscaras e validações
 export const fmtCnpj = (v: string) => { const d = soDigitos(v).slice(0, 14); return d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2') }

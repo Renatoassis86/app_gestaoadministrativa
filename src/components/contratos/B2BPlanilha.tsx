@@ -1,10 +1,12 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { LogoB2B } from '@/components/contratos/LogoB2B'
 import { createClient } from '@/lib/supabase/client'
 import { BUCKET_CONTRATOS } from '@/lib/contratos'
-import { confirmarCamposB2B, salvarCampoB2B } from '@/lib/b2b-escolas-actions'
+import { buscarDadosNaPlataforma, criarB2B, confirmarCamposB2B, salvarCampoB2B, type RelatorioBusca } from '@/lib/b2b-escolas-actions'
 import {
   BLOCOS, UFS, alertaPrazo, calcular, diasAte, erroDeFormato, fmtData, fmtMoeda, obrigatoriosEmBranco, percentualPreenchido,
   type Campo, type Registro,
@@ -71,22 +73,26 @@ function Celula({ c, r, erro, salvando, onSalvar }: { c: Campo; r: Registro; err
   )
 }
 
-function CelulaContrato({ r, arqs, onAnexado }: { r: Registro; arqs: ContratoArq[]; onAnexado: (a: ContratoArq) => void }) {
+export function CelulaContrato({ r, arqs, onAnexado }: { r: Registro; arqs: ContratoArq[]; onAnexado: (a: ContratoArq) => void }) {
   const ref = useRef<HTMLInputElement>(null)
   const [env, setEnv] = useState(false); const [erro, setErro] = useState('')
   const ok = !!r.contrato_anexado
   async function enviar(ev: React.ChangeEvent<HTMLInputElement>) {
-    const file = ev.target.files?.[0]; if (!file || !r.escola_id) return
+    const file = ev.target.files?.[0]; if (!file) return
     if (file.size > 20 * 1024 * 1024) { setErro('Acima de 20 MB'); return }
     setEnv(true); setErro('')
     const sb = createClient()
     const seguro = file.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_')
-    const path = `${r.escola_id}/${Date.now()}_${seguro}`
+    const path = r.escola_id ? `${r.escola_id}/${Date.now()}_${seguro}` : `b2b/${r.id}/${Date.now()}_${seguro}`
     const up = await sb.storage.from(BUCKET_CONTRATOS).upload(path, file, { contentType: file.type, upsert: false })
     if (up.error) { setErro(up.error.message); setEnv(false); return }
-    const { data, error } = await sb.from('contratos_arquivos').insert({ escola_id: r.escola_id, nome: file.name, path, tamanho: file.size, tipo: file.type, categoria: 'contrato' }).select('id, nome, path').single()
-    if (error || !data) { await sb.storage.from(BUCKET_CONTRATOS).remove([path]); setErro(error?.message ?? 'Erro ao registrar'); setEnv(false); return }
-    onAnexado(data as ContratoArq); setEnv(false)
+    let reg: ContratoArq = { id: path, nome: file.name, path }
+    if (r.escola_id) {
+      const { data, error } = await sb.from('contratos_arquivos').insert({ escola_id: r.escola_id, nome: file.name, path, tamanho: file.size, tipo: file.type, categoria: 'contrato' }).select('id, nome, path').single()
+      if (error || !data) { await sb.storage.from(BUCKET_CONTRATOS).remove([path]); setErro(error?.message ?? 'Erro ao registrar'); setEnv(false); return }
+      reg = data as ContratoArq
+    }
+    onAnexado(reg); setEnv(false)
     if (ref.current) ref.current.value = ''
   }
   async function abrir() {
@@ -95,7 +101,6 @@ function CelulaContrato({ r, arqs, onAnexado }: { r: Registro; arqs: ContratoArq
     if (error || !data) { setErro('Não abriu'); return }
     window.open(data.signedUrl, '_blank', 'noopener')
   }
-  if (!r.escola_id) return <div title="O CNPJ não está ligado a uma escola do Comercial. Cadastre a escola para anexar." style={{ fontSize: '.64rem', color: '#b45309', background: '#fee2e2', border: '1px solid #ef4444', borderRadius: 4, padding: '2px 4px' }}>sem vínculo</div>
   const id = `ctr-${r.id}`
   return (
     <div style={{ display: 'flex', gap: 3, alignItems: 'center', background: ok ? '#f0fdf4' : '#fee2e2', border: `1px solid ${ok ? '#86efac' : '#ef4444'}`, borderRadius: 4, padding: '1px 3px', height: 26, boxSizing: 'border-box' }} title={erro || (ok ? arqs[0]?.nome : 'Anexe o contrato assinado: dele saem todos os dados')}>
@@ -108,8 +113,13 @@ function CelulaContrato({ r, arqs, onAnexado }: { r: Registro; arqs: ContratoArq
 }
 
 export function B2BPlanilha({ registros, contratos }: { registros: Registro[]; contratos: Record<string, ContratoArq[]> }) {
+  const router = useRouter()
+  const [buscando, startBusca] = useTransition()
+  const [relatorio, setRelatorio] = useState<RelatorioBusca[] | null>(null)
   const [rows, setRows] = useState(registros)
+  useEffect(() => setRows(registros), [registros])
   const [arqs, setArqs] = useState(contratos)
+  useEffect(() => setArqs(contratos), [contratos])
   const [erros, setErros] = useState<Record<string, string>>({})
   const [salvando, setSalvando] = useState<Record<string, boolean>>({})
   const [msg, setMsg] = useState<{ t: 'ok' | 'erro'; m: string } | null>(null)
@@ -146,6 +156,20 @@ export function B2BPlanilha({ registros, contratos }: { registros: Registro[]; c
     if (res.ok) { atualizar(r.id, { a_conferir: [] }); setMsg({ t: 'ok', m: `${r.escola}: campos confirmados` }) } else setMsg({ t: 'erro', m: res.error ?? 'Erro' })
   }
 
+  const nova = () => {
+    const n = prompt('Nome da escola:'); if (!n?.trim()) return
+    criarB2B(n).then(res => { if (!res.ok) setMsg({ t: 'erro', m: res.error ?? 'Erro' }); else { setMsg({ t: 'ok', m: 'Escola criada' }); router.refresh() } })
+  }
+  const buscar = () => {
+    if (!confirm('Buscar na plataforma (cadastro da escola, contrato, formulários, previsão de pedidos e ficha Eskolare) o que já sabemos de cada escola?\n\nSó campos em branco serão preenchidos, ficam em amarelo (a conferir) e continuam editáveis.')) return
+    startBusca(async () => {
+      const res = await buscarDadosNaPlataforma()
+      if (!res.ok) { setMsg({ t: 'erro', m: res.error ?? 'Erro na busca' }); return }
+      setRelatorio(res.relatorio ?? [])
+      setMsg({ t: 'ok', m: `Busca concluída: ${(res.relatorio ?? []).reduce((t, x) => t + x.preenchidos.length, 0)} campos preenchidos` })
+      router.refresh()
+    })
+  }
   const grupos = GRUPOS.filter(g => !ocultos.has(g.id))
   const totalFaltas = useMemo(() => rows.reduce((t, r) => t + obrigatoriosEmBranco(r).length, 0), [rows])
   const urgentes = rows.filter(r => { const d = diasAte(r.primeira_parcela); return d != null && d <= 21 && r.status !== 'Validado' }).length
@@ -162,9 +186,26 @@ export function B2BPlanilha({ registros, contratos }: { registros: Registro[]; c
         <span style={{ fontSize: '.76rem', color: '#475569' }}>Células em <strong style={{ color: '#b91c1c' }}>vermelho</strong> = falta informar ou anexar · <strong style={{ color: '#a16207' }}>amarelo</strong> = veio da carga, a conferir · salva ao sair da célula.</span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: '.5rem', alignItems: 'center' }}>
           <span style={{ fontSize: '.74rem', fontWeight: 700, color: msg?.t === 'erro' ? '#b91c1c' : '#047857', maxWidth: 380 }}>{msg?.m}</span>
-          <Link href="/contratos/b2b" style={{ fontSize: '.76rem', fontWeight: 700, color: '#15803d' }}>Lista e fichas →</Link>
+          <button onClick={buscar} disabled={buscando} style={{ fontSize: '.76rem', fontWeight: 800, padding: '.35rem .9rem', borderRadius: 999, border: '1px solid #16a34a', background: buscando ? '#bbf7d0' : '#16a34a', color: buscando ? '#166534' : '#fff', cursor: buscando ? 'wait' : 'pointer' }}>{buscando ? 'Buscando…' : '🔎 Buscar dados na plataforma'}</button>
+          <Link href="/contratos/b2b/pendencias" style={{ fontSize: '.76rem', fontWeight: 700, color: '#b45309' }}>Painel de pendências</Link>
+          <a href="/contratos/b2b/exportar" style={{ fontSize: '.76rem', fontWeight: 700, color: '#15803d' }}>⬇ Excel</a>
+          <button onClick={nova} style={{ fontSize: '.76rem', fontWeight: 800, padding: '.35rem .9rem', borderRadius: 999, border: 'none', background: '#0f172a', color: '#fff', cursor: 'pointer' }}>+ Escola</button>
         </div>
       </div>
+      {relatorio && (
+        <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '.6rem .9rem', marginBottom: '.7rem', fontSize: '.74rem', color: '#14532d', maxHeight: 260, overflow: 'auto' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 800 }}><span>Resultado da busca na plataforma (só campos em branco; entram em amarelo, a conferir)</span><button onClick={() => setRelatorio(null)} style={{ border: 'none', background: 'none', cursor: 'pointer', fontWeight: 800 }}>fechar ×</button></div>
+          {relatorio.map(x => (
+            <details key={x.escola} style={{ marginTop: 4 }}>
+              <summary style={{ cursor: 'pointer' }}><strong>{x.escola}</strong>: {x.preenchidos.length} campo(s) preenchido(s) · {x.vinculo}{x.ignorados.length ? ` · ${x.ignorados.length} ignorado(s)` : ''}</summary>
+              <ul style={{ margin: '.2rem 0 .3rem 1.1rem', padding: 0 }}>
+                {x.preenchidos.map((p, i) => <li key={i}>{p.campo}: <strong>{p.valor}</strong> <span style={{ color: '#64748b' }}>({p.fonte})</span></li>)}
+                {x.ignorados.map((p, i) => <li key={`i${i}`} style={{ color: '#b45309' }}>{p}</li>)}
+              </ul>
+            </details>
+          ))}
+        </div>
+      )}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem', alignItems: 'center', marginBottom: '.6rem' }}>
         <span style={{ fontSize: '.74rem', fontWeight: 800, color: '#b91c1c', background: '#fee2e2', border: '1px solid #fecaca', borderRadius: 8, padding: '.2rem .6rem' }}>{totalFaltas} campos obrigatórios em branco · {urgentes} escola(s) com 1ª parcela em até 21 dias</span>
         <label style={{ fontSize: '.74rem', color: '#334155', display: 'flex', gap: 4, alignItems: 'center' }}><input type="checkbox" checked={soFalta} onChange={e => setSoFalta(e.target.checked)} />só escolas com pendência</label>
@@ -210,8 +251,10 @@ export function B2BPlanilha({ registros, contratos }: { registros: Registro[]; c
                   <td style={{ ...td, padding: '2px 4px', fontWeight: urgente ? 800 : 500, color: urgente ? '#b91c1c' : '#334155' }} title={al ?? undefined}>{fmtData(r.primeira_parcela) || <span style={{ color: '#b91c1c' }}>faltando</span>}</td>
                   {grupos.flatMap(g => g.campos.map(c => (
                     <td key={c.chave} style={td}>
-                      {c.tipo === 'arquivo'
-                        ? <CelulaContrato r={r} arqs={arqs[r.escola_id ?? ''] ?? []} onAnexado={a => { setArqs(m => ({ ...m, [r.escola_id!]: [a, ...(m[r.escola_id!] ?? [])] })); atualizar(r.id, { contrato_anexado: true }); setMsg({ t: 'ok', m: `${r.escola}: contrato anexado` }) }} />
+                      {c.chave === 'logo_enviada'
+                        ? <LogoB2B id={r.id} enviada={r.logo_enviada === true} onEnviada={() => { atualizar(r.id, { logo_enviada: true }); setMsg({ t: 'ok', m: `${r.escola}: logo anexada` }) }} />
+                        : c.tipo === 'arquivo'
+                        ? <CelulaContrato r={r} arqs={r.escola_id ? (arqs[r.escola_id] ?? []) : (r.contratos_diretos ?? [])} onAnexado={a => { if (r.escola_id) setArqs(m => ({ ...m, [r.escola_id!]: [a, ...(m[r.escola_id!] ?? [])] })); else atualizar(r.id, { contratos_diretos: [a, ...(r.contratos_diretos ?? [])] }); atualizar(r.id, { contrato_anexado: true }); setMsg({ t: 'ok', m: `${r.escola}: contrato anexado` }) }} />
                         : <Celula key={`${r.id}-${c.chave}-${exibir(c, r[c.chave])}`} c={c} r={r} erro={erros[`${r.id}:${c.chave}`]} salvando={!!salvando[`${r.id}:${c.chave}`]} onSalvar={(cc, v) => salvar(r, cc, v)} />}
                     </td>
                   )))}

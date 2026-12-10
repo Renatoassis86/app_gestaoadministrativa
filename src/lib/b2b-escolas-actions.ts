@@ -6,8 +6,12 @@ import { carregarB2B } from '@/lib/b2b-escolas-dados'
 import { soDigitos } from '@/lib/eskolare-validacao'
 import {
   CAMPO, CHAVES_GRAVAVEIS, SITUACOES_APOS_VALIDACAO,
-  fmtCep, fmtCnpj, fmtTel, impedimentosParaValidar, type Campo,
+  erroDeFormato, fmtCep, fmtCnpj, fmtTel, impedimentosParaValidar, type Campo,
 } from '@/lib/b2b-escolas'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { exigirComercial } from '@/lib/eskolare-servidor'
+import { montarPrefill } from '@/lib/eskolare-prefill'
+import { acharEscola, nomesCasam, traduzirParaB2B } from '@/lib/b2b-busca'
 
 type R = Promise<{ ok: boolean; error?: string; valor?: unknown; status?: string }>
 
@@ -132,4 +136,100 @@ export async function removerB2B(id: string): R {
   if (error) return { ok: false, error: error.message }
   if (!data?.length) return { ok: false, error: 'Sem permissão para remover.' }
   rev(); return { ok: true }
+}
+
+export interface RelatorioBusca { escola: string; vinculo: string; preenchidos: { campo: string; valor: string; fonte: string }[]; ignorados: string[] }
+
+/** Procura na plataforma (escola, contrato, formulários, previsão de pedidos, ficha Eskolare, contatos) o que já se sabe de cada escola B2B
+ *  e preenche SÓ os campos em branco. Nada que já esteja preenchido é alterado. O que entra fica "a conferir" (amarelo) e todos os campos seguem editáveis. */
+export async function buscarDadosNaPlataforma(): Promise<{ ok: boolean; error?: string; relatorio?: RelatorioBusca[] }> {
+  const u = await exigirComercial()
+  if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const { supabase, user, nome } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  const admin = createAdminClient()
+
+  const [{ data: b2b, error: e1 }, { data: escolas }, { data: reaj }] = await Promise.all([
+    supabase.from('b2b_escolas').select('*').order('numero'),
+    admin.from('escolas').select('id, nome, razao_social, nome_fantasia, cnpj').limit(5000),
+    admin.from('contratos_reajustes').select('escola, escola_id').not('escola_id', 'is', null),
+  ])
+  if (e1) return { ok: false, error: e1.message }
+  const relatorio: RelatorioBusca[] = []
+
+  for (const r of b2b ?? []) {
+    const rel: RelatorioBusca = { escola: r.escola, vinculo: '', preenchidos: [], ignorados: [] }
+    let escolaId: string | null = r.escola_id ?? null
+    const upd: Record<string, unknown> = {}
+    if (escolaId) rel.vinculo = 'já vinculada'
+    else {
+      const a = acharEscola(r, (escolas ?? []) as any)
+      escolaId = a.id
+      if (!escolaId) {
+        const lr = (reaj ?? []).find(x => nomesCasam(r.escola, x.escola))
+        if (lr?.escola_id) { escolaId = lr.escola_id; a.como = `tabela de reajustes (“${lr.escola}”)` }
+      }
+      rel.vinculo = escolaId ? `vinculada agora por ${a.como}` : `sem vínculo (${a.como}${a.ambigua ? ': ' + a.ambigua.join(' / ') : ''})`
+      if (escolaId) upd.escola_id = escolaId
+    }
+    if (escolaId) {
+      const { valores, fontes } = await montarPrefill(admin, escolaId, 2027)
+      // respostas da própria escola na ficha Eskolare valem mais que o pré-preenchimento
+      const { data: ficha } = await admin.from('eskolare_fichas').select('dados').eq('escola_id', escolaId).eq('ciclo', 2027).maybeSingle()
+      for (const [k, v] of Object.entries((ficha?.dados ?? {}) as Record<string, unknown>)) if (v != null && String(v).trim() !== '') { valores[k] = String(v); fontes[k] = 'Ficha Eskolare (respostas da escola)' }
+      const novos: string[] = []
+      for (const t of traduzirParaB2B(valores, fontes)) {
+        const c = CAMPO(t.campo)
+        if (!c || !CHAVES_GRAVAVEIS.has(t.campo)) continue
+        if (r[t.campo] != null && String(r[t.campo]).trim() !== '') continue          // já tem valor: não mexe
+        if (upd[t.campo] !== undefined) continue
+        const conv = converter(c, t.valor)
+        if (!conv.ok || conv.v == null) { rel.ignorados.push(`${c.rotulo}: ${t.valor} (formato não aceito)`); continue }
+        const fe = erroDeFormato(c, String(conv.v))
+        if (fe) { rel.ignorados.push(`${c.rotulo}: ${t.valor} (${fe})`); continue }
+        upd[t.campo] = conv.v; novos.push(t.campo)
+        rel.preenchidos.push({ campo: c.rotulo, valor: String(conv.v), fonte: t.fonte })
+      }
+      if (novos.length) upd.a_conferir = Array.from(new Set([...(r.a_conferir ?? []), ...novos]))
+      if (Object.keys(upd).length) {
+        const { error } = await supabase.from('b2b_escolas').update({ ...upd, updated_at: new Date().toISOString(), updated_by: user.id }).eq('id', r.id)
+        if (error) { rel.ignorados.push(`Erro ao gravar: ${error.message}`); relatorio.push(rel); continue }
+        const hist = [...(novos.map(k => ({ campo: k, antes: null, depois: upd[k] }))), ...(upd.escola_id ? [{ campo: 'escola_id', antes: null, depois: upd.escola_id }] : [])]
+        await registrar(supabase, r.id, hist, user.id, nome ? `${nome} (busca na plataforma)` : 'busca na plataforma')
+      }
+    }
+    relatorio.push(rel)
+  }
+  rev(); revalidatePath('/contratos/b2b/cadastro')
+  return { ok: true, relatorio }
+}
+
+const BUCKET_LOGOS = 'eskolare-logos'   // bucket privado do Cadastro Eskolare (PNG até 5 MB)
+const caminhoLogo = (id: string) => `b2b/${id}/logo.png`
+
+/** Anexa a logo da escola (PNG até 5 MB) e marca "Logo enviada". Guardada no bucket privado do Cadastro Eskolare. */
+export async function enviarLogoB2B(id: string, fd: FormData): R {
+  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const { supabase, user, nome } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  const f = fd.get('arquivo')
+  if (!(f instanceof File) || !f.size) return { ok: false, error: 'Escolha um arquivo.' }
+  if (f.size > 5 * 1024 * 1024) return { ok: false, error: 'A logo deve ter até 5 MB.' }
+  const buf = Buffer.from(await f.arrayBuffer())
+  if (!(buf.length > 8 && buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])))) return { ok: false, error: 'A Eskolare pede a logo em PNG. Converta o arquivo e envie de novo.' }
+  const up = await createAdminClient().storage.from(BUCKET_LOGOS).upload(caminhoLogo(id), buf, { contentType: 'image/png', upsert: true })
+  if (up.error) return { ok: false, error: up.error.message }
+  const { data: atual } = await supabase.from('b2b_escolas').select('logo_enviada').eq('id', id).single()
+  const { error } = await supabase.from('b2b_escolas').update({ logo_enviada: true, updated_at: new Date().toISOString(), updated_by: user.id }).eq('id', id)
+  if (error) return { ok: false, error: error.message }
+  await registrar(supabase, id, [{ campo: 'logo_enviada', antes: atual?.logo_enviada ?? null, depois: 'logo anexada (PNG)' }], user.id, nome)
+  rev(); revalidatePath('/contratos/b2b/cadastro'); return { ok: true }
+}
+
+/** Link temporário (2 min) para abrir a logo anexada. */
+export async function urlLogoB2B(id: string): Promise<{ ok: boolean; url?: string; error?: string }> {
+  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão.' }
+  const { data, error } = await createAdminClient().storage.from(BUCKET_LOGOS).createSignedUrl(caminhoLogo(id), 120)
+  if (error || !data) return { ok: false, error: 'Logo não encontrada no armazenamento (marcada como enviada, mas sem arquivo).' }
+  return { ok: true, url: data.signedUrl }
 }

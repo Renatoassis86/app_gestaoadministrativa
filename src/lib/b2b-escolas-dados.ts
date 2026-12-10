@@ -1,5 +1,6 @@
 import type { createClient } from '@/lib/supabase/server'
 import type { Registro } from '@/lib/b2b-escolas'
+import { BUCKET_CONTRATOS } from '@/lib/contratos'
 
 type Cliente = Awaited<ReturnType<typeof createClient>>
 
@@ -13,6 +14,12 @@ export async function carregarB2B(supabase: Cliente): Promise<{ erro: string | n
     const { data: arqs } = await supabase.from('contratos_arquivos').select('escola_id, categoria, linha').in('escola_id', ids)
     for (const a of arqs ?? []) if ((a.categoria ?? 'contrato') === 'contrato' && (a.linha ?? 'paideia') === 'paideia') comContrato.add(a.escola_id)
   }
-  const registros = (data ?? []).map(r => ({ ...r, a_conferir: r.a_conferir ?? [], contrato_anexado: !!r.escola_id && comContrato.has(r.escola_id) })) as Registro[]
+  // escolas sem vínculo com o cadastro: o contrato fica guardado direto na ficha (pasta b2b/<id>)
+  const diretos: Record<string, { id: string; nome: string; path: string }[]> = {}
+  await Promise.all((data ?? []).filter(r => !r.escola_id).map(async r => {
+    const { data: l } = await supabase.storage.from(BUCKET_CONTRATOS).list(`b2b/${r.id}`, { limit: 20, sortBy: { column: 'created_at', order: 'desc' } })
+    diretos[r.id] = (l ?? []).filter(f => f.name && !f.name.startsWith('.')).map(f => ({ id: f.id ?? f.name, nome: f.name.replace(/^\d+_/, ''), path: `b2b/${r.id}/${f.name}` }))
+  }))
+  const registros = (data ?? []).map(r => ({ ...r, a_conferir: r.a_conferir ?? [], contratos_diretos: diretos[r.id] ?? [], contrato_anexado: (!!r.escola_id && comContrato.has(r.escola_id)) || (diretos[r.id]?.length ?? 0) > 0 })) as Registro[]
   return { erro: null, registros }
 }

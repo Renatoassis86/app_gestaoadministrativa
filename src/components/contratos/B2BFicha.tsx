@@ -3,6 +3,8 @@
 import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import { CelulaContrato } from '@/components/contratos/B2BPlanilha'
+import { LogoB2B } from '@/components/contratos/LogoB2B'
 import { ArquivosEscola, type ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import { COR_STATUS } from '@/components/contratos/B2BLista'
 import { confirmarCamposB2B, salvarCampoB2B } from '@/lib/b2b-escolas-actions'
@@ -71,7 +73,7 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
   return (
     <section style={{ display: 'grid', gap: '1rem' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.7rem', alignItems: 'center' }}>
-        <Link href="/contratos/b2b" style={{ fontSize: '.8rem', color: '#15803d', fontWeight: 700 }}>← Lista</Link>
+        <Link href="/contratos/b2b" style={{ fontSize: '.8rem', color: '#15803d', fontWeight: 700 }}>← Planilha</Link>
         <h2 style={{ fontSize: '1.15rem', fontWeight: 800, color: '#0f172a', margin: 0 }}>{r.numero ? `${r.numero}. ` : ''}{r.escola}</h2>
         <span style={{ fontSize: '.72rem', fontWeight: 800, padding: '.2rem .65rem', borderRadius: 999, color: cor.fg, background: cor.bg, border: `1px solid ${cor.bd}` }}>{r.status}</span>
         <div style={{ marginLeft: 'auto', display: 'flex', gap: '.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -119,10 +121,12 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
                     <span>{rotuloCurto(c) === c.rotulo ? c.rotulo : c.rotulo}{c.obrig ? ' *' : ''}</span>
                     {conf && <button title="Confirmar este valor" onClick={() => confirmar([c.chave])} disabled={pend} style={{ border: 'none', background: 'transparent', color: '#854d0e', cursor: 'pointer', fontWeight: 800 }}>✓</button>}
                   </div>
-                  {c.tipo === 'arquivo' ? (
+                  {c.chave === 'logo_enviada' ? (
+                    <LogoB2B id={r.id} enviada={r.logo_enviada === true} altura={34} onEnviada={() => { setMsg({ t: 'ok', m: 'Logo anexada' }); router.refresh() }} />
+                  ) : c.tipo === 'arquivo' ? (
                     r.escola_id
                       ? <div><div style={{ fontSize: '.78rem', color: r.contrato_anexado ? '#15803d' : '#b91c1c', fontWeight: 700, marginBottom: 4 }}>{r.contrato_anexado ? '✓ Contrato anexado' : 'Sem contrato anexado'}</div><ArquivosEscola escolaId={r.escola_id} inicial={arquivos} compacto /></div>
-                      : <div style={{ fontSize: '.78rem', color: '#b45309' }}>Sem vínculo com o cadastro da escola (o CNPJ não foi encontrado). Cadastre a escola no Comercial para anexar o contrato.</div>
+                      : <div><div style={{ fontSize: '.78rem', color: r.contrato_anexado ? '#15803d' : '#b91c1c', fontWeight: 700, marginBottom: 4 }}>{r.contrato_anexado ? '✓ Contrato anexado' : 'Sem contrato anexado'}</div><CelulaContrato r={r} arqs={r.contratos_diretos ?? []} onAnexado={() => { setMsg({ t: 'ok', m: 'Contrato anexado' }); router.refresh() }} /></div>
                   ) : (
                     <CampoInput key={`${r.id}-${c.chave}-${exibir(c, r[c.chave])}`} c={c} r={r} onSalvar={salvar} desabilitado={c.chave === 'status' ? false : false} />
                   )}
