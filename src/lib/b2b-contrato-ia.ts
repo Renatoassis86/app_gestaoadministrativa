@@ -27,9 +27,20 @@ export const CAMPOS_CONTRATO: Record<string, object> = {
   inicio_ano_letivo: S('Início do ano letivo AAAA-MM-DD'),
 }
 
-const PROMPT = `Você lê contratos da Cidade Viva Education com escolas parceiras (kits Paideia por boleto, ano letivo 2027) e extrai dados para o cadastro.
-Regras: devolva SOMENTE o que está escrito no documento; se um dado não aparece, use null. Nunca invente nem deduza. Valores monetários em número (ponto decimal). Datas AAAA-MM-DD.
-A CONTRATANTE é a escola (não a Cidade Viva Education nem a Eskolare). Use a ferramenta registrar_dados_contrato.`
+const descricoes = () => Object.entries(CAMPOS_CONTRATO).map(([k, v]: [string, any]) => `- ${k}: ${v.description}${v.enum ? ' (um de: Boleto, Boleto e Pix, Pix)' : ''}`).join('\n')
+
+const PROMPT = () => `Você lê contratos da Cidade Viva Education com escolas parceiras (kits Paideia por boleto, ano letivo 2027) e extrai dados para o cadastro.
+Regras: devolva SOMENTE o que está escrito no documento; se um dado não aparece, use null. Nunca invente nem deduza. Valores monetários e quantidades como número (ponto decimal, sem R$). Datas AAAA-MM-DD.
+A CONTRATANTE é a escola (não a Cidade Viva Education nem a Eskolare).
+Responda APENAS com um objeto JSON (sem texto antes ou depois, sem markdown) com exatamente estas chaves:
+${descricoes()}`
+
+const extrairJson = (t: string): Record<string, unknown> | null => {
+  const limpo = t.replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim()
+  const a = limpo.indexOf('{'), b = limpo.lastIndexOf('}')
+  if (a < 0 || b <= a) return null
+  try { return JSON.parse(limpo.slice(a, b + 1)) } catch { return null }
+}
 
 export async function lerContratoComIA(arquivo: Buffer, extensao: string): Promise<{ ok: true; dados: Record<string, unknown> } | { ok: false; error: string }> {
   const chave = process.env.ANTHROPIC_API_KEY
@@ -44,16 +55,12 @@ export async function lerContratoComIA(arquivo: Buffer, extensao: string): Promi
   const resp = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': chave, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({
-      model: 'claude-sonnet-5-5', max_tokens: 4096,
-      tools: [{ name: 'registrar_dados_contrato', description: 'Registra os dados encontrados no contrato', input_schema: { type: 'object', properties: CAMPOS_CONTRATO } }],
-      tool_choice: { type: 'tool', name: 'registrar_dados_contrato' },
-      messages: [{ role: 'user', content: [bloco, { type: 'text', text: PROMPT }] }],
-    }),
+    body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 4096, messages: [{ role: 'user', content: [bloco, { type: 'text', text: PROMPT() }] }] }),
   })
   const j: any = await resp.json().catch(() => null)
   if (!resp.ok) return { ok: false, error: `Falha ao ler o contrato (${resp.status}): ${j?.error?.message ?? 'erro desconhecido'}` }
-  const uso = (j?.content ?? []).find((c: any) => c.type === 'tool_use')
-  if (!uso?.input) return { ok: false, error: 'A leitura não devolveu dados. Tente de novo.' }
-  return { ok: true, dados: uso.input as Record<string, unknown> }
+  const texto = (j?.content ?? []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n')
+  const dados = extrairJson(texto)
+  if (!dados) return { ok: false, error: 'A leitura não devolveu dados no formato esperado. Tente de novo.' }
+  return { ok: true, dados }
 }
