@@ -246,7 +246,7 @@ const igual = (c: Campo, a: unknown, b: unknown) => {
 
 /** Lê o contrato anexado (PDF/imagem) com IA e preenche a ficha. Só entra em campo em branco (fica "a conferir");
  *  quando o contrato diz outra coisa do que já está na ficha, nada é alterado: devolve a divergência para a pessoa decidir. */
-export async function extrairContratoB2B(id: string, path: string): Promise<{ ok: boolean; error?: string; preenchidos?: { campo: string; valor: string }[]; diferentes?: DivergenciaContrato[]; nada?: boolean }> {
+export async function extrairContratoB2B(id: string, path: string): Promise<{ ok: boolean; error?: string; naoEhDaEscola?: { mensagem: string; cnpjContrato?: string }; preenchidos?: { campo: string; valor: string }[]; diferentes?: DivergenciaContrato[]; nada?: boolean }> {
   const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
   const { supabase, user, nome } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
@@ -260,6 +260,18 @@ export async function extrairContratoB2B(id: string, path: string): Promise<{ ok
   if (buf.length > 30 * 1024 * 1024) return { ok: false, error: 'Arquivo grande demais para leitura (máx. 30 MB).' }
   const lido = await lerContratoComIA(buf, path.split('.').pop() ?? '')
   if (!lido.ok) return { ok: false, error: lido.error }
+
+  // o contrato é desta escola? (CNPJ; se faltar, pelo nome). Se não for, nada é preenchido.
+  const d = lido.dados as Record<string, any>
+  const cnpjC = soDigitos(String(d.cnpj ?? '')), cnpjF = soDigitos(String(r.cnpj ?? ''))
+  const nomeC = String(d.razao_social ?? d.nome_plataforma ?? '')
+  if (cnpjC.length === 14 && cnpjF.length === 14 && cnpjC !== cnpjF) {
+    const { data: outra } = await supabase.from('b2b_escolas').select('escola, cnpj').neq('id', id)
+    const dona = (outra ?? []).find(o => soDigitos(o.cnpj ?? '') === cnpjC)
+    return { ok: true, naoEhDaEscola: { cnpjContrato: fmtCnpj(cnpjC), mensagem: `Este contrato não é da escola ${r.escola}. O CNPJ do contrato (${fmtCnpj(cnpjC)}${nomeC ? ', ' + nomeC : ''}) é diferente do CNPJ da ficha (${r.cnpj})${dona ? `; ele pertence à escola “${dona.escola}”` : ''}. Nada foi preenchido.` } }
+  }
+  if (!(cnpjC.length === 14 && cnpjF.length === 14) && nomeC && ![r.escola, r.razao_social, r.nome_plataforma].some(n => n && nomesCasam(nomeC, n)))
+    return { ok: true, naoEhDaEscola: { cnpjContrato: cnpjC.length === 14 ? fmtCnpj(cnpjC) : undefined, mensagem: `Este contrato não parece ser da escola ${r.escola}: ele fala de “${nomeC}”. Nada foi preenchido.` } }
 
   const upd: Record<string, unknown> = {}, novos: string[] = []
   const preenchidos: { campo: string; valor: string }[] = [], diferentes: DivergenciaContrato[] = []

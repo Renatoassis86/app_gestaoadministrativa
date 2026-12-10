@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { ExtratorContrato } from '@/components/contratos/ExtratorContrato'
-import { CelulaContrato } from '@/components/contratos/B2BPlanilha'
+import { AnexosB2B, anexosIniciais, removerAnexo, type Anexo } from '@/components/contratos/AnexosB2B'
 import { LogoB2B } from '@/components/contratos/LogoB2B'
 import { ArquivosEscola, type ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import { COR_STATUS } from '@/components/contratos/B2BLista'
@@ -46,7 +46,9 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
   const [pend, start] = useTransition()
   const [msg, setMsg] = useState<{ t: 'ok' | 'erro'; m: string } | null>(null)
   const [novoContrato, setNovoContrato] = useState<string | null>(null)
-  const caminhoContrato = r.escola_id ? (arquivos.find(a => a.categoria === 'contrato')?.path ?? null) : (r.contratos_diretos?.[0]?.path ?? null)
+  const [anexos, setAnexos] = useState<Anexo[]>(() => anexosIniciais(r, arquivos))
+  const caminhoContrato = anexos.find(a => a.tipo === 'contrato')?.path ?? null
+  const tirarDoContrato = async (path: string) => { const a = anexos.find(x => x.path === path); if (!a) return; const e = await removerAnexo(r, a); if (e) { setMsg({ t: 'erro', m: e }); return } setAnexos(l => l.filter(x => x.path !== path)); router.refresh() }
   const calc = calcular(r)
   const pct = percentualPreenchido(r)
   const faltam = new Set(obrigatoriosEmBranco(r).map(c => c.chave))
@@ -86,13 +88,10 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '.8rem' }}>
-        <div style={{ background: r.contrato_anexado ? '#f0fdf4' : '#fef2f2', border: `2px solid ${r.contrato_anexado ? '#86efac' : '#ef4444'}`, borderRadius: 14, padding: '.8rem 1rem' }}>
-          <div style={{ fontSize: '.84rem', fontWeight: 800, color: r.contrato_anexado ? '#15803d' : '#b91c1c', marginBottom: 6 }}>{r.contrato_anexado ? '✓ Contrato assinado anexado' : 'Anexe o contrato assinado (PDF)'}</div>
-          {r.escola_id
-            ? <ArquivosEscola escolaId={r.escola_id} inicial={arquivos} compacto aoEnviar={a => setNovoContrato(a.path)} />
-            : <CelulaContrato r={r} arqs={r.contratos_diretos ?? []} onAnexado={a => { setMsg({ t: 'ok', m: 'Contrato anexado' }); setNovoContrato(a.path); router.refresh() }} />}
-          <ExtratorContrato id={r.id} caminho={caminhoContrato} autoPath={novoContrato} />
-          <div style={{ fontSize: '.7rem', color: '#64748b', marginTop: 4 }}>Ao anexar, a plataforma lê o contrato e preenche a ficha sozinha (CNPJ, razão social, endereço, valor, parcelas, preços e kits).</div>
+        <div>
+          <AnexosB2B r={r} lista={anexos} setLista={setAnexos} onNovo={a => { setNovoContrato(a.path); router.refresh() }} />
+          <ExtratorContrato id={r.id} caminho={caminhoContrato} autoPath={novoContrato} aoRemover={tirarDoContrato} />
+          <div style={{ fontSize: '.7rem', color: '#64748b', marginTop: 4 }}>Ao anexar, a plataforma lê o documento e preenche a ficha sozinha. Se o contrato for de outra escola, ela avisa e não preenche nada.</div>
         </div>
         <div style={{ background: r.logo_enviada ? '#f0fdf4' : '#fef2f2', border: `2px solid ${r.logo_enviada ? '#86efac' : '#ef4444'}`, borderRadius: 14, padding: '.8rem 1rem' }}>
           <div style={{ fontSize: '.84rem', fontWeight: 800, color: r.logo_enviada ? '#15803d' : '#b91c1c', marginBottom: 6 }}>{r.logo_enviada ? '✓ Logo anexada' : 'Anexe a logo da escola (PNG, até 5 MB)'}</div>
@@ -142,9 +141,7 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
                   {c.chave === 'logo_enviada' ? (
                     <LogoB2B id={r.id} enviada={r.logo_enviada === true} altura={34} onEnviada={() => { setMsg({ t: 'ok', m: 'Logo anexada' }); router.refresh() }} />
                   ) : c.tipo === 'arquivo' ? (
-                    r.escola_id
-                      ? <div><div style={{ fontSize: '.78rem', color: r.contrato_anexado ? '#15803d' : '#b91c1c', fontWeight: 700, marginBottom: 4 }}>{r.contrato_anexado ? '✓ Contrato anexado' : 'Sem contrato anexado'}</div><ArquivosEscola escolaId={r.escola_id} inicial={arquivos} compacto /></div>
-                      : <div><div style={{ fontSize: '.78rem', color: r.contrato_anexado ? '#15803d' : '#b91c1c', fontWeight: 700, marginBottom: 4 }}>{r.contrato_anexado ? '✓ Contrato anexado' : 'Sem contrato anexado'}</div><CelulaContrato r={r} arqs={r.contratos_diretos ?? []} onAnexado={() => { setMsg({ t: 'ok', m: 'Contrato anexado' }); router.refresh() }} /></div>
+                    <div style={{ fontSize: '.78rem', color: r.contrato_anexado ? '#15803d' : '#b91c1c', fontWeight: 700 }}>{r.contrato_anexado ? '✓ Contrato anexado (caixa no topo da página)' : 'Sem contrato: use o botão ANEXAR CONTRATO no topo da página'}</div>
                   ) : (
                     <CampoInput key={`${r.id}-${c.chave}-${exibir(c, r[c.chave])}`} c={c} r={r} onSalvar={salvar} desabilitado={c.chave === 'status' ? false : false} />
                   )}
