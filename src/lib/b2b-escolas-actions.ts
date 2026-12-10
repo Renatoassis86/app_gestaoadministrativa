@@ -293,3 +293,34 @@ export async function extrairContratoB2B(id: string, path: string): Promise<{ ok
   rev(); revalidatePath('/contratos/b2b')
   return { ok: true, preenchidos, diferentes, nada: !preenchidos.length && !diferentes.length }
 }
+
+// ───────────── arquivos da escola B2B (contratos, aditivos e outros): o servidor libera o envio, porque gravar no bucket exige perfil supervisor
+async function caminhoDaEscola(supabase: Awaited<ReturnType<typeof createClient>>, id: string, path: string): Promise<boolean> {
+  const { data: r } = await supabase.from('b2b_escolas').select('escola_id').eq('id', id).maybeSingle()
+  if (!r || path.includes('..')) return false
+  return path.startsWith(`b2b/${id}/`) || (!!r.escola_id && path.startsWith(`${r.escola_id}/`))
+}
+
+/** Gera a autorização para o navegador enviar o arquivo direto ao armazenamento (sem limite de 6 MB do servidor). */
+export async function prepararUploadB2B(id: string, path: string): Promise<{ ok: boolean; token?: string; error?: string }> {
+  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const { supabase, user } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  if (!(await caminhoDaEscola(supabase, id, path))) return { ok: false, error: 'Caminho inválido para esta escola.' }
+  const { data, error } = await createAdminClient().storage.from(BUCKET_CONTRATOS).createSignedUploadUrl(path)
+  if (error || !data) return { ok: false, error: error?.message ?? 'Não foi possível preparar o envio.' }
+  return { ok: true, token: data.token }
+}
+
+/** Remove o arquivo do armazenamento e, se houver, o registro em contratos_arquivos. */
+export async function removerArquivoB2B(id: string, path: string, arquivoId?: string | null): Promise<{ ok: boolean; error?: string }> {
+  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const { supabase, user } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  if (!(await caminhoDaEscola(supabase, id, path))) return { ok: false, error: 'Arquivo não pertence a esta escola.' }
+  const admin = createAdminClient()
+  if (arquivoId) { const { error } = await admin.from('contratos_arquivos').delete().eq('id', arquivoId).eq('path', path); if (error) return { ok: false, error: error.message } }
+  const { error } = await admin.storage.from(BUCKET_CONTRATOS).remove([path])
+  if (error) return { ok: false, error: error.message }
+  rev(); revalidatePath('/contratos/b2b'); return { ok: true }
+}

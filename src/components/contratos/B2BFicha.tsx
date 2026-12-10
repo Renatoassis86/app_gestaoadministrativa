@@ -130,7 +130,7 @@ export function B2BFicha({ r, historico, arquivos }: { r: Registro; historico: E
             {b.campos.some(c => aConferir(r, c.chave)) && <button onClick={() => confirmar(b.campos.map(c => c.chave))} disabled={pend} style={{ border: 'none', background: 'transparent', color: '#854d0e', fontWeight: 700, fontSize: '.72rem', cursor: 'pointer' }}>✓ confirmar bloco</button>}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '.75rem' }}>
-            {b.campos.map(c => {
+            {b.campos.filter(c => c.tipo !== 'arquivo' && c.chave !== 'logo_enviada').map(c => {
               const conf = aConferir(r, c.chave), vaz = c.obrig && faltam.has(c.chave), err = erroDeFormato(c, r[c.chave])
               return (
                 <div key={c.chave} style={{ minWidth: 0, borderRadius: 10, padding: '.4rem .5rem', background: conf ? '#fef9c3' : vaz ? '#fef2f2' : 'transparent', border: `1px solid ${conf ? '#fde047' : vaz ? '#fecaca' : 'transparent'}`, gridColumn: c.tipo === 'longo' ? '1 / -1' : undefined }}>

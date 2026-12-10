@@ -4,13 +4,14 @@ import { useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { BUCKET_CONTRATOS } from '@/lib/contratos'
 import { fmtData } from '@/lib/b2b-escolas'
+import { prepararUploadB2B, removerArquivoB2B } from '@/lib/b2b-escolas-actions'
 import type { ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import type { Registro } from '@/lib/b2b-escolas'
 
 export interface Anexo { id: string; nome: string; path: string; tipo: 'contrato' | 'aditivo' | 'outro'; data?: string }
 const TIPOS = [
   { id: 'contrato', titulo: 'Contrato assinado', botao: '⬆ ANEXAR CONTRATO', dica: 'PDF do contrato. Pode anexar mais de um.' },
-  { id: 'aditivo', titulo: 'Aditivos e outros documentos', botao: '⬆ ANEXAR ADITIVO / OUTRO', dica: 'Termos aditivos ou qualquer outro documento da escola.' },
+  { id: 'aditivo', titulo: 'Aditivos e outros documentos', botao: '⬆ ANEXAR ADITIVO / OUTRO', dica: 'Termos aditivos, cartão CNPJ, procuração ou qualquer outro documento da escola. Pode anexar quantos precisar.' },
 ] as const
 
 // Anexos da escola B2B: contratos e aditivos (quantos quiser). Escola vinculada guarda em contratos_arquivos; sem vínculo, direto na pasta da ficha.
@@ -21,34 +22,38 @@ export function anexosIniciais(r: Registro, arquivos: ArquivoContrato[]): Anexo[
 
 /** Remove o arquivo do armazenamento (e do cadastro de arquivos, se a escola tem vínculo). */
 export async function removerAnexo(r: Registro, a: Anexo): Promise<string | null> {
-  const sb = createClient()
-  if (r.escola_id) { const { error } = await sb.from('contratos_arquivos').delete().eq('id', a.id); if (error) return error.message }
-  await sb.storage.from(BUCKET_CONTRATOS).remove([a.path])
-  return null
+  const res = await removerArquivoB2B(r.id, a.path, r.escola_id ? a.id : null)
+  return res.ok ? null : (res.error ?? 'Erro ao remover')
 }
 
 export function AnexosB2B({ r, lista, setLista, onNovo }: { r: Registro; lista: Anexo[]; setLista: (f: (l: Anexo[]) => Anexo[]) => void; onNovo: (a: Anexo) => void }) {
   const [envTipo, setEnvTipo] = useState<string | null>(null)
   const [erro, setErro] = useState('')
+  const [tipoExtra, setTipoExtra] = useState<'aditivo' | 'outro'>('aditivo')
+  const [descricao, setDescricao] = useState('')
   const refs = useRef<Record<string, HTMLInputElement | null>>({})
 
-  async function enviar(tipo: Anexo['tipo'], ev: React.ChangeEvent<HTMLInputElement>) {
+  async function enviar(tipo: Anexo['tipo'], ev: React.ChangeEvent<HTMLInputElement>, desc = '') {
     const file = ev.target.files?.[0]; if (!file) return
     if (file.size > 20 * 1024 * 1024) { setErro('Arquivo acima de 20 MB.'); return }
     setEnvTipo(tipo); setErro('')
     const sb = createClient()
+    const rotuloArq = desc.trim() ? `${desc.trim()} - ${file.name}` : file.name
     const seguro = file.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_')
     const path = r.escola_id ? `${r.escola_id}/${Date.now()}_${seguro}` : `b2b/${r.id}/${tipo}_${Date.now()}_${seguro}`
-    const up = await sb.storage.from(BUCKET_CONTRATOS).upload(path, file, { contentType: file.type, upsert: false })
+    const prep = await prepararUploadB2B(r.id, path)
+    if (!prep.ok || !prep.token) { setErro(prep.error ?? 'Não foi possível enviar.'); setEnvTipo(null); return }
+    const up = await sb.storage.from(BUCKET_CONTRATOS).uploadToSignedUrl(path, prep.token, file, { contentType: file.type })
     if (up.error) { setErro(up.error.message); setEnvTipo(null); return }
-    let novo: Anexo = { id: path, nome: file.name, path, tipo }
+    let novo: Anexo = { id: path, nome: rotuloArq, path, tipo }
     if (r.escola_id) {
-      const { data, error } = await sb.from('contratos_arquivos').insert({ escola_id: r.escola_id, nome: file.name, path, tamanho: file.size, tipo: file.type, categoria: tipo }).select('id, nome, path, created_at').single()
-      if (error || !data) { await sb.storage.from(BUCKET_CONTRATOS).remove([path]); setErro(error?.message ?? 'Erro ao registrar o arquivo.'); setEnvTipo(null); return }
+      const { data, error } = await sb.from('contratos_arquivos').insert({ escola_id: r.escola_id, nome: rotuloArq, path, tamanho: file.size, tipo: file.type, categoria: tipo }).select('id, nome, path, created_at').single()
+      if (error || !data) { await removerArquivoB2B(r.id, path, null); setErro(error?.message ?? 'Erro ao registrar o arquivo.'); setEnvTipo(null); return }
       novo = { id: data.id, nome: data.nome, path: data.path, tipo, data: String(data.created_at).slice(0, 10) }
     }
     setLista(l => [novo, ...l]); setEnvTipo(null); onNovo(novo)
-    const el = refs.current[tipo]; if (el) el.value = ''
+    if (desc) setDescricao('')
+    for (const el of Object.values(refs.current)) if (el) el.value = ''
   }
   async function abrir(a: Anexo) {
     const { data, error } = await createClient().storage.from(BUCKET_CONTRATOS).createSignedUrl(a.path, 120)
@@ -73,7 +78,15 @@ export function AnexosB2B({ r, lista, setLista, onNovo }: { r: Registro; lista: 
                 <div style={{ fontSize: '.88rem', fontWeight: 800, color: ok ? '#15803d' : '#b91c1c' }}>{t.id === 'contrato' ? (ok ? `✓ ${t.titulo} (${itens.length})` : `${t.titulo}: falta anexar`) : `${t.titulo}${itens.length ? ` (${itens.length})` : ''}`}</div>
                 <div style={{ fontSize: '.72rem', color: '#64748b' }}>{t.dica}</div>
               </div>
-              <input ref={el => { refs.current[t.id] = el }} id={`anexo-${t.id}-${r.id}`} type="file" hidden accept=".pdf,.docx,.png,.jpg,.jpeg" onChange={ev => enviar(t.id, ev)} />
+              {t.id !== 'contrato' && (
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', flex: '1 1 260px' }}>
+                  <select value={tipoExtra} onChange={e => setTipoExtra(e.target.value as 'aditivo' | 'outro')} style={{ padding: '.45rem .5rem', border: '1px solid #cbd5e1', borderRadius: 8, fontSize: '.78rem' }}>
+                    <option value="aditivo">Termo aditivo</option><option value="outro">Outro documento</option>
+                  </select>
+                  <input value={descricao} onChange={e => setDescricao(e.target.value)} placeholder="Descrição (ex.: Aditivo 1, Cartão CNPJ, Procuração)" style={{ flex: '1 1 180px', padding: '.45rem .6rem', border: '1px solid #cbd5e1', borderRadius: 8, fontSize: '.78rem', minWidth: 0 }} />
+                </div>
+              )}
+              <input ref={el => { refs.current[t.id] = el }} id={`anexo-${t.id}-${r.id}`} type="file" hidden accept=".pdf,.docx,.png,.jpg,.jpeg" onChange={ev => enviar(t.id === 'contrato' ? 'contrato' : tipoExtra, ev, t.id === 'contrato' ? '' : descricao)} />
               <label htmlFor={`anexo-${t.id}-${r.id}`} style={{ padding: '.7rem 1.4rem', borderRadius: 10, background: envTipo === t.id ? '#94a3b8' : t.id === 'contrato' ? '#dc2626' : '#0369a1', color: '#fff', fontWeight: 900, fontSize: '.88rem', letterSpacing: '.02em', cursor: envTipo === t.id ? 'wait' : 'pointer', boxShadow: '0 2px 6px rgba(0,0,0,.18)', whiteSpace: 'nowrap' }}>
                 {envTipo === t.id ? 'Enviando…' : t.botao}
               </label>
