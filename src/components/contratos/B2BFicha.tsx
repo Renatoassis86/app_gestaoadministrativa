@@ -16,7 +16,7 @@ import {
 } from '@/lib/b2b-escolas'
 
 export interface Evento { id: string; campo: string; valor_anterior: string | null; valor_novo: string | null; usuario_nome: string | null; created_at: string }
-const rotuloDe = (chave: string) => BLOCOS.flatMap(b => b.campos).find(c => c.chave === chave)?.rotulo ?? chave
+const rotuloDe = (chave: string) => chave === 'arquivo' ? 'Arquivo (contrato/aditivo)' : BLOCOS.flatMap(b => b.campos).find(c => c.chave === chave)?.rotulo ?? chave
 
 const base: React.CSSProperties = { width: '100%', boxSizing: 'border-box', padding: '.42rem .55rem', fontSize: '.84rem', border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff', color: '#0f172a', fontFamily: 'inherit', minWidth: 0 }
 

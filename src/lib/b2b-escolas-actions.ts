@@ -328,6 +328,8 @@ export async function prepararUploadB2B(id: string, path: string): Promise<{ ok:
   if (!(await caminhoDaEscola(supabase, id, path))) return { ok: false, error: 'Caminho inválido para esta escola.' }
   const { data, error } = await createAdminClient().storage.from(BUCKET_CONTRATOS).createSignedUploadUrl(path)
   if (error || !data) return { ok: false, error: error?.message ?? 'Não foi possível preparar o envio.' }
+  // rastreio: quem enviou o arquivo (login), quando e qual
+  await registrar(supabase, id, [{ campo: 'arquivo', antes: null, depois: `anexou: ${path.split('/').pop()}` }], user.id, `${u.nome || user.email} <${user.email}>`)
   return { ok: true, token: data.token }
 }
 
@@ -341,6 +343,7 @@ export async function removerArquivoB2B(id: string, path: string, arquivoId?: st
   if (arquivoId) { const { error } = await admin.from('contratos_arquivos').delete().eq('id', arquivoId).eq('path', path); if (error) return { ok: false, error: error.message } }
   const { error } = await admin.storage.from(BUCKET_CONTRATOS).remove([path])
   if (error) return { ok: false, error: error.message }
+  await registrar(supabase, id, [{ campo: 'arquivo', antes: `anexo: ${path.split('/').pop()}`, depois: 'removido' }], user.id, `${u.nome || user.email} <${user.email}>`)
   rev(); revalidatePath('/contratos/b2b'); return { ok: true }
 }
 
