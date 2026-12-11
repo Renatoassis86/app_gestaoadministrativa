@@ -2,6 +2,8 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import Sidebar from '@/components/layout/Sidebar'
 import type { Profile } from '@/types/database'
+import { GovernancaBotao } from '@/components/layout/GovernancaBotao'
+import { ehDonoGovernanca } from '@/lib/governanca'
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const supabase = await createClient()
@@ -26,6 +28,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       >
         {children}
       </div>
+      {ehDonoGovernanca(user.email) && <GovernancaBotao />}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { ehDonoGovernanca } from '@/lib/governanca'
 import { carregarB2B } from '@/lib/b2b-escolas-dados'
 import { B2BFicha, type Evento } from '@/components/contratos/B2BFicha'
 import type { ArquivoContrato } from '@/components/contratos/ArquivosEscola'
@@ -17,8 +18,7 @@ export default async function FichaB2B({ params }: { params: Promise<{ id: strin
   if (!r) notFound()
   // Histórico/governança: só o Renato enxerga. O nome de quem alterou vem sempre do perfil na plataforma Education.
   const { data: { user } } = await supabase.auth.getUser()
-  const em = (user?.email ?? '').toLowerCase()
-  const verHistorico = ['renatoarkos@gmail.com', 'renato086@gmail.com'].includes(em) || em.startsWith('renato.consultoria@')
+  const verHistorico = ehDonoGovernanca(user?.email)
   const [{ data: hist }, { data: arqs }] = await Promise.all([
     verHistorico ? supabase.from('b2b_escolas_historico').select('id, campo, valor_anterior, valor_novo, usuario_nome, usuario_id, created_at').eq('b2b_escola_id', id).order('created_at', { ascending: false }).limit(150) : Promise.resolve({ data: [] as any[] }),
     r.escola_id ? supabase.from('contratos_arquivos').select('*').eq('escola_id', r.escola_id).order('created_at', { ascending: false }) : Promise.resolve({ data: [] as any[] }),
