@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { adicionarColunaReajuste, adicionarReajuste, editarColunaReajuste, removerColunaReajuste, removerReajuste, salvarAditivo, salvarAluno, salvarCampoReajuste, salvarExtraReajuste, salvarPagamento, salvarPreco, salvarPrecosLote } from '@/lib/contratos-reajustes'
+import { NovaEscolaReajuste } from '@/components/contratos/NovaEscolaReajuste'
+import { adicionarColunaReajuste, editarColunaReajuste, removerColunaReajuste, removerReajuste, salvarAditivo, salvarAluno, salvarCampoReajuste, salvarExtraReajuste, salvarPagamento, salvarPreco, salvarPrecosLote } from '@/lib/contratos-reajustes'
 import {
   SERIES, TIPOS_KIT, alunos, fmtBRL, normalizarPreco, pendencias, precoTexto, preco, totalAlunos, valorEstimado, ROTULO_SECAO,
   type LinhaReajuste, type Secao, type Serie, type TipoKit,
@@ -133,6 +134,7 @@ export function ReajustesClient({ linhas, colunasExtras = [] }: { linhas: LinhaR
   const [modelo, setModelo] = useState('')
   const [tipoKit, setTipoKit] = useState<TipoKit>('completo')
   const [novaCol, setNovaCol] = useState<{ rotulo: string; tipo: ColunaExtra['tipo']; opcoes: string } | null>(null)
+  const [guiada, setGuiada] = useState(false)
   const [lote, setLote] = useState<{ serie: string; valor: string }>({ serie: 'todas', valor: '' })
 
   // Equipe editando junto: busca as alterações dos colegas a cada 15 s, sem atrapalhar quem está digitando ou salvando.
@@ -172,11 +174,6 @@ export function ReajustesClient({ linhas, colunasExtras = [] }: { linhas: LinhaR
       case 'extra': return exec(() => salvarExtraReajuste(l.id, col.campo, valor))
       default: return exec(() => salvarCampoReajuste(l.id, col.campo, valor))
     }
-  }
-  function nova() {
-    const nome = prompt('Nome da escola / linha nova:')
-    if (nome === null) return
-    exec(() => adicionarReajuste(nome))
   }
   function remover(l: LinhaReajuste) {
     if (!confirm(`Remover "${l.escola}" da tabela de reajustes?`)) return
@@ -242,6 +239,7 @@ export function ReajustesClient({ linhas, colunasExtras = [] }: { linhas: LinhaR
             <option value="">Todos os modelos</option>
             {MODELOS.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
+          <button onClick={() => setGuiada(true)} style={btn}>+ Nova escola</button>
           <span style={{ fontSize: '.76rem', fontWeight: 700, minWidth: 64, color: estado?.tipo === 'erro' ? '#b91c1c' : '#047857' }}>{pendente ? 'Salvando…' : estado?.tipo === 'ok' ? estado.msg : ''}</span>
         </div>
       </div>
@@ -262,12 +260,11 @@ export function ReajustesClient({ linhas, colunasExtras = [] }: { linhas: LinhaR
         })}
       </div>
 
-      {aba === 'geral' && <VisaoGeral linhas={linhas} visiveis={visiveis} faltas={faltas} irPara={setAba} />}
+      {aba === 'geral' && <VisaoGeral linhas={linhas} visiveis={visiveis} faltas={faltas} irPara={setAba} onSalvar={salvar} />}
 
       {aba !== 'geral' && (
         <>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.6rem', alignItems: 'center', marginBottom: '.8rem' }}>
-            {aba === 'escola' && <button onClick={nova} disabled={pendente} style={btn}>+ Linha (escola)</button>}
             {aba === 'extras' && <button onClick={() => setNovaCol(novaCol ? null : { rotulo: '', tipo: 'texto', opcoes: '' })} style={btnSec}>+ Coluna</button>}
             {aba === 'precos' && (
               <>
@@ -368,6 +365,7 @@ export function ReajustesClient({ linhas, colunasExtras = [] }: { linhas: LinhaR
           )}
         </>
       )}
+      {guiada && <NovaEscolaReajuste nomesExistentes={linhas.map(l => l.escola)} colunasExtras={colunasExtras} onFechar={() => setGuiada(false)} />}
       <p style={{ fontSize: '.74rem', color: '#64748b', marginTop: '.6rem' }}>Legenda: “-” = não adere àquele ano / não compra aquele kit · “Eskolare” = pagamento pela loja virtual · ** = parcelamento ou vencimento renegociado em 2026 para 2027.</p>
     </section>
   )
@@ -379,7 +377,7 @@ const rotuloCard: React.CSSProperties = { fontSize: '.64rem', fontWeight: 800, t
 const numCard: React.CSSProperties = { fontSize: '1.5rem', fontWeight: 800, color: '#0f172a', lineHeight: 1.2 }
 const sub: React.CSSProperties = { fontSize: '.74rem', color: '#64748b' }
 
-function VisaoGeral({ linhas, visiveis, faltas, irPara }: { linhas: LinhaReajuste[]; visiveis: LinhaReajuste[]; faltas: Record<Secao, number>; irPara: (a: Aba) => void }) {
+function VisaoGeral({ linhas, visiveis, faltas, irPara, onSalvar }: { linhas: LinhaReajuste[]; visiveis: LinhaReajuste[]; faltas: Record<Secao, number>; irPara: (a: Aba) => void; onSalvar: (l: LinhaReajuste, c: Col, v: string) => void }) {
   const dados = useMemo(() => {
     const porSerie = SERIES.map(s => ({ s, q: visiveis.reduce((t, l) => t + (alunos(l, s.id) ?? 0), 0) }))
     const maxQ = Math.max(1, ...porSerie.map(p => p.q))
@@ -395,6 +393,7 @@ function VisaoGeral({ linhas, visiveis, faltas, irPara }: { linhas: LinhaReajust
     return { porSerie, maxQ, inf, fund, est, receita, porModelo, nov, vet, bol: bol.length, adEnv }
   }, [visiveis])
   const totalEscolas = linhas.length
+  const ed = (l: LinhaReajuste, c: Col) => <Celula key={`${l.id}-${c.campo}-${valorDe(l, c)}`} linha={l} col={c} onSalvar={(col, v) => onSalvar(l, col, v)} />
 
   return (
     <div style={{ display: 'grid', gap: '1rem' }}>
@@ -454,9 +453,9 @@ function VisaoGeral({ linhas, visiveis, faltas, irPara }: { linhas: LinhaReajust
               const dir: React.CSSProperties = { ...td, textAlign: 'right' }
               return (
                 <tr key={l.id}>
-                  <td style={{ ...td, position: 'sticky', left: 0, zIndex: 1, fontWeight: 700, borderRight: '1px solid #e2e8f0' }}>{l.escola}</td>
-                  <td style={td}>{l.categoria === 'nova' ? 'Nova' : l.categoria === 'veterana' ? 'Veterana' : '—'}</td>
-                  <td style={td}>{l.modelo ?? '—'}</td>
+                  <td style={{ ...td, position: 'sticky', left: 0, zIndex: 1, fontWeight: 700, borderRight: '1px solid #e2e8f0', minWidth: 240, whiteSpace: 'normal' }}>{ed(l, GRUPO_ESCOLA.cols[0])}</td>
+                  <td style={{ ...td, minWidth: 120 }}>{ed(l, GRUPO_ESCOLA.cols[1])}</td>
+                  <td style={{ ...td, minWidth: 130 }}>{ed(l, GRUPO_ESCOLA.cols[2])}</td>
                   <td style={dir}>{totalAlunos(l, 'inf') || '—'}</td>
                   <td style={dir}>{totalAlunos(l, 'fund') || '—'}</td>
                   <td style={{ ...dir, fontWeight: 800 }}>{totalAlunos(l) || '—'}</td>
@@ -465,9 +464,9 @@ function VisaoGeral({ linhas, visiveis, faltas, irPara }: { linhas: LinhaReajust
                   <td style={{ ...dir, fontWeight: 700 }} title={semPreco.length ? `Sem preço em: ${semPreco.map(s => SERIES.find(x => x.id === s)?.curto).join(', ')}` : undefined}>
                     {total > 0 ? fmtBRL(total) : '—'}{semPreco.length > 0 && total > 0 ? ' *' : ''}
                   </td>
-                  <td style={td}>{l.pagamento.parcelamento ?? '—'}</td>
-                  <td style={td}>{(l.pagamento.primeira_parcela ? l.pagamento.primeira_parcela.split('-').reverse().join('/') : l.pagamento.primeira_parcela_obs) ?? '—'}</td>
-                  <td style={td}>{l.modelo === 'Eskolare' ? '—' : l.aditivo.enviado === true ? 'Enviado' : l.aditivo.enviado === false ? 'Pendente' : '—'}</td>
+                  <td style={{ ...td, minWidth: 110 }}>{ed(l, GRUPO_PAGTO.cols[0])}</td>
+                  <td style={{ ...td, minWidth: 150 }}>{ed(l, GRUPO_PAGTO.cols[1])}{!l.pagamento.primeira_parcela && l.pagamento.primeira_parcela_obs ? <div style={{ fontSize: '.68rem', color: '#92400e', padding: '0 .5rem' }}>obs.: {l.pagamento.primeira_parcela_obs}</div> : null}</td>
+                  <td style={{ ...td, minWidth: 120 }}>{ed(l, GRUPO_ADITIVO.cols[1])}</td>
                   <td style={{ ...td, color: pend.length ? '#92400e' : '#15803d', fontWeight: 700 }}>{pend.length ? pend.map(p => ROTULO_SECAO[p]).join(', ') : '✓ completo'}</td>
                 </tr>
               )
@@ -476,7 +475,7 @@ function VisaoGeral({ linhas, visiveis, faltas, irPara }: { linhas: LinhaReajust
           </tbody>
         </table>
       </div>
-      <p style={{ ...sub, margin: 0 }}>Planilha geral só para leitura. * = valor estimado incompleto (há série com alunos e sem preço do kit completo; passe o mouse para ver quais). A estimativa considera todos os alunos como kit completo.</p>
+      <p style={{ ...sub, margin: 0 }}>Escola, categoria, modelo, parcelas, 1ª parcela e aditivo se editam aqui mesmo; as demais colunas são calculadas (edite alunos, preços e pagamento nas partes 2 a 4). * = valor estimado incompleto (há série com alunos e sem preço do kit completo; passe o mouse para ver quais). A estimativa considera todos os alunos como kit completo.</p>
     </div>
   )
 }

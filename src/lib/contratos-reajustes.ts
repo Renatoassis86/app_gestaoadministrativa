@@ -138,6 +138,19 @@ export async function adicionarReajuste(nome?: string): Promise<{ ok: boolean; e
   return { ok: true }
 }
 
+/** Cria a linha da escola (cadastro guiado) e devolve o id; o restante é gravado campo a campo pelas outras ações. */
+export async function criarReajusteGuiado(nome: string): Promise<{ ok: boolean; error?: string; id?: string }> {
+  const n = nome.trim()
+  if (!n) return { ok: false, error: 'Informe o nome da escola' }
+  const { supabase, user } = await usuario()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  const { data: ult } = await supabase.from('contratos_reajustes').select('ordem').order('ordem', { ascending: false }).limit(1)
+  const { data, error } = await supabase.from('contratos_reajustes').insert({ escola: n, ordem: (ult?.[0]?.ordem ?? 0) + 1 }).select('id').single()
+  if (error || !data) return { ok: false, error: error?.message ?? SEM_PERMISSAO }
+  revalidatePath('/contratos/reajustes'); revalidatePath('/contratos/escolas')
+  return { ok: true, id: data.id as string }
+}
+
 export async function removerReajuste(id: string): Promise<{ ok: boolean; error?: string }> {
   const supabase = await createClient()
   const { data, error } = await supabase.from('contratos_reajustes').delete().eq('id', id).select('id')
