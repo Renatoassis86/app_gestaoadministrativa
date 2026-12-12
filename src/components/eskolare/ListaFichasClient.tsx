@@ -55,15 +55,23 @@ export function ListaFichasClient({ linhas, escolas }: { linhas: LinhaFicha[]; e
       && (!q || l.escola.toLowerCase().includes(q) || (qd && l.cnpj.replace(/\D/g, '').includes(qd))))
   }, [linhas, status, resp, busca])
   const escolasFiltradas = useMemo(() => {
-    const q = buscaEscola.trim().toLowerCase()
+    const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    const q = norm(buscaEscola.trim())
     const jaTem = new Set(linhas.map(l => l.escola))
     const qd = q.replace(/\D/g, '')
+    // Busca sem acento e por partes ("lirio vales" acha "Lírio dos Vales").
+    // Quando há busca, mostra tudo o que casa (sem esconder repetidas de mesmo CNPJ).
+    const partes = q.split(/\s+/).filter(Boolean)
+    const casa = (e: OpcaoEscola) => {
+      const n = norm(e.nome)
+      return !q || partes.every(p => n.includes(p)) || (qd.length >= 3 && (e.cnpj ?? '').replace(/\D/g, '').includes(qd))
+    }
     const vistos = new Set<string>()
     const lista = escolas
-      .filter(e => !q || e.nome.toLowerCase().includes(q) || (qd && (e.cnpj ?? '').replace(/\D/g, '').includes(qd)))
+      .filter(casa)
       .sort((a, b) => Number(!!(b.cnpj ?? '').replace(/\D/g, '')) - Number(!!(a.cnpj ?? '').replace(/\D/g, '')))
-      .filter(e => { const c = (e.cnpj ?? '').replace(/\D/g, ''); if (!c) return true; if (vistos.has(c)) return false; vistos.add(c); return true })
-    return lista.slice(0, 60).map(e => ({ ...e, jaTem: jaTem.has(e.nome) }))
+      .filter(e => { if (q) return true; const c = (e.cnpj ?? '').replace(/\D/g, ''); if (!c) return true; if (vistos.has(c)) return false; vistos.add(c); return true })
+    return lista.slice(0, q ? 300 : 60).map(e => ({ ...e, jaTem: jaTem.has(e.nome) }))
   }, [escolas, buscaEscola, linhas])
 
   function criar() {
@@ -193,6 +201,11 @@ export function ListaFichasClient({ linhas, escolas }: { linhas: LinhaFicha[]; e
                   {e.nome} <span style={{ color: (e.cnpj ?? '').trim() ? '#94a3b8' : '#d97706' }}>{(e.cnpj ?? '').trim() || 'sem CNPJ'}</span>{e.jaTem && ' · já tem ficha'}
                 </button>
               ))}
+              {escolasFiltradas.length === 0 && (
+                <div style={{ padding: '.8rem', fontSize: '.8rem', color: '#92400e', background: '#fffbeb' }}>
+                  Nenhuma escola encontrada no CRM com esse nome. Se ela ainda não está cadastrada em Comercial › Escolas, cadastre lá primeiro (nome e CNPJ) e volte aqui.
+                </div>
+              )}
             </div>
             {escolaId && (
               <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 10, padding: '.7rem .8rem', marginBottom: '.8rem', fontSize: '.8rem' }}>
