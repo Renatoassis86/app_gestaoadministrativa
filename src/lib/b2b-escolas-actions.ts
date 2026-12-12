@@ -362,7 +362,13 @@ export async function criarB2BGuiado(nome: string, cnpj: string): Promise<{ ok: 
   const { data: cands } = await createAdminClient().from('escolas').select('id, cnpj').limit(5000)
   const donas = (cands ?? []).filter(e => soDigitos(e.cnpj ?? '') === dig)
   const numero = Math.max(0, ...(todas ?? []).map(x => Number(x.numero) || 0)) + 1
-  const { data, error } = await supabase.from('b2b_escolas').insert({ escola: n, cnpj: fmtCnpj(dig), numero, escola_id: donas.length === 1 ? donas[0].id : null, updated_by: user.id }).select('*').single()
+  // Se a escola ainda não existe no CRM, cadastra lá também (assim aparece em Cadastro Eskolare e nas outras listas).
+  let escolaCrmId: string | null = donas.length === 1 ? donas[0].id : null
+  if (donas.length === 0) {
+    const { data: nova } = await createAdminClient().from('escolas').insert({ nome: n, cnpj: dig, created_by: user.id }).select('id').single()
+    if (nova) escolaCrmId = nova.id   // se falhar, segue só no B2B (não impede o cadastro)
+  }
+  const { data, error } = await supabase.from('b2b_escolas').insert({ escola: n, cnpj: fmtCnpj(dig), numero, escola_id: escolaCrmId, updated_by: user.id }).select('*').single()
   if (error || !data) return { ok: false, error: error?.message ?? 'Não foi possível criar a escola.' }
   rev(); revalidatePath('/contratos/b2b')
   return { ok: true, registro: { ...data, a_conferir: [], contrato_anexado: false, contratos_diretos: [] } }
