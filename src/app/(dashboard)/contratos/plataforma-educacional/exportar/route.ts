@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   const id = new URL(req.url).searchParams.get('id')
   if (id && !/^[0-9a-f-]{36}$/i.test(id)) return new NextResponse('Inválido', { status: 400 })
   const admin = createAdminClient()
-  let q = admin.from('cpp_cadastros').select('id, escola_id, status')
+  let q = admin.from('cpp_cadastros').select('id, escola_id, status, responsavel')
   if (id) q = q.eq('id', id)
   const { data: cads } = await q
   const ids = (cads ?? []).map(c => c.id)
@@ -29,7 +29,7 @@ export async function GET(req: Request) {
     for (const p of ((ps ?? []) as Pessoa[]).filter(x => x.cadastro_id === c.id)) {
       if (p.origem === 'nova' && !p.nome && !p.email) continue
       linhas.push({
-        'Escola': e?.nome ?? '', 'CNPJ': e?.cnpj ?? '', 'Situação do cadastro': STATUS_TEXTO[c.status as StatusCadastro] ?? c.status,
+        'Escola': e?.nome ?? '', 'CNPJ': e?.cnpj ?? '', 'Situação do cadastro': STATUS_TEXTO[c.status as StatusCadastro] ?? c.status, 'Enviado por': c.responsavel ?? '',
         'Já cadastrado?': p.origem === 'existente' ? 'Sim' : 'Novo',
         'Nome': p.nome, 'E-mail': p.email, 'E-mail novo': p.email_novo ?? '',
         'Acesso': rotuloPapel(p.origem === 'nova' ? p.papel_novo : p.papel_atual), 'Novo acesso': p.origem === 'existente' ? rotuloPapel(p.papel_novo) : '',
@@ -38,7 +38,7 @@ export async function GET(req: Request) {
     }
   }
   const ws = XLSX.utils.json_to_sheet(linhas.length ? linhas : [{ Escola: '' }])
-  ws['!cols'] = [34, 18, 26, 12, 30, 34, 30, 12, 12, 40, 22, 34].map(wch => ({ wch }))
+  ws['!cols'] = [34, 18, 26, 12, 12, 30, 34, 30, 12, 12, 40, 22, 34].map(wch => ({ wch }))
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Cadastro')
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer

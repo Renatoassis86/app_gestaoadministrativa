@@ -91,5 +91,10 @@ begin
   end if;
 end $$;
 
+-- Quem da equipe enviou o link (governança)
+alter table cpp_cadastros add column if not exists responsavel text;
+alter table cpp_cadastros drop constraint if exists cpp_cadastros_responsavel_check;
+alter table cpp_cadastros add constraint cpp_cadastros_responsavel_check check (responsavel is null or responsavel in ('Emanuel','Renato','Raissa','Jesse'));
+
 notify pgrst, 'reload schema';
 select 'Cadastro Plataforma Educacional instalado ✅' as resultado;

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { criarCadastro } from '@/lib/cpp-actions'
 import { STATUS_TEXTO, type StatusCadastro } from '@/lib/cpp'
 
-export interface LinhaCadastro { id: string; escola: string; cnpj: string; status: string; existentes: number; novas: number; respondidoEm: string | null; ultimoAcesso: string | null }
+export interface LinhaCadastro { id: string; escola: string; cnpj: string; status: string; responsavel: string | null; existentes: number; novas: number; respondidoEm: string | null; ultimoAcesso: string | null }
 export interface OpcaoEscola { id: string; nome: string; cnpj: string | null }
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -86,19 +86,20 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.85rem' }}>
           <thead><tr style={{ textAlign: 'left', color: '#64748b', fontSize: '.7rem', textTransform: 'uppercase' }}>
-            {['Escola', 'Situação', 'Já cadastrados', 'Novos', 'Atividade da escola'].map(h => <th key={h} style={{ padding: '.6rem .8rem' }}>{h}</th>)}
+            {['Escola', 'Situação', 'Enviado por', 'Já cadastrados', 'Novos', 'Atividade da escola'].map(h => <th key={h} style={{ padding: '.6rem .8rem' }}>{h}</th>)}
           </tr></thead>
           <tbody>
             {filtradas.map(l => (
               <tr key={l.id} style={{ borderTop: '1px solid #f1f5f9' }}>
                 <td style={{ padding: '.6rem .8rem' }}><Link href={`/contratos/plataforma-educacional/${l.id}`} style={{ fontWeight: 700, color: '#0f172a' }}>{l.escola}</Link><div style={{ fontSize: '.72rem', color: '#64748b' }}>{l.cnpj}</div></td>
                 <td style={{ padding: '.6rem .8rem', color: COR[l.status], fontWeight: 700 }}>{STATUS_TEXTO[l.status as StatusCadastro] ?? l.status}</td>
+                <td style={{ padding: '.6rem .8rem' }}>{l.responsavel ?? '—'}</td>
                 <td style={{ padding: '.6rem .8rem' }}>{l.existentes}</td>
                 <td style={{ padding: '.6rem .8rem' }}>{l.novas}</td>
                 <td style={{ padding: '.6rem .8rem', color: '#64748b' }}>{l.respondidoEm ? `Enviou em ${dt(l.respondidoEm)}` : l.ultimoAcesso ? `Acessou em ${dt(l.ultimoAcesso)}` : 'Ainda não abriu o link'}</td>
               </tr>
             ))}
-            {filtradas.length === 0 && <tr><td colSpan={5} style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b' }}>Nenhum cadastro ainda. Use &quot;+ Novo cadastro&quot;.</td></tr>}
+            {filtradas.length === 0 && <tr><td colSpan={6} style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b' }}>Nenhum cadastro ainda. Use &quot;+ Novo cadastro&quot;.</td></tr>}
           </tbody>
         </table>
       </div>

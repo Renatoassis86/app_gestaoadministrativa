@@ -11,7 +11,7 @@ export default async function CadastrosPlataformaPedagogica() {
   const admin = createAdminClient()
   const [{ data: cads, error }, { data: escolas }, { data: pessoas }] = await Promise.all([
     // nunca seleciona pin_hash, token nem sessão
-    admin.from('cpp_cadastros').select('id, escola_id, status, respondido_em, ultimo_acesso_em, updated_at').order('updated_at', { ascending: false }),
+    admin.from('cpp_cadastros').select('id, escola_id, status, responsavel, respondido_em, ultimo_acesso_em, updated_at').order('updated_at', { ascending: false }),
     admin.from('escolas').select('id, nome, cnpj').order('nome').limit(3000),
     admin.from('cpp_pessoas').select('cadastro_id, origem').limit(20000),
   ])
@@ -31,7 +31,7 @@ export default async function CadastrosPlataformaPedagogica() {
     cont.set(p.cadastro_id, c)
   }
   const linhas: LinhaCadastro[] = (cads ?? []).map(c => ({
-    id: c.id, escola: porId.get(c.escola_id)?.nome ?? '—', cnpj: porId.get(c.escola_id)?.cnpj ?? '', status: c.status,
+    id: c.id, escola: porId.get(c.escola_id)?.nome ?? '—', cnpj: porId.get(c.escola_id)?.cnpj ?? '', status: c.status, responsavel: c.responsavel,
     existentes: cont.get(c.id)?.ex ?? 0, novas: cont.get(c.id)?.nv ?? 0, respondidoEm: c.respondido_em, ultimoAcesso: c.ultimo_acesso_em,
   }))
   return <ListaCadastrosClient linhas={linhas} escolas={(escolas ?? []).map(e => ({ id: e.id, nome: e.nome, cnpj: e.cnpj }))} />

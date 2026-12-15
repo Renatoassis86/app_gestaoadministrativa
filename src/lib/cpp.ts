@@ -38,6 +38,8 @@ export const CURRICULOS = [
   'Inglês Infantil II', 'Inglês Infantil III', 'Inglês Infantil IV', 'Inglês Infantil V',
 ]
 
+export const RESPONSAVEIS = ['Emanuel', 'Renato', 'Raissa', 'Jesse'] as const
+
 export const STATUS_TEXTO: Record<StatusCadastro, string> = {
   rascunho: 'Não enviado à escola',
   enviado: 'Link enviado, aguardando a escola',

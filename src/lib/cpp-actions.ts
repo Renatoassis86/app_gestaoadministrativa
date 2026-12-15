@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { gerarPin, gerarToken, hashPin } from '@/lib/eskolare-seguranca'
 import { exigirComercial, linkCadastro, registrar } from '@/lib/cpp-servidor'
-import { emailValido, limpa, normEmail, type Papel } from '@/lib/cpp'
+import { RESPONSAVEIS, emailValido, limpa, normEmail, type Papel } from '@/lib/cpp'
 
 export interface Res { ok: boolean; error?: string; id?: string; link?: string; pin?: string; importadas?: number; avisos?: string[] }
 const NEGADO: Res = { ok: false, error: 'Sessão expirada ou sem permissão. Entre novamente.' }
@@ -71,8 +71,9 @@ export async function apagarPessoa(cadastroId: string, pessoaId: string): Promis
 }
 
 // Gera (ou renova) o acesso. O PIN só aparece aqui, uma vez.
-export async function gerarAcesso(id: string, novoLink = false): Promise<Res> {
+export async function gerarAcesso(id: string, novoLink = false, responsavel = ''): Promise<Res> {
   const u = await exigirComercial(); if (!u) return NEGADO
+  if (!(RESPONSAVEIS as readonly string[]).includes(responsavel)) return { ok: false, error: 'Escolha quem está enviando (Emanuel, Renato, Raissa ou Jesse).' }
   const admin = createAdminClient()
   const { data: c } = await admin.from('cpp_cadastros').select('*').eq('id', id).maybeSingle()
   if (!c) return { ok: false, error: 'Cadastro não encontrado.' }
@@ -80,11 +81,11 @@ export async function gerarAcesso(id: string, novoLink = false): Promise<Res> {
   const { count } = await admin.from('cpp_pessoas').select('id', { count: 'exact', head: true }).eq('cadastro_id', id).eq('origem', 'existente')
   const token = novoLink || !c.token || c.link_revogado ? gerarToken() : c.token
   const pin = gerarPin()
-  const upd: Record<string, unknown> = { token, pin_hash: hashPin(pin), tentativas: 0, bloqueado_ate: null, link_revogado: false, sessao_hash: null, sessao_expira: null }
+  const upd: Record<string, unknown> = { responsavel, token, pin_hash: hashPin(pin), tentativas: 0, bloqueado_ate: null, link_revogado: false, sessao_hash: null, sessao_expira: null }
   if (c.status === 'rascunho') { upd.status = 'enviado'; upd.enviado_em = new Date().toISOString() }
   const { error } = await admin.from('cpp_cadastros').update(upd).eq('id', id)
   if (error) return { ok: false, error: error.message }
-  await registrar(admin, id, 'acesso_gerado', 'comercial', { novoLink, existentes: count ?? 0 })
+  await registrar(admin, id, 'acesso_gerado', 'comercial', { novoLink, existentes: count ?? 0, responsavel })
   revalidatePath(`${LISTA}/${id}`); revalidatePath(LISTA)
   return { ok: true, link: linkCadastro(token), pin }
 }

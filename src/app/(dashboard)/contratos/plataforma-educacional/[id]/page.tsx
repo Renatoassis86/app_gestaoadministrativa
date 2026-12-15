@@ -16,7 +16,7 @@ export default async function DetalheCadastro({ params }: { params: Promise<{ id
   const admin = createAdminClient()
   // nunca seleciona pin_hash, token nem sessão
   const { data: c } = await admin.from('cpp_cadastros')
-    .select('id, escola_id, status, obs_comercial, respondente_nome, respondente_cargo, link_revogado, enviado_em, respondido_em, aplicado_em, ultimo_acesso_em, token').eq('id', id).maybeSingle()
+    .select('id, escola_id, status, responsavel, obs_comercial, respondente_nome, respondente_cargo, link_revogado, enviado_em, respondido_em, aplicado_em, ultimo_acesso_em, token').eq('id', id).maybeSingle()
   if (!c) notFound()
   const [{ data: e }, { data: ps }, { data: ev }] = await Promise.all([
     admin.from('escolas').select('nome, cnpj').eq('id', c.escola_id).maybeSingle(),

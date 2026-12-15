@@ -3,10 +3,10 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { apagarPessoa, excluirCadastro, gerarAcesso, importarExistentes, marcarAplicado, reabrirCadastro, revogarAcesso, salvarObs } from '@/lib/cpp-actions'
-import { PAPEIS, STATUS_TEXTO, acaoTexto, type Pessoa, type StatusCadastro } from '@/lib/cpp'
+import { RESPONSAVEIS, PAPEIS, STATUS_TEXTO, acaoTexto, type Pessoa, type StatusCadastro } from '@/lib/cpp'
 
 interface Props {
-  cadastro: { id: string; status: string; obs_comercial: string | null; respondente_nome: string | null; respondente_cargo: string | null; temLink: boolean; enviado_em: string | null; respondido_em: string | null; aplicado_em: string | null; ultimo_acesso_em: string | null }
+  cadastro: { id: string; status: string; responsavel: string | null; obs_comercial: string | null; respondente_nome: string | null; respondente_cargo: string | null; temLink: boolean; enviado_em: string | null; respondido_em: string | null; aplicado_em: string | null; ultimo_acesso_em: string | null }
   escola: { nome: string; cnpj: string }
   pessoas: Pessoa[]
   eventos: Array<{ tipo: string; autor: string; detalhe: Record<string, unknown> | null; created_at: string }>
@@ -27,6 +27,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
   const [erro, setErro] = useState('')
   const [acesso, setAcesso] = useState<{ link: string; pin: string } | null>(null)
   const [texto, setTexto] = useState('')
+  const [resp, setResp] = useState(c.responsavel ?? '')
   const [obs, setObs] = useState(c.obs_comercial ?? '')
   const [pendente, start] = useTransition()
   const existentes = pessoas.filter(p => p.origem === 'existente')
@@ -39,7 +40,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
   }
   function gerar(novoLink: boolean) {
     setErro(''); setMsg('')
-    start(async () => { const r = await gerarAcesso(c.id, novoLink); if (!r.ok) { setErro(r.error ?? 'Erro'); return } setAcesso({ link: r.link!, pin: r.pin! }); router.refresh() })
+    start(async () => { const r = await gerarAcesso(c.id, novoLink, resp); if (!r.ok) { setErro(r.error ?? 'Erro'); return } setAcesso({ link: r.link!, pin: r.pin! }); router.refresh() })
   }
   const mensagem = acesso
     ? `Olá! Aqui é da Cidade Viva Education.\n\nEstamos organizando os acessos da plataforma educacional (Campus Virtual) da ${escola.nome}. O objetivo é deixar cada gestor e professor com o login e os currículos certos, e retirar quem não faz mais parte da escola.\n\nPreciso que você preencha uma planilha simples, com uma linha por pessoa: nome, e-mail, tipo de acesso (gestor ou professor) e currículos. Quem já está cadastrado já aparece na lista; é só corrigir o que mudou ou marcar quem saiu. Tudo salva sozinho e você pode voltar quando quiser.\n\nLink: ${acesso.link}\nPIN: ${acesso.pin}`
@@ -49,7 +50,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
     <div>
       <h1 style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontSize: '1.8rem', margin: '.6rem 0 0' }}>{escola.nome}</h1>
       <div style={{ fontSize: '.85rem', color: '#64748b' }}>{escola.cnpj} · <strong>{STATUS_TEXTO[c.status as StatusCadastro]}</strong>
-        {c.respondido_em && ` · enviou em ${dt(c.respondido_em)}`}{c.respondente_nome && ` · por ${c.respondente_nome}${c.respondente_cargo ? ` (${c.respondente_cargo})` : ''}`}</div>
+        {c.respondido_em && ` · enviou em ${dt(c.respondido_em)}`}{c.responsavel && ` · enviado por ${c.responsavel}`}{c.respondente_nome && ` · preenchido por ${c.respondente_nome}${c.respondente_cargo ? ` (${c.respondente_cargo})` : ''}`}</div>
       {erro && <p role="alert" style={{ color: '#b91c1c', fontSize: '.88rem' }}>{erro}</p>}
       {msg && <p style={{ color: '#15803d', fontSize: '.88rem' }}>{msg}</p>}
 
@@ -82,9 +83,13 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
         <h2 style={h2}>2. Link e PIN para a escola</h2>
         {c.temLink ? <p style={{ fontSize: '.84rem', color: '#475569', margin: '0 0 .5rem' }}>Link ativo. O PIN só aparece no momento em que é gerado; se for perdido, gere outro.</p>
           : <p style={{ fontSize: '.84rem', color: '#475569', margin: '0 0 .5rem' }}>{existentes.length === 0 ? 'Cole a lista de cadastrados (ou deixe vazia se a escola não tem ninguém) e gere o acesso.' : 'Gere o acesso para enviar à escola.'}</p>}
-        {!travado && <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap' }}>
-          <button type="button" style={btn} disabled={pendente} onClick={() => gerar(false)}>{c.temLink ? 'Regenerar PIN' : 'Gerar link + PIN'}</button>
-          {c.temLink && <button type="button" style={btn2} disabled={pendente} onClick={() => gerar(true)}>Novo link + PIN</button>}
+        {!travado && <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <label style={{ fontSize: '.8rem', fontWeight: 700, color: '#334155' }}>Quem está enviando? <span style={{ color: '#b91c1c' }}>*</span>
+            <select value={resp} onChange={e => setResp(e.target.value)} style={{ marginLeft: '.4rem', padding: '.4rem .7rem', border: '1px solid #cbd5e1', borderRadius: 9999, fontSize: '.85rem' }}>
+              <option value="">Escolha…</option>{RESPONSAVEIS.map(r => <option key={r} value={r}>{r}</option>)}
+            </select></label>
+          <button type="button" style={btn} disabled={pendente || !resp} onClick={() => gerar(false)}>{c.temLink ? 'Regenerar PIN' : 'Gerar link + PIN'}</button>
+          {c.temLink && <button type="button" style={btn2} disabled={pendente || !resp} onClick={() => gerar(true)}>Novo link + PIN</button>}
           {c.temLink && <button type="button" style={{ ...btn2, color: '#b91c1c' }} disabled={pendente} onClick={() => rodar(() => revogarAcesso(c.id), 'Link revogado.')}>Revogar link</button>}
         </div>}
         {acesso && (
