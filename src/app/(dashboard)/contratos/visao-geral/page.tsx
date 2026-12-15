@@ -15,6 +15,16 @@ function Kpi({ rotulo, valor, sub }: { rotulo: string; valor: string; sub?: stri
   )
 }
 
+function CartaoPlataforma() {
+  return (
+    <Link href="/contratos/plataforma-educacional" style={{ display: 'block', textDecoration: 'none', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 14, padding: '1rem 1.1rem' }}>
+      <div style={{ fontSize: '.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '.06em', color: '#15803d' }}>Novo</div>
+      <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#0f172a', marginTop: '.15rem' }}>Cadastro Plataforma Educacional →</div>
+      <div style={{ fontSize: '.82rem', color: '#475569', marginTop: '.2rem' }}>Cada escola confirma quem já está cadastrado no Campus Virtual (continua, sai, troca) e indica quem entra como gestor ou professor. Sai em lote para a equipe.</div>
+    </Link>
+  )
+}
+
 export default async function ContratosVisaoGeral() {
   const { itens, erro } = await carregarContratos()
 
@@ -44,15 +54,19 @@ export default async function ContratosVisaoGeral() {
 
   if (!linhas.length) {
     return (
+      <div style={{ display: 'grid', gap: '1.25rem' }}>
+      <CartaoPlataforma />
       <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: 14, padding: '2.5rem', textAlign: 'center', color: '#475569' }}>
         Nenhum contrato Education cadastrado ainda.<br />
         <Link href="/contratos/novo" style={{ color: '#16a34a', fontWeight: 700 }}>Cadastrar o primeiro contrato →</Link>
+      </div>
       </div>
     )
   }
 
   return (
     <div style={{ display: 'grid', gap: '1.25rem' }}>
+      <CartaoPlataforma />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '.9rem' }}>
         <Kpi rotulo="Contratos" valor={String(linhas.length)} sub={`${assinados} assinado(s)`} />
         <Kpi rotulo="Valor do 1º ano" valor={brl(total)} sub="soma dos contratos" />

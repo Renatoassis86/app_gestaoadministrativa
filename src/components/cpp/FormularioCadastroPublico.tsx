@@ -1,0 +1,209 @@
+'use client'
+
+import { Fragment, useEffect, useRef, useState, useTransition } from 'react'
+import { useRouter } from 'next/navigation'
+import { enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
+import { CURRICULOS, PAPEIS, faltaNaNova, listaCurriculos, pendenciasEnvio, type Papel, type Pessoa } from '@/lib/cpp'
+import type { CadastroPublico } from '@/lib/cpp-servidor'
+
+const cel: React.CSSProperties = { padding: '.3rem .35rem', borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }
+const campo: React.CSSProperties = { width: '100%', padding: '.4rem .5rem', border: '1.5px solid #cbd5e1', borderRadius: 8, fontSize: '.85rem', boxSizing: 'border-box', background: '#fff' }
+const th: React.CSSProperties = { textAlign: 'left', padding: '.5rem .35rem', fontSize: '.7rem', textTransform: 'uppercase', letterSpacing: '.04em', color: '#475569', background: '#f1f5f9', whiteSpace: 'nowrap' }
+const obrig = <span style={{ color: '#b91c1c' }}>*</span>
+type Salva = (patch: PatchPessoa) => Promise<boolean>
+
+function Niveis() {
+  return (
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '.6rem', margin: '.8rem 0' }}>
+      {(Object.keys(PAPEIS) as Papel[]).map(k => (
+        <div key={k} style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: '.7rem .8rem', background: k === 'gestor' ? '#f0fdf4' : '#f8fafc', fontSize: '.8rem' }}>
+          <strong style={{ fontSize: '.9rem' }}>Acesso de {PAPEIS[k].nome}</strong>
+          <div style={{ color: '#475569', margin: '.1rem 0 .3rem' }}>{PAPEIS[k].resumo}</div>
+          <div style={{ color: '#166534' }}><b>Dá direito a:</b>{PAPEIS[k].pode.map(t => <div key={t}>✔ {t}</div>)}</div>
+          <div style={{ color: '#991b1b', marginTop: '.2rem' }}><b>Não dá direito a:</b>{PAPEIS[k].naoPode.map(t => <div key={t}>✖ {t}</div>)}</div>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+// Uma linha da planilha. Quem já está cadastrado vem com nome (fixo), e-mail, acesso e currículos; a escola corrige o que mudou.
+function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura: boolean; salvar: Salva; remover: () => void; erroLinha?: string }) {
+  const nova = p.origem === 'nova'
+  const [f, setF] = useState({
+    nome: p.nome,
+    email: nova ? p.email : (p.email_novo ?? p.email),
+    papel: ((nova ? p.papel_novo : (p.papel_novo ?? p.papel_atual)) ?? '') as '' | Papel,
+    cargo: p.cargo ?? '',
+    curr: listaCurriculos(p.curriculos),
+    saiu: p.decisao === 'desligar',
+  })
+  const [abrir, setAbrir] = useState(false)
+  const [estado, setEstado] = useState<'' | 'salvando' | 'ok' | 'erro'>('')
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
+
+  async function gravar(patch: PatchPessoa) { setEstado('salvando'); setEstado((await salvar(patch)) ? 'ok' : 'erro') }
+  const emailPatch = (v: string): PatchPessoa => nova ? { email: v } : { email_novo: v }
+  function digitar(campoLocal: 'nome' | 'email' | 'cargo', valor: string, patch: PatchPessoa) {
+    setF(x => ({ ...x, [campoLocal]: valor }))
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => gravar(patch), 800)
+  }
+  function sair(patch: PatchPessoa) { if (timer.current) { clearTimeout(timer.current); timer.current = null } gravar(patch) }
+
+  const falta = nova ? faltaNaNova({ ...p, nome: f.nome, email: f.email, papel_novo: f.papel || null, curriculos: f.curr.join(', ') }) : []
+  const mudou = !nova && (f.saiu || (p.email_novo ?? '') !== '' || (p.papel_novo ?? '') !== '')
+  const fundo = f.saiu ? '#fef2f2' : nova ? (falta.length ? '#fffdf5' : '#f6fef9') : '#fff'
+  const trava = leitura || f.saiu
+
+  return (
+    <Fragment>
+      <tr style={{ background: fundo, opacity: f.saiu ? .7 : 1 }}>
+        <td style={cel}>
+          {nova
+            ? <input style={campo} disabled={leitura} value={f.nome} placeholder="Nome completo" autoComplete="off" onChange={e => digitar('nome', e.target.value, { nome: e.target.value })} onBlur={() => sair({ nome: f.nome })} />
+            : <div style={{ padding: '.4rem .2rem', fontSize: '.85rem', fontWeight: 600, textDecoration: f.saiu ? 'line-through' : 'none' }}>{p.nome}</div>}
+        </td>
+        <td style={cel}>
+          <input style={campo} type="email" disabled={trava} value={f.email} placeholder="e-mail de login" autoComplete="off"
+            onChange={e => digitar('email', e.target.value, emailPatch(e.target.value))} onBlur={() => sair(emailPatch(f.email))} />
+          {!nova && p.email_novo && <div style={{ fontSize: '.68rem', color: '#92400e' }}>era {p.email}</div>}
+        </td>
+        <td style={cel}>
+          <select style={campo} disabled={trava} value={f.papel} onChange={e => { const v = e.target.value as '' | Papel; setF(x => ({ ...x, papel: v })); gravar({ papel_novo: v }) }}>
+            {nova && <option value="">Escolha…</option>}
+            <option value="professor">Professor</option><option value="gestor">Gestor</option>
+          </select>
+        </td>
+        <td style={cel}>
+          <button type="button" disabled={trava} onClick={() => setAbrir(a => !a)}
+            style={{ ...campo, textAlign: 'left', cursor: trava ? 'default' : 'pointer', color: f.curr.length ? '#166534' : '#64748b', fontWeight: f.curr.length ? 700 : 400 }}>
+            {f.curr.length ? `${f.curr.length} selecionado(s)` : nova ? 'Escolher…' : 'Sem mudança'} ▾
+          </button>
+        </td>
+        <td style={cel}><input style={campo} disabled={trava} value={f.cargo} placeholder="opcional" onChange={e => digitar('cargo', e.target.value, { cargo: e.target.value })} onBlur={() => sair({ cargo: f.cargo })} /></td>
+        <td style={cel}>
+          {nova
+            ? <div style={{ display: 'flex', alignItems: 'center', gap: '.3rem' }}><span style={{ fontSize: '.78rem', color: '#15803d', fontWeight: 700 }}>Novo</span>
+                {!leitura && <button type="button" onClick={remover} title="Remover" style={{ border: 'none', background: 'none', color: '#b91c1c', cursor: 'pointer', fontSize: '1rem' }}>✕</button>}</div>
+            : <select style={campo} disabled={leitura} value={f.saiu ? 'saiu' : 'continua'} onChange={e => { const saiu = e.target.value === 'saiu'; setF(x => ({ ...x, saiu })); gravar({ situacao: saiu ? 'saiu' : 'continua' }) }}>
+                <option value="continua">Continua{mudou && !f.saiu ? ' (alterado)' : ''}</option><option value="saiu">Saiu da escola</option>
+              </select>}
+        </td>
+        <td style={{ ...cel, fontSize: '.7rem', whiteSpace: 'nowrap', color: estado === 'erro' ? '#b91c1c' : '#64748b' }}>
+          {estado === 'salvando' ? '…' : estado === 'erro' ? '⚠' : nova ? (falta.length ? `falta ${falta.length}` : '✓') : estado === 'ok' ? '✓' : ''}
+        </td>
+      </tr>
+      {abrir && !trava && (
+        <tr style={{ background: fundo }}><td colSpan={7} style={{ ...cel, borderTop: 'none', paddingBottom: '.6rem' }}>
+          <div style={{ fontSize: '.74rem', color: '#475569', marginBottom: '.3rem' }}>Currículos que {nova ? 'a pessoa deve ver' : 'devem mudar (opcional)'}{nova && <> {obrig}</>}</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '.15rem .6rem' }}>
+            {CURRICULOS.map(c => (
+              <label key={c} style={{ fontSize: '.8rem', display: 'flex', gap: '.4rem', alignItems: 'center' }}>
+                <input type="checkbox" checked={f.curr.includes(c)} onChange={e => { const v = e.target.checked ? [...f.curr, c] : f.curr.filter(x => x !== c); setF(x => ({ ...x, curr: v })); gravar({ curriculos: v }) }} /> {c}
+              </label>
+            ))}
+          </div>
+        </td></tr>
+      )}
+      {(erroLinha || (nova && falta.length > 0 && (f.nome || f.email || f.papel || f.curr.length > 0))) && (
+        <tr style={{ background: fundo }}><td colSpan={7} style={{ ...cel, borderTop: 'none', fontSize: '.74rem', color: erroLinha ? '#b91c1c' : '#92400e', paddingTop: 0 }}>
+          {erroLinha || `Falta: ${falta.join(', ')}`}
+        </td></tr>
+      )}
+    </Fragment>
+  )
+}
+
+export function FormularioCadastroPublico({ token, inicial }: { token: string; inicial: CadastroPublico }) {
+  const router = useRouter()
+  const [d, setD] = useState(inicial)
+  const [erro, setErro] = useState('')
+  const [erroLinha, setErroLinha] = useState<Record<string, string>>({})
+  const [pendente, start] = useTransition()
+  const [respNome, setRespNome] = useState(inicial.respondenteNome)
+  const [respCargo, setRespCargo] = useState(inicial.respondenteCargo)
+
+  const existentes = d.pessoas.filter(p => p.origem === 'existente')
+  const novas = d.pessoas.filter(p => p.origem === 'nova')
+  const falta = pendenciasEnvio(d.pessoas)
+  const leitura = d.status === 'aplicado'
+  const enviado = d.status === 'respondido'
+
+  function aplicar(r: PubRes) {
+    if (r.sessaoExpirada) { router.refresh(); return false }
+    if (r.dados) setD(r.dados)
+    if (!r.ok) { setErro(r.error ?? 'Não foi possível salvar.'); return false }
+    setErro(''); return true
+  }
+  const rodar = (f: () => Promise<PubRes>) => start(async () => { aplicar(await f()) })
+  async function salvarLinha(id: string, patch: PatchPessoa) {
+    const r = await salvarPessoa(token, id, patch)
+    if (r.sessaoExpirada) { router.refresh(); return false }
+    if (r.dados) setD(r.dados)
+    setErroLinha(e => ({ ...e, [id]: r.ok ? '' : (r.error ?? 'Não foi possível salvar.') }))
+    return r.ok
+  }
+  const salvarResp = () => { if (!leitura) salvarRespondente(token, respNome, respCargo) }
+  const linha = (p: Pessoa) => (
+    <Linha key={p.id} p={p} leitura={leitura} erroLinha={erroLinha[p.id]} salvar={patch => salvarLinha(p.id, patch)}
+      remover={() => { if (confirm('Remover esta pessoa da lista?')) rodar(() => removerPessoaNova(token, p.id)) }} />
+  )
+
+  return (
+    <div>
+      <p style={{ fontSize: '.78rem', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#15803d', margin: 0 }}>Cadastro Plataforma Educacional</p>
+      <h1 style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontSize: '1.9rem', lineHeight: 1.15, margin: '.3rem 0 .5rem' }}>{d.escolaNome}</h1>
+      <p style={{ fontSize: '.9rem', color: '#475569', lineHeight: 1.55, margin: 0 }}>
+        <b>Para que serve:</b> criar e manter os acessos da sua escola na plataforma educacional (Campus Virtual). Preencha a planilha abaixo com uma linha por pessoa.
+        {existentes.length > 0 && ' Quem já está cadastrado já aparece: corrija o que mudou ou marque quem saiu.'} Tudo é salvo sozinho e você pode voltar quando quiser. Campos com {obrig} são essenciais.
+      </p>
+
+      {enviado && <p style={{ border: '1px solid #bbf7d0', borderRadius: 10, padding: '.7rem .9rem', background: '#f0fdf4', color: '#166534', marginTop: '1rem', fontSize: '.86rem' }}>✔ Recebemos as suas respostas. Se precisar corrigir ou incluir alguém, altere abaixo e envie de novo.</p>}
+      {d.status === 'em_preenchimento' && d.pessoas.length > 0 && <p style={{ border: '1px solid #fde68a', borderRadius: 10, padding: '.7rem .9rem', background: '#fffbeb', color: '#92400e', marginTop: '1rem', fontSize: '.85rem' }}>As alterações já estão salvas. Quando terminar, clique em <b>Enviar</b> no fim da página.</p>}
+      {leitura && <p style={{ border: '1px solid #c7d2fe', borderRadius: 10, padding: '.7rem .9rem', background: '#eef2ff', color: '#3730a3', marginTop: '1rem', fontSize: '.86rem' }}>✔ Os acessos já foram atualizados na plataforma. Para novas mudanças, fale com a Cidade Viva Education.</p>}
+
+      <Niveis />
+
+      <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 12 }}>
+        <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse' }}>
+          <thead><tr>
+            <th style={th}>Nome {obrig}</th><th style={th}>E-mail {obrig}</th><th style={th}>Acesso {obrig}</th><th style={th}>Currículos {obrig}</th><th style={th}>Cargo</th><th style={th}>Situação</th><th style={th} />
+          </tr></thead>
+          <tbody>
+            {existentes.map(linha)}
+            {novas.map(linha)}
+            {d.pessoas.length === 0 && <tr><td colSpan={7} style={{ ...cel, textAlign: 'center', color: '#64748b', fontSize: '.85rem', padding: '1.2rem' }}>Nenhuma pessoa ainda. Clique em &quot;+ Adicionar pessoa&quot;.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      {!leitura && (
+        <button type="button" disabled={pendente} onClick={() => rodar(() => novaLinha(token))}
+          style={{ marginTop: '.6rem', padding: '.55rem 1.1rem', border: '2px dashed #16a34a', borderRadius: 10, background: '#f0fdf4', color: '#166534', fontWeight: 800, cursor: 'pointer' }}>
+          + Adicionar pessoa
+        </button>
+      )}
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '.6rem', marginTop: '1.2rem' }}>
+        <div><label style={{ fontSize: '.74rem', fontWeight: 700, color: '#334155' }}>Quem está preenchendo (opcional)</label>
+          <input style={{ ...campo, marginTop: '.2rem' }} disabled={leitura} value={respNome} placeholder="Seu nome" onChange={e => setRespNome(e.target.value)} onBlur={salvarResp} /></div>
+        <div><label style={{ fontSize: '.74rem', fontWeight: 700, color: '#334155' }}>Seu cargo (opcional)</label>
+          <input style={{ ...campo, marginTop: '.2rem' }} disabled={leitura} value={respCargo} onChange={e => setRespCargo(e.target.value)} onBlur={salvarResp} /></div>
+      </div>
+
+      {erro && <p role="alert" style={{ color: '#b91c1c', fontSize: '.88rem', marginTop: '.8rem' }}>{erro}</p>}
+      {!leitura && (
+        <>
+          {falta.length > 0 && <ul style={{ fontSize: '.8rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '.6rem 1.4rem', marginTop: '1rem' }}>{falta.map(f => <li key={f}>{f}</li>)}</ul>}
+          <button type="button" disabled={pendente || falta.length > 0}
+            onClick={() => start(async () => { await salvarRespondente(token, respNome, respCargo); aplicar(await enviarCadastro(token)) })}
+            style={{ width: '100%', marginTop: '1rem', padding: '.9rem', border: 'none', borderRadius: 9999, background: falta.length ? '#94a3b8' : '#16a34a', color: '#fff', fontWeight: 800, fontSize: '1rem', cursor: falta.length ? 'not-allowed' : 'pointer' }}>
+            {pendente ? 'Enviando…' : enviado ? 'Enviar novamente' : 'Enviar para a Cidade Viva Education'}
+          </button>
+          <p style={{ fontSize: '.72rem', color: '#64748b', textAlign: 'center' }}>Tudo é salvo a cada passo. Você pode voltar a este link para editar quando quiser, até a equipe aplicar na plataforma.</p>
+        </>
+      )}
+    </div>
+  )
+}

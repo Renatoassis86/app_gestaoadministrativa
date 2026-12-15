@@ -9,7 +9,7 @@ export const TABELAS_AUDITADAS: Record<string, string> = {
   reajustes_pagamento: 'Reajustes · pagamento', reajustes_aditivo: 'Reajustes · aditivo', contratos_reajustes_colunas: 'Reajustes · colunas',
   contratos: 'Contratos', contratos_aditivos: 'Contratos · aditivos', contratos_arquivos: 'Contratos · arquivos', contratos_bilinguismo: 'Contratos Bilinguismo', contratos_series: 'Contratos · séries',
   escolas: 'Escolas (CRM)', negociacoes: 'Negociações', registros: 'Registros comerciais', tarefas: 'Tarefas', notas_escola: 'Notas da escola', contatos_escola: 'Contatos da escola',
-  previsoes_pedidos: 'Previsões de pedidos', eskolare_fichas: 'Fichas Eskolare', formularios: 'Formulários', formularios_bilinguismo: 'Formulários Bilinguismo',
+  previsoes_pedidos: 'Previsões de pedidos', eskolare_fichas: 'Fichas Eskolare', cpp_cadastros: 'Cadastro Plataforma Educacional', cpp_pessoas: 'Cadastro Plataforma Educacional · pessoas', formularios: 'Formulários', formularios_bilinguismo: 'Formulários Bilinguismo',
   agenda_eventos: 'Agenda', agenda_participantes: 'Agenda · participantes', documentos_oficiais: 'Documentos oficiais', solicitacoes_amostras: 'Amostras',
   transcricoes_reunioes: 'Transcrições', marketing_briefing_respostas: 'Briefing de marketing', usuario_escolas_pipeline: 'Pipeline', profiles: 'Usuários e permissões',
 }
@@ -18,6 +18,7 @@ export const TABELAS_AUDITADAS: Record<string, string> = {
 export function tabelasDaTela(pathname: string): string[] {
   const p = pathname
   if (p.startsWith('/contratos/reajustes')) return ['contratos_reajustes', 'reajustes_alunos', 'reajustes_precos', 'reajustes_pagamento', 'reajustes_aditivo', 'contratos_reajustes_colunas']
+  if (p.startsWith('/contratos/plataforma-educacional')) return ['cpp_cadastros', 'cpp_pessoas']
   if (p.startsWith('/contratos/b2b')) return ['b2b_escolas']
   if (p.startsWith('/contratos/bilinguismo')) return ['contratos_bilinguismo', 'formularios_bilinguismo']
   if (p.startsWith('/contratos')) return ['contratos', 'contratos_aditivos', 'contratos_arquivos', 'contratos_series', 'escolas']
