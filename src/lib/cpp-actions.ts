@@ -113,8 +113,8 @@ async function mudar(id: string, para: 'aplicado' | 'em_preenchimento', de: stri
   revalidatePath(`${LISTA}/${id}`); revalidatePath(LISTA)
   return { ok: true }
 }
-export const marcarAplicado = (id: string) => mudar(id, 'aplicado', ['respondido'], 'aplicado')
-export const reabrirCadastro = (id: string) => mudar(id, 'em_preenchimento', ['respondido', 'aplicado'], 'reaberto')
+export async function marcarAplicado(id: string): Promise<Res> { return mudar(id, 'aplicado', ['respondido'], 'aplicado') }
+export async function reabrirCadastro(id: string): Promise<Res> { return mudar(id, 'em_preenchimento', ['respondido', 'aplicado'], 'reaberto') }
 
 export async function salvarObs(id: string, obs: string): Promise<Res> {
   const u = await exigirComercial(); if (!u) return NEGADO
