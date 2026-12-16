@@ -1,7 +1,9 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { prepararUploadBilingue, anexarBilingue, removerArquivoBilingue } from '@/lib/contratos-bilinguismo-ia'
 import { BUCKET_CONTRATOS, CATEGORIAS_ARQUIVO, fmtData } from '@/lib/contratos'
 
 export interface ArquivoContrato { id: string; nome: string; path: string; tamanho: number | null; categoria: string; created_at: string }
@@ -9,13 +11,17 @@ export interface ArquivoContrato { id: string; nome: string; path: string; taman
 const kb = (n?: number | null) => (n == null ? '' : n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.round(n / 1024)} KB`)
 
 // Upload + lista de documentos de UMA escola. Usado no cartão da escola e no Repositório.
-export function ArquivosEscola({ escolaId, inicial, compacto = false, linha = 'paideia', aoEnviar }: { escolaId: string; inicial: ArquivoContrato[]; compacto?: boolean; linha?: 'paideia' | 'bilinguismo'; aoEnviar?: (a: ArquivoContrato) => void }) {
+export function ArquivosEscola({ escolaId, inicial, compacto = false, linha = 'paideia', bilingueId, aoEnviar }: { escolaId: string; bilingueId?: string; inicial: ArquivoContrato[]; compacto?: boolean; linha?: 'paideia' | 'bilinguismo'; aoEnviar?: (a: ArquivoContrato) => void }) {
+  const router = useRouter()
   const [arquivos, setArquivos] = useState(inicial)
   const [categoria, setCategoria] = useState('contrato')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
   const ref = useRef<HTMLInputElement>(null)
-  const idInput = `up-${linha}-${escolaId}-${compacto ? 'c' : 'r'}`
+  const chave = inicial.map(a => a.id).join(',')
+  const [ultima, setUltima] = useState(chave)
+  if (chave !== ultima) { setUltima(chave); setArquivos(inicial) }
+  const idInput = `up-${linha}-${bilingueId ?? escolaId}-${compacto ? 'c' : 'r'}`
 
   async function enviar(ev: React.ChangeEvent<HTMLInputElement>) {
     const file = ev.target.files?.[0]
@@ -23,6 +29,16 @@ export function ArquivosEscola({ escolaId, inicial, compacto = false, linha = 'p
     if (file.size > 20 * 1024 * 1024) { setErro('Arquivo acima de 20 MB.'); return }
     setEnviando(true); setErro('')
     const sb = createClient()
+    if (bilingueId) {
+      const prep = await prepararUploadBilingue(file.name)
+      if (!prep.ok || !prep.path || !prep.token) { setErro(prep.error ?? 'Erro ao preparar o envio.'); setEnviando(false); return }
+      const up = await sb.storage.from(BUCKET_CONTRATOS).uploadToSignedUrl(prep.path, prep.token, file, { contentType: file.type })
+      if (up.error) { setErro(up.error.message); setEnviando(false); return }
+      const r = await anexarBilingue(bilingueId, prep.path, file.name, categoria)
+      if (!r.ok) setErro(r.error ?? 'Erro ao registrar o arquivo.')
+      else router.refresh()
+      setEnviando(false); if (ref.current) ref.current.value = ''; return
+    }
     const seguro = file.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_')
     const path = `${escolaId}/${Date.now()}_${seguro}`
     const up = await sb.storage.from(BUCKET_CONTRATOS).upload(path, file, { contentType: file.type, upsert: false })
@@ -48,6 +64,11 @@ export function ArquivosEscola({ escolaId, inicial, compacto = false, linha = 'p
   async function remover(a: ArquivoContrato) {
     if (!confirm(`Remover "${a.nome}"?`)) return
     const sb = createClient()
+    if (bilingueId) {
+      const r = await removerArquivoBilingue(a.id)
+      if (!r.ok) { setErro(r.error ?? 'Erro ao remover.'); return }
+      setArquivos(l => l.filter(x => x.id !== a.id)); return
+    }
     const { error } = await sb.from('contratos_arquivos').delete().eq('id', a.id)
     if (error) { setErro(error.message); return }
     await sb.storage.from(BUCKET_CONTRATOS).remove([a.path])

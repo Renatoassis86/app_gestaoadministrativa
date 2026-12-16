@@ -5,13 +5,14 @@ import { useRouter } from 'next/navigation'
 import { ArquivosEscola, type ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import { adicionarReajuste, removerReajuste, salvarCampoReajuste, vincularEscolaReajuste } from '@/lib/contratos-reajustes'
 import { adicionarBilingue, removerBilingue, renomearBilingue, vincularBilingue } from '@/lib/contratos-bilinguismo'
+import { SubirContratosBilingue } from '@/components/contratos/SubirContratosBilingue'
 import { filtrarBusca } from '@/lib/busca-inteligente'
 
 type Linha = 'paideia' | 'bilinguismo'
 
 export interface Parceira {
   id: string; nome: string; categoria: string | null; modelo: string | null; kits: number
-  escolaId: string | null; arquivos: ArquivoContrato[]
+  escolaId: string | null; arquivos: ArquivoContrato[]; extras?: Record<string, any>
 }
 export interface OpcaoEscola { id: string; nome: string; cidade: string | null }
 
@@ -63,6 +64,7 @@ export function ParceirasCards({ parceiras, opcoes, linha = 'paideia' }: { parce
         </div>
       </div>
       {erro && <p style={{ color: '#991b1b', fontSize: '.82rem' }}>{erro}</p>}
+      {bi && <SubirContratosBilingue />}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.25rem', alignItems: 'start' }}>
         {vis.map(p => {
           const tem = p.arquivos.some(a => a.categoria === 'contrato')
@@ -83,11 +85,20 @@ export function ParceirasCards({ parceiras, opcoes, linha = 'paideia' }: { parce
                 {!bi && <Dado rotulo="Kits Infantil" valor={p.kits > 0 ? String(p.kits) : '—'} forte />}
                 <Dado rotulo="Contratos" valor={String(p.arquivos.filter(a => a.categoria === 'contrato').length || '—')} forte />
                 <Dado rotulo="Aditivos" valor={String(nAdit || '—')} forte />
-                <Dado rotulo="Cadastro" valor={p.escolaId ? 'Vinculado' : 'A vincular'} />
+                <Dado rotulo="Cadastro" valor={p.escolaId ? 'Vinculado' : bi ? 'Só Bilinguismo' : 'A vincular'} />
+                {bi && p.extras?.vigencia_fim && <Dado rotulo="Vigência até" valor={String(p.extras.vigencia_fim).split('-').reverse().join('/')} />}
+                {bi && p.extras?.valor_total != null && <Dado rotulo="Valor total" valor={Number(p.extras.valor_total).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })} />}
+                {bi && p.extras?.qtd_alunos != null && <Dado rotulo="Alunos" valor={String(p.extras.qtd_alunos)} />}
+                {bi && p.extras?.cnpj && <Dado rotulo="CNPJ" valor={String(p.extras.cnpj)} />}
               </div>
 
               <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '.8rem', minWidth: 0 }}>
-                {p.escolaId ? <ArquivosEscola escolaId={p.escolaId} inicial={p.arquivos} compacto linha={linha} /> : <Vinculo p={p} opcoes={opcoes} linha={linha} />}
+                {bi
+                  ? <>
+                      <ArquivosEscola escolaId={p.escolaId ?? ''} bilingueId={p.id} inicial={p.arquivos} compacto linha={linha} />
+                      {!p.escolaId && <details style={{ marginTop: '.6rem' }}><summary style={{ fontSize: '.72rem', color: '#64748b', cursor: 'pointer' }}>Esta escola também é Paideia? Vincular ao cadastro (opcional)</summary><div style={{ marginTop: '.4rem' }}><Vinculo p={p} opcoes={opcoes} linha={linha} /></div></details>}
+                    </>
+                  : p.escolaId ? <ArquivosEscola escolaId={p.escolaId} inicial={p.arquivos} compacto linha={linha} /> : <Vinculo p={p} opcoes={opcoes} linha={linha} />}
               </div>
 
               <div style={{ display: 'flex', gap: '1rem', fontSize: '.72rem', fontWeight: 700 }}>
