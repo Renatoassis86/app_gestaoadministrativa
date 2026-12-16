@@ -111,7 +111,7 @@ export async function salvarPessoa(token: string, pessoaId: string, patch: Patch
     upd.decisao = sai ? 'desligar' : emailNovo ? 'trocar_email' : papelNovo ? 'mudar_papel' : 'manter'
   }
   if (patch.cargo !== undefined) upd.cargo = limpa(patch.cargo, 80) || null
-  if (patch.serie !== undefined) upd.curriculos = SERIES.includes(patch.serie) && patch.serie in (c.series_alunos ?? {}) ? patch.serie : null
+  if (patch.serie !== undefined) upd.curriculos = SERIES.includes(patch.serie) ? patch.serie : null
   if (Object.keys(upd).length) {
     const { error } = await admin.from('cpp_pessoas').update(upd).eq('id', p.id)
     if (error) return { ok: false, error: 'Não foi possível salvar. Tente novamente.' }
@@ -134,8 +134,6 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
   let espaco = 300 - (atuais?.length ?? 0)
   const novas: Record<string, unknown>[] = []
   const resumo: string[] = []
-  const seriesSa: Record<string, number | null> = { ...(c.series_alunos ?? {}) }
-  let seriesMudou = false
   linhas.forEach((l, i) => {
     const cel = (l.includes('\t') ? l.split('\t') : l.split(';')).map(x => x.trim())
     const [nomeBr, emailBr, acessoBr, currBr, cargoBr] = cel
@@ -152,42 +150,20 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
     }
     const papel = papelDoTexto(acessoBr ?? '')
     if (acessoBr && !papel) resumo.push(`${nome}: acesso "${acessoBr}" não entendido, escolha na tabela.`)
-    let serie = currBr ? casarSerie(currBr) : null
+    const serie = currBr ? casarSerie(currBr) : null
     if (currBr && !serie) resumo.push(`${nome}: série "${currBr}" não reconhecida, escolha na tabela.`)
-    else if (serie && !(serie in seriesSa)) { seriesSa[serie] = null; seriesMudou = true }   // série nova: marca sozinha; a quantidade de alunos a escola informa no fim
     novas.push({ cadastro_id: c.id, origem: 'nova', nome, email, papel_novo: papel, curriculos: serie, cargo: limpa(cargoBr, 80) || null })
     espaco--
   })
   if (novas.length) {
     const { error } = await admin.from('cpp_pessoas').insert(novas)
     if (error) return { ok: false, error: 'Não foi possível importar. Tente novamente.' }
-    if (seriesMudou) await tocar(admin, c, { series_alunos: Object.fromEntries(SERIES.filter(x => x in seriesSa).map(x => [x, seriesSa[x]])) })
-    else await tocar(admin, c)
+    await tocar(admin, c)
     await registrar(admin, c.id, 'colagem', 'escola', { linhas: novas.length })
   }
   if (resumo.length > 30) resumo.splice(30, resumo.length - 30, `…e mais avisos. Confira a tabela.`)
   resumo.unshift(`${novas.length} pessoa(s) adicionada(s).`)
   return { ...(await devolver(admin, c.id)), resumo }
-}
-
-// Marca/desmarca uma série do painel e guarda a quantidade de alunos. Série desmarcada não pede quantidade.
-export async function salvarSerie(token: string, serie: string, marcada: boolean, alunos: number | null): Promise<PubRes> {
-  const { admin, c } = await atual(token)
-  if (!c) return { ok: false, sessaoExpirada: true, error: EXPIRADA }
-  if (!editavelPelaEscola(c.status)) return { ok: false, error: LEITURA }
-  if (!SERIES.includes(serie)) return { ok: false, error: 'Série inválida.' }
-  const series: Record<string, number | null> = { ...(c.series_alunos ?? {}) }
-  if (marcada) {
-    const n = alunos === null || !Number.isFinite(alunos) ? null : Math.min(5000, Math.max(0, Math.round(alunos)))
-    series[serie] = n && n > 0 ? n : null
-  } else {
-    delete series[serie]
-    // quem estava nessa série fica sem série: a escola escolhe outra na tabela
-    await admin.from('cpp_pessoas').update({ curriculos: null }).eq('cadastro_id', c.id).eq('curriculos', serie)
-  }
-  const ordenadas = Object.fromEntries(SERIES.filter(x => x in series).map(x => [x, series[x]]))
-  await tocar(admin, c, { series_alunos: ordenadas })
-  return devolver(admin, c.id)
 }
 
 export async function removerPessoaNova(token: string, pessoaId: string): Promise<PubRes> {

@@ -31,9 +31,9 @@ export const DECISOES: Record<Decisao, string> = {
   mudar_papel: 'Continua, mas muda o nível de acesso',
 }
 
-// Painel Oikos: de Infantil 2 ao 5º ano do Fundamental. A escola marca as séries que tem e informa os alunos de cada uma.
+// Séries do Paideia: do Infantil 2 ao 5º ano do Fundamental. Cada professor tem uma série.
 export const SERIES = ['Infantil 2', 'Infantil 3', 'Infantil 4', 'Infantil 5', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano']
-// Séries marcadas pela escola: série → quantidade de alunos (null enquanto não informada). Série não marcada não aparece.
+// Legado (coluna series_alunos): não é mais usado nem pedido à escola.
 export type SeriesAlunos = Record<string, number | null>
 
 export const RESPONSAVEIS = ['Emanuel', 'Renato', 'Raissa', 'Jesse'] as const
@@ -93,15 +93,10 @@ export function faltaNaNova(p: Pessoa): string[] {
 }
 
 // O que impede o envio. Quem já está cadastrado e não recebeu resposta fica como "continua".
-export function pendenciasEnvio(pessoas: Pessoa[], series: SeriesAlunos = {}): string[] {
+export function pendenciasEnvio(pessoas: Pessoa[], _series: SeriesAlunos = {}): string[] {
   const f: string[] = []
-  if (Object.keys(series).length === 0) f.push('Escolha a série de ao menos um professor na tabela e informe os alunos no fim da página.')
-  for (const [serie, qtd] of Object.entries(series)) {
-    if (!qtd || qtd < 1) f.push(`Informe a quantidade de alunos de ${serie} (ou remova a série com o ✕).`)
-  }
   for (const p of pessoas.filter(x => x.origem === 'nova' && !novaVazia(x))) {
     const m = faltaNaNova(p)
-    if (p.curriculos && !(p.curriculos in series)) m.push(`a série ${p.curriculos} está desmarcada`)
     if (m.length) f.push(`${p.nome.trim() || 'Pessoa sem nome'}: falta ${m.join(', ')}.`)
   }
   return f
