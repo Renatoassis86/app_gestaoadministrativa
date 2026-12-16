@@ -141,7 +141,7 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
     if (i === 0 && !emailValido(emailTxt) && /nome|e-?mail/i.test(l)) return   // cabeçalho
     const nome = limpa(nomeBr, 120)
     if (!nome) { resumo.push(`Linha ${i + 1} ignorada: sem nome.`); return }
-    if (espaco <= 0) { resumo.push(`Linha ${i + 1} ignorada: limite de 300 pessoas.`); return }
+    if (espaco <= 0) { if (resumo.length < 30) resumo.push(`Linha ${i + 1} ignorada: limite de 300 pessoas.`); return }
     let email = ''
     if (emailTxt) {
       if (!emailValido(emailTxt)) resumo.push(`${nome}: e-mail inválido, preencha na tabela.`)
@@ -162,6 +162,7 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
     await tocar(admin, c)
     await registrar(admin, c.id, 'colagem', 'escola', { linhas: novas.length })
   }
+  if (resumo.length > 30) resumo.splice(30, resumo.length - 30, `…e mais avisos. Confira a tabela.`)
   resumo.unshift(`${novas.length} pessoa(s) adicionada(s).`)
   return { ...(await devolver(admin, c.id)), resumo }
 }

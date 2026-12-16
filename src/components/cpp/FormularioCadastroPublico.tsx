@@ -139,6 +139,9 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
   const [respNome, setRespNome] = useState(inicial.respondenteNome)
   const [respCargo, setRespCargo] = useState(inicial.respondenteCargo)
   const [colar, setColar] = useState(false)
+  // Todas as gravações saem uma de cada vez, na ordem em que a escola fez: evita que cliques rápidos se sobreponham e que uma resposta antiga desfaça uma nova.
+  const fila = useRef<Promise<unknown>>(Promise.resolve())
+  const emFila = <T,>(fn: () => Promise<T>): Promise<T> => { const p = fila.current.then(fn, fn); fila.current = p.catch(() => undefined); return p }
   const [texto, setTexto] = useState('')
   const [resumo, setResumo] = useState<string[]>([])
 
@@ -154,15 +157,15 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
     if (!r.ok) { setErro(r.error ?? 'Não foi possível salvar.'); return false }
     setErro(''); return true
   }
-  const rodar = (f: () => Promise<PubRes>) => start(async () => { aplicar(await f()) })
+  const rodar = (f: () => Promise<PubRes>) => start(async () => { aplicar(await emFila(f)) })
   async function salvarLinha(id: string, patch: PatchPessoa) {
-    const r = await salvarPessoa(token, id, patch)
+    const r = await emFila(() => salvarPessoa(token, id, patch))
     if (r.sessaoExpirada) { router.refresh(); return false }
     if (r.dados) setD(r.dados)
     setErroLinha(e => ({ ...e, [id]: r.ok ? '' : (r.error ?? 'Não foi possível salvar.') }))
     return r.ok
   }
-  const salvarResp = () => { if (!leitura) salvarRespondente(token, respNome, respCargo) }
+  const salvarResp = () => { if (!leitura) emFila(() => salvarRespondente(token, respNome, respCargo)) }
   const linha = (p: Pessoa) => (
     <Linha key={p.id} p={p} series={d.series} leitura={leitura} erroLinha={erroLinha[p.id]} salvar={patch => salvarLinha(p.id, patch)}
       remover={() => { if (confirm('Remover esta pessoa da lista?')) rodar(() => removerPessoaNova(token, p.id)) }} />
@@ -181,7 +184,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
       {d.status === 'em_preenchimento' && d.pessoas.length > 0 && <p style={{ border: '1px solid #fde68a', borderRadius: 10, padding: '.7rem .9rem', background: '#fffbeb', color: '#92400e', marginTop: '1rem', fontSize: '.85rem' }}>As alterações já estão salvas. Quando terminar, clique em <b>Enviar</b> no fim da página.</p>}
       {leitura && <p style={{ border: '1px solid #c7d2fe', borderRadius: 10, padding: '.7rem .9rem', background: '#eef2ff', color: '#3730a3', marginTop: '1rem', fontSize: '.86rem' }}>✔ Os acessos já foram atualizados na plataforma. Para novas mudanças, fale com a Cidade Viva Education.</p>}
 
-      <Series series={d.series} leitura={leitura} salvar={(serie, marcada, alunos) => salvarSerie(token, serie, marcada, alunos).then(r => { aplicar(r); return r.ok })} />
+      <Series series={d.series} leitura={leitura} salvar={(serie, marcada, alunos) => emFila(() => salvarSerie(token, serie, marcada, alunos)).then(r => { aplicar(r); return r.ok })} />
       <Niveis />
 
       <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 12 }}>
@@ -218,7 +221,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
             style={{ ...campo, fontFamily: 'monospace', resize: 'vertical' }} />
           <button type="button" disabled={pendente || !texto.trim()}
             onClick={() => start(async () => {
-              const r = await colarPessoas(token, texto)
+              const r = await emFila(() => colarPessoas(token, texto))
               if (r.sessaoExpirada) { router.refresh(); return }
               if (r.dados) setD(r.dados)
               if (!r.ok) { setErro(r.error ?? 'Não foi possível importar.'); return }
@@ -243,7 +246,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
         <>
           {falta.length > 0 && <ul style={{ fontSize: '.8rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '.6rem 1.4rem', marginTop: '1rem' }}>{falta.map(f => <li key={f}>{f}</li>)}</ul>}
           <button type="button" disabled={pendente || falta.length > 0}
-            onClick={() => start(async () => { await salvarRespondente(token, respNome, respCargo); aplicar(await enviarCadastro(token)) })}
+            onClick={() => start(async () => { aplicar(await emFila(async () => { await salvarRespondente(token, respNome, respCargo); return enviarCadastro(token) })) })}
             style={{ width: '100%', marginTop: '1rem', padding: '.9rem', border: 'none', borderRadius: 9999, background: falta.length ? '#94a3b8' : '#16a34a', color: '#fff', fontWeight: 800, fontSize: '1rem', cursor: falta.length ? 'not-allowed' : 'pointer' }}>
             {pendente ? 'Enviando…' : enviado ? 'Enviar novamente' : 'Enviar para a Cidade Viva Education'}
           </button>

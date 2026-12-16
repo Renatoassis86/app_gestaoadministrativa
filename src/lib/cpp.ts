@@ -95,6 +95,7 @@ export function faltaNaNova(p: Pessoa): string[] {
 // O que impede o envio. Quem já está cadastrado e não recebeu resposta fica como "continua".
 export function pendenciasEnvio(pessoas: Pessoa[], series: SeriesAlunos = {}): string[] {
   const f: string[] = []
+  if (Object.keys(series).length === 0) f.push('Marque ao menos uma série da escola e informe os alunos.')
   for (const [serie, qtd] of Object.entries(series)) {
     if (!qtd || qtd < 1) f.push(`Informe a quantidade de alunos de ${serie} (ou desmarque a série).`)
   }
