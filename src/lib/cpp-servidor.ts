@@ -2,7 +2,7 @@
 import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SITE_URL, exigirComercial } from '@/lib/eskolare-servidor'
-import { SESSAO_HORAS, hashSessao, tokenPlausivel } from '@/lib/eskolare-seguranca'
+import { hashSessao, tokenPlausivel } from '@/lib/eskolare-seguranca'
 import type { Pessoa, SeriesAlunos } from '@/lib/cpp'
 
 export type Admin = ReturnType<typeof createAdminClient>
@@ -29,7 +29,9 @@ export async function cadastroDaSessao(admin: Admin, token: string) {
   return c
 }
 
-export const novaExpiracao = () => new Date(Date.now() + SESSAO_HORAS * 3600_000).toISOString()
+// Sempre que a escola entra, pede o PIN: a sessão vale só enquanto o navegador estiver aberto e expira após 30 min sem atividade (cada salvamento renova).
+export const SESSAO_MINUTOS = 30
+export const novaExpiracao = () => new Date(Date.now() + SESSAO_MINUTOS * 60_000).toISOString()
 
 export interface CadastroPublico {
   escolaNome: string

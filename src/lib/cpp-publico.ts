@@ -2,7 +2,7 @@
 
 import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { BLOQUEIO_MINUTOS, MAX_TENTATIVAS, SESSAO_HORAS, hashSessao, novaSessao, tokenPlausivel, verificarPin } from '@/lib/eskolare-seguranca'
+import { BLOQUEIO_MINUTOS, MAX_TENTATIVAS, hashSessao, novaSessao, tokenPlausivel, verificarPin } from '@/lib/eskolare-seguranca'
 import { PATH_COOKIE, cadastroDaSessao, editavelPelaEscola, montarPublico, nomeCookie, novaExpiracao, registrar, type CadastroPublico } from '@/lib/cpp-servidor'
 import { SERIES, casarSerie, emailValido, limpa, papelDoTexto, normEmail, novaVazia, pendenciasEnvio, type Pessoa } from '@/lib/cpp'
 
@@ -35,7 +35,7 @@ export async function entrarComPin(token: string, pin: string): Promise<PubRes> 
   const sessao = novaSessao()
   await admin.from('cpp_cadastros').update({ tentativas: 0, bloqueado_ate: null, sessao_hash: hashSessao(sessao), sessao_expira: novaExpiracao(), ultimo_acesso_em: new Date().toISOString() }).eq('id', c.id)
   ;(await cookies()).set(nomeCookie(token), sessao, {
-    httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: PATH_COOKIE, maxAge: SESSAO_HORAS * 3600,
+    httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: PATH_COOKIE,
   })
   await registrar(admin, c.id, 'aberto', 'escola')
   return { ok: true }
