@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { BLOQUEIO_MINUTOS, MAX_TENTATIVAS, SESSAO_HORAS, hashSessao, novaSessao, tokenPlausivel, verificarPin } from '@/lib/eskolare-seguranca'
 import { PATH_COOKIE, cadastroDaSessao, editavelPelaEscola, montarPublico, nomeCookie, novaExpiracao, registrar, type CadastroPublico } from '@/lib/cpp-servidor'
-import { CURRICULOS, emailValido, limpa, normEmail, novaVazia, pendenciasEnvio, type Pessoa } from '@/lib/cpp'
+import { CURRICULOS, casarCurriculos, emailValido, limpa, papelDoTexto, normEmail, novaVazia, pendenciasEnvio, type Pessoa } from '@/lib/cpp'
 
 export interface PubRes { ok: boolean; error?: string; sessaoExpirada?: boolean; dados?: CadastroPublico }
 
@@ -71,7 +71,7 @@ export async function novaLinha(token: string): Promise<PubRes & { id?: string }
   return { ...(await devolver(admin, c.id)), id: data.id }
 }
 
-export interface PatchPessoa { nome?: string; email?: string; papel_novo?: string; cargo?: string; serie_turma?: string; curriculos?: string[]; situacao?: 'continua' | 'saiu'; email_novo?: string }
+export interface PatchPessoa { nome?: string; email?: string; papel_novo?: string; cargo?: string; curriculos?: string[]; situacao?: 'continua' | 'saiu'; email_novo?: string }
 
 // Autossalvamento: grava só o que mudou. Campos opcionais podem ficar vazios; e-mail, se preenchido, precisa ser válido e único.
 export async function salvarPessoa(token: string, pessoaId: string, patch: PatchPessoa): Promise<PubRes> {
@@ -111,7 +111,6 @@ export async function salvarPessoa(token: string, pessoaId: string, patch: Patch
     upd.decisao = sai ? 'desligar' : emailNovo ? 'trocar_email' : papelNovo ? 'mudar_papel' : 'manter'
   }
   if (patch.cargo !== undefined) upd.cargo = limpa(patch.cargo, 80) || null
-  if (patch.serie_turma !== undefined) upd.serie_turma = limpa(patch.serie_turma, 80) || null
   if (patch.curriculos !== undefined) upd.curriculos = patch.curriculos.filter(x => CURRICULOS.includes(x)).join(', ') || null
   if (Object.keys(upd).length) {
     const { error } = await admin.from('cpp_pessoas').update(upd).eq('id', p.id)
@@ -120,6 +119,50 @@ export async function salvarPessoa(token: string, pessoaId: string, patch: Patch
   }
   if (aviso) return { ...(await devolver(admin, c.id)), ok: false, error: aviso }
   return devolver(admin, c.id)
+}
+
+// Cola da planilha da escola: colunas Nome, E-mail, Acesso, Currículos (e, se quiser, Cargo). Aceita o que o Excel copia (tabulação) ou ponto e vírgula.
+export async function colarPessoas(token: string, texto: string): Promise<PubRes & { resumo?: string[] }> {
+  const { admin, c } = await atual(token)
+  if (!c) return { ok: false, sessaoExpirada: true, error: EXPIRADA }
+  if (!editavelPelaEscola(c.status)) return { ok: false, error: LEITURA }
+  const linhas = String(texto ?? '').slice(0, 60000).split(/\r?\n/).map(l => l.trim()).filter(Boolean)
+  if (!linhas.length) return { ok: false, error: 'Cole as linhas da sua planilha no campo.' }
+  const { data: atuais } = await admin.from('cpp_pessoas').select('email, email_novo').eq('cadastro_id', c.id)
+  const usados = new Set<string>()
+  for (const x of atuais ?? []) { if (x.email) usados.add(normEmail(x.email)); if (x.email_novo) usados.add(normEmail(x.email_novo)) }
+  let espaco = 300 - (atuais?.length ?? 0)
+  const novas: Record<string, unknown>[] = []
+  const resumo: string[] = []
+  linhas.forEach((l, i) => {
+    const cel = (l.includes('\t') ? l.split('\t') : l.split(';')).map(x => x.trim())
+    const [nomeBr, emailBr, acessoBr, currBr, cargoBr] = cel
+    const emailTxt = normEmail(emailBr ?? '')
+    if (i === 0 && !emailValido(emailTxt) && /nome|e-?mail/i.test(l)) return   // cabeçalho
+    const nome = limpa(nomeBr, 120)
+    if (!nome) { resumo.push(`Linha ${i + 1} ignorada: sem nome.`); return }
+    if (espaco <= 0) { resumo.push(`Linha ${i + 1} ignorada: limite de 300 pessoas.`); return }
+    let email = ''
+    if (emailTxt) {
+      if (!emailValido(emailTxt)) resumo.push(`${nome}: e-mail inválido, preencha na tabela.`)
+      else if (usados.has(emailTxt)) { resumo.push(`${nome}: ignorada, o e-mail já está na lista.`); return }
+      else { email = emailTxt; usados.add(emailTxt) }
+    }
+    const papel = papelDoTexto(acessoBr ?? '')
+    if (acessoBr && !papel) resumo.push(`${nome}: acesso "${acessoBr}" não entendido, escolha na tabela.`)
+    const cur = casarCurriculos(currBr ?? '')
+    if (cur.desconhecidos.length) resumo.push(`${nome}: currículo não reconhecido (${cur.desconhecidos.join(', ')}), escolha na tabela.`)
+    novas.push({ cadastro_id: c.id, origem: 'nova', nome, email, papel_novo: papel, curriculos: cur.ok.join(', ') || null, cargo: limpa(cargoBr, 80) || null })
+    espaco--
+  })
+  if (novas.length) {
+    const { error } = await admin.from('cpp_pessoas').insert(novas)
+    if (error) return { ok: false, error: 'Não foi possível importar. Tente novamente.' }
+    await tocar(admin, c)
+    await registrar(admin, c.id, 'colagem', 'escola', { linhas: novas.length })
+  }
+  resumo.unshift(`${novas.length} pessoa(s) adicionada(s).`)
+  return { ...(await devolver(admin, c.id)), resumo }
 }
 
 export async function removerPessoaNova(token: string, pessoaId: string): Promise<PubRes> {
@@ -150,6 +193,7 @@ export async function enviarCadastro(token: string): Promise<PubRes> {
   if (vazias.length) await admin.from('cpp_pessoas').delete().in('id', vazias)
   const falta = pendenciasEnvio(((ps ?? []) as Pessoa[]).filter(p => !vazias.includes(p.id)))
   if (falta.length) return { ok: false, error: falta.join(' ') }
+  if (limpa(c.respondente_nome, 120).length < 3) return { ok: false, error: 'Informe o nome de quem está preenchendo.' }
   const { data: ok } = await admin.from('cpp_cadastros')
     .update({ status: 'respondido', respondido_em: new Date().toISOString() }).eq('id', c.id).in('status', ['rascunho', 'enviado', 'em_preenchimento']).select('id')
   if (ok?.length) await registrar(admin, c.id, 'respondido', 'escola')

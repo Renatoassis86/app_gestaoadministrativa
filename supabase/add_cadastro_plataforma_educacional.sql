@@ -30,6 +30,8 @@ create table if not exists cpp_cadastros (
   respondido_em    timestamptz,
   aplicado_em      timestamptz,
   created_by       uuid references profiles(id) on delete set null,
+  enviado_por_id   uuid references profiles(id) on delete set null,   -- login de quem gerou o link (governança)
+  aplicado_por_id  uuid references profiles(id) on delete set null,   -- login de quem marcou como aplicado
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now(),
   unique (escola_id)
@@ -46,9 +48,7 @@ create table if not exists cpp_pessoas (
   email_novo   text,
   papel_novo   text check (papel_novo in ('gestor','professor')),    -- nova pessoa: nível; existente: se mudar nível
   cargo        text,
-  serie_turma  text,
   curriculos   text,
-  obs          text,
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
@@ -95,6 +95,12 @@ end $$;
 alter table cpp_cadastros add column if not exists responsavel text;
 alter table cpp_cadastros drop constraint if exists cpp_cadastros_responsavel_check;
 alter table cpp_cadastros add constraint cpp_cadastros_responsavel_check check (responsavel is null or responsavel in ('Emanuel','Renato','Raissa','Jesse'));
+
+-- Para quem já rodou a versão anterior:
+alter table cpp_cadastros add column if not exists enviado_por_id  uuid references profiles(id) on delete set null;
+alter table cpp_cadastros add column if not exists aplicado_por_id uuid references profiles(id) on delete set null;
+alter table cpp_pessoas drop column if exists serie_turma;
+alter table cpp_pessoas drop column if exists obs;
 
 notify pgrst, 'reload schema';
 select 'Cadastro Plataforma Educacional instalado ✅' as resultado;

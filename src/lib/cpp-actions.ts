@@ -81,7 +81,7 @@ export async function gerarAcesso(id: string, novoLink = false, responsavel = ''
   const { count } = await admin.from('cpp_pessoas').select('id', { count: 'exact', head: true }).eq('cadastro_id', id).eq('origem', 'existente')
   const token = novoLink || !c.token || c.link_revogado ? gerarToken() : c.token
   const pin = gerarPin()
-  const upd: Record<string, unknown> = { responsavel, token, pin_hash: hashPin(pin), tentativas: 0, bloqueado_ate: null, link_revogado: false, sessao_hash: null, sessao_expira: null }
+  const upd: Record<string, unknown> = { responsavel, enviado_por_id: u.user.id, token, pin_hash: hashPin(pin), tentativas: 0, bloqueado_ate: null, link_revogado: false, sessao_hash: null, sessao_expira: null }
   if (c.status === 'rascunho') { upd.status = 'enviado'; upd.enviado_em = new Date().toISOString() }
   const { error } = await admin.from('cpp_cadastros').update(upd).eq('id', id)
   if (error) return { ok: false, error: error.message }
@@ -106,7 +106,7 @@ async function mudar(id: string, para: 'aplicado' | 'em_preenchimento', de: stri
   const { data: c } = await admin.from('cpp_cadastros').select('status').eq('id', id).maybeSingle()
   if (!c || !de.includes(c.status)) return { ok: false, error: 'Esta ação não está disponível no status atual.' }
   const upd: Record<string, unknown> = { status: para }
-  if (para === 'aplicado') upd.aplicado_em = new Date().toISOString()
+  if (para === 'aplicado') { upd.aplicado_em = new Date().toISOString(); upd.aplicado_por_id = u.user.id }
   else { upd.respondido_em = null; upd.aplicado_em = null }
   const { error } = await admin.from('cpp_cadastros').update(upd).eq('id', id)
   if (error) return { ok: false, error: error.message }

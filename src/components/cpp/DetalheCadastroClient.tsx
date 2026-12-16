@@ -43,7 +43,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
     start(async () => { const r = await gerarAcesso(c.id, novoLink, resp); if (!r.ok) { setErro(r.error ?? 'Erro'); return } setAcesso({ link: r.link!, pin: r.pin! }); router.refresh() })
   }
   const mensagem = acesso
-    ? `Olá! Aqui é da Cidade Viva Education.\n\nEstamos organizando os acessos da plataforma educacional (Campus Virtual) da ${escola.nome}. O objetivo é deixar cada gestor e professor com o login e os currículos certos, e retirar quem não faz mais parte da escola.\n\nPreciso que você preencha uma planilha simples, com uma linha por pessoa: nome, e-mail, tipo de acesso (gestor ou professor) e currículos. Quem já está cadastrado já aparece na lista; é só corrigir o que mudou ou marcar quem saiu. Tudo salva sozinho e você pode voltar quando quiser.\n\nLink: ${acesso.link}\nPIN: ${acesso.pin}`
+    ? `Olá! Aqui é da Cidade Viva Education.\n\nEstamos organizando os acessos da plataforma educacional (Campus Virtual) da ${escola.nome}. O objetivo é deixar cada gestor e professor com o login e os currículos certos, e retirar quem não faz mais parte da escola.\n\nPeço que uma única pessoa da escola, que tenha as informações de todos, preencha uma planilha simples, com uma linha por pessoa: nome, e-mail, tipo de acesso (gestor ou professor) e currículos. Se já tiver isso numa planilha, é só copiar e colar. Quem já está cadastrado aparece na lista; é só corrigir o que mudou ou marcar quem saiu. Tudo salva sozinho e você pode sair para buscar uma informação e voltar pelo mesmo link quando quiser.\n\nLink: ${acesso.link}\nPIN: ${acesso.pin}`
     : ''
 
   return (
@@ -108,7 +108,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
           <table style={{ width: '100%', fontSize: '.82rem', borderCollapse: 'collapse', marginTop: '.3rem' }}>
             <tbody>{novas.map(p => (
               <tr key={p.id} style={{ borderTop: '1px solid #f1f5f9' }}>
-                <td style={{ padding: '.35rem .3rem' }}>{p.nome}<div style={{ color: '#64748b', fontSize: '.74rem' }}>{p.email}{p.cargo ? ` · ${p.cargo}` : ''}{p.serie_turma ? ` · ${p.serie_turma}` : ''}</div></td>
+                <td style={{ padding: '.35rem .3rem' }}>{p.nome}<div style={{ color: '#64748b', fontSize: '.74rem' }}>{p.email}{p.cargo ? ` · ${p.cargo}` : ''}</div></td>
                 <td style={{ color: '#15803d', fontWeight: 700 }}>{p.papel_novo === 'gestor' ? 'Gestor' : 'Professor'}</td>
                 <td style={{ color: '#64748b', fontSize: '.74rem' }}>{p.curriculos ?? ''}</td>
               </tr>))}</tbody>
@@ -141,7 +141,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
       <section style={caixa}>
         <h2 style={h2}>Histórico</h2>
         <div style={{ fontSize: '.78rem', color: '#475569', display: 'grid', gap: '.15rem' }}>
-          {eventos.map((e, i) => <div key={i}>{dt(e.created_at)} · {ROT_EVENTO[e.tipo] ?? e.tipo} ({e.autor}){e.detalhe?.pessoa ? ` · ${String(e.detalhe.pessoa)}` : ''}</div>)}
+          {eventos.map((e, i) => <div key={i}>{dt(e.created_at)} · {ROT_EVENTO[e.tipo] ?? e.tipo} ({e.autor}){e.detalhe?.pessoa ? ` · ${String(e.detalhe.pessoa)}` : ''}{e.detalhe?.responsavel ? ` · enviado por ${String(e.detalhe.responsavel)}` : ''}</div>)}
         </div>
       </section>
 

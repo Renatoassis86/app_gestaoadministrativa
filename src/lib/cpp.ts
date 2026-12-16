@@ -52,7 +52,7 @@ export interface Pessoa {
   id: string; cadastro_id: string; origem: 'existente' | 'nova'
   nome: string; email: string; papel_atual: Papel | null
   decisao: Decisao | null; email_novo: string | null; papel_novo: Papel | null
-  cargo: string | null; serie_turma: string | null; curriculos: string | null; obs: string | null
+  cargo: string | null; curriculos: string | null
 }
 
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -62,8 +62,30 @@ export const limpa = (v: unknown, max = 200) => String(v ?? '').replace(/\s+/g, 
 
 export const listaCurriculos = (t: string | null | undefined) => (t ?? '').split(',').map(x => x.trim()).filter(Boolean)
 
+const semAcento = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\bnivel\b/g, '').replace(/\s+/g, ' ').trim()
+
+// Reconhece nomes de currículo digitados de qualquer jeito ("paideia infantil 3", "Oikos 4"...). Devolve o que casou e o que não entendeu.
+export function casarCurriculos(texto: string): { ok: string[]; desconhecidos: string[] } {
+  const ok: string[] = []; const desconhecidos: string[] = []
+  for (const parte of texto.split(/[,;|\n]/).map(x => x.trim()).filter(Boolean)) {
+    const n = semAcento(parte)
+    const achou = CURRICULOS.find(c => semAcento(c) === n)
+      ?? CURRICULOS.find(c => semAcento(c).startsWith(n) && n.length >= 8)
+      ?? CURRICULOS.find(c => { const x = semAcento(c).replace(/\(.*\)/, '').trim(); return n.includes(x) || (n.length >= 8 && x.includes(n)) })
+    if (achou) { if (!ok.includes(achou)) ok.push(achou) } else desconhecidos.push(parte)
+  }
+  return { ok, desconhecidos }
+}
+
+export const papelDoTexto = (t: string): Papel | null => {
+  const n = semAcento(t)
+  if (n.startsWith('gest') || n.startsWith('coord') || n.startsWith('dir')) return 'gestor'
+  if (n.startsWith('prof')) return 'professor'
+  return null
+}
+
 // Linha nova ainda totalmente em branco (a escola abriu e não preencheu): é descartada no envio.
-export const novaVazia = (p: Pessoa) => p.origem === 'nova' && !p.nome.trim() && !p.email.trim() && !p.papel_novo && !p.cargo && !p.serie_turma && !p.curriculos
+export const novaVazia = (p: Pessoa) => p.origem === 'nova' && !p.nome.trim() && !p.email.trim() && !p.papel_novo && !p.cargo && !p.curriculos
 
 // Obrigatórios de quem entra: nome, e-mail, nível de acesso (gestor/professor) e ao menos um currículo. O resto é opcional.
 export function faltaNaNova(p: Pessoa): string[] {

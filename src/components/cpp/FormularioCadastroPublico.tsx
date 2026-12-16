@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
+import { colarPessoas, enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
 import { CURRICULOS, PAPEIS, faltaNaNova, listaCurriculos, pendenciasEnvio, type Papel, type Pessoa } from '@/lib/cpp'
 import type { CadastroPublico } from '@/lib/cpp-servidor'
 
@@ -76,7 +76,7 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
             <option value="professor">Professor</option><option value="gestor">Gestor</option>
           </select>
         </td>
-        <td style={cel}>
+        <td style={{ ...cel, minWidth: 150 }}>
           <button type="button" disabled={trava} onClick={() => setAbrir(a => !a)}
             style={{ ...campo, textAlign: 'left', cursor: trava ? 'default' : 'pointer', color: f.curr.length ? '#166534' : '#64748b', fontWeight: f.curr.length ? 700 : 400 }}>
             {f.curr.length ? `${f.curr.length} selecionado(s)` : nova ? 'Escolher…' : 'Sem mudança'} ▾
@@ -124,10 +124,13 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
   const [pendente, start] = useTransition()
   const [respNome, setRespNome] = useState(inicial.respondenteNome)
   const [respCargo, setRespCargo] = useState(inicial.respondenteCargo)
+  const [colar, setColar] = useState(false)
+  const [texto, setTexto] = useState('')
+  const [resumo, setResumo] = useState<string[]>([])
 
   const existentes = d.pessoas.filter(p => p.origem === 'existente')
   const novas = d.pessoas.filter(p => p.origem === 'nova')
-  const falta = pendenciasEnvio(d.pessoas)
+  const falta = [...pendenciasEnvio(d.pessoas), ...(respNome.trim().length < 3 ? ['Informe o nome de quem está preenchendo.'] : [])]
   const leitura = d.status === 'aplicado'
   const enviado = d.status === 'respondido'
 
@@ -156,8 +159,8 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
       <p style={{ fontSize: '.78rem', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#15803d', margin: 0 }}>Cadastro Plataforma Educacional</p>
       <h1 style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontSize: '1.9rem', lineHeight: 1.15, margin: '.3rem 0 .5rem' }}>{d.escolaNome}</h1>
       <p style={{ fontSize: '.9rem', color: '#475569', lineHeight: 1.55, margin: 0 }}>
-        <b>Para que serve:</b> criar e manter os acessos da sua escola na plataforma educacional (Campus Virtual). Preencha a planilha abaixo com uma linha por pessoa.
-        {existentes.length > 0 && ' Quem já está cadastrado já aparece: corrija o que mudou ou marque quem saiu.'} Tudo é salvo sozinho e você pode voltar quando quiser. Campos com {obrig} são essenciais.
+        <b>Para que serve:</b> criar e manter os acessos da sua escola na plataforma educacional (Campus Virtual). Reúna antes as informações de todos os gestores e professores da sua escola e preencha a planilha abaixo, com uma linha por pessoa (você também pode colar as linhas de uma planilha sua).
+        {existentes.length > 0 && ' Quem já está cadastrado já aparece: corrija o que mudou ou marque quem saiu.'} Tudo é salvo sozinho: pode sair para buscar uma informação e voltar neste link quando quiser. Campos com {obrig} são essenciais.
       </p>
 
       {enviado && <p style={{ border: '1px solid #bbf7d0', borderRadius: 10, padding: '.7rem .9rem', background: '#f0fdf4', color: '#166534', marginTop: '1rem', fontSize: '.86rem' }}>✔ Recebemos as suas respostas. Se precisar corrigir ou incluir alguém, altere abaixo e envie de novo.</p>}
@@ -179,14 +182,42 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
         </table>
       </div>
       {!leitura && (
-        <button type="button" disabled={pendente} onClick={() => rodar(() => novaLinha(token))}
-          style={{ marginTop: '.6rem', padding: '.55rem 1.1rem', border: '2px dashed #16a34a', borderRadius: 10, background: '#f0fdf4', color: '#166534', fontWeight: 800, cursor: 'pointer' }}>
-          + Adicionar pessoa
-        </button>
+        <div style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap', marginTop: '.6rem' }}>
+          <button type="button" disabled={pendente} onClick={() => rodar(() => novaLinha(token))}
+            style={{ padding: '.55rem 1.1rem', border: '2px dashed #16a34a', borderRadius: 10, background: '#f0fdf4', color: '#166534', fontWeight: 800, cursor: 'pointer' }}>
+            + Adicionar pessoa
+          </button>
+          <button type="button" onClick={() => setColar(v => !v)}
+            style={{ padding: '.55rem 1.1rem', border: '2px dashed #64748b', borderRadius: 10, background: '#f8fafc', color: '#334155', fontWeight: 800, cursor: 'pointer' }}>
+            Colar da minha planilha
+          </button>
+        </div>
+      )}
+      {!leitura && colar && (
+        <div style={{ marginTop: '.6rem', border: '1px solid #e2e8f0', borderRadius: 12, padding: '.8rem', background: '#f8fafc' }}>
+          <div style={{ fontSize: '.8rem', color: '#334155', marginBottom: '.4rem' }}>
+            Copie as linhas da sua planilha (Excel ou Google Planilhas) e cole aqui, uma pessoa por linha, nesta ordem de colunas:
+            <b> Nome | E-mail | Acesso (gestor ou professor) | Currículos (separados por vírgula) | Cargo (opcional)</b>. Depois é só conferir a tabela acima.
+          </div>
+          <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={6} placeholder={'Maria Souza\tmaria@escola.com\tprofessor\tPaideia Infantil 3, Inglês Infantil III'}
+            style={{ ...campo, fontFamily: 'monospace', resize: 'vertical' }} />
+          <button type="button" disabled={pendente || !texto.trim()}
+            onClick={() => start(async () => {
+              const r = await colarPessoas(token, texto)
+              if (r.sessaoExpirada) { router.refresh(); return }
+              if (r.dados) setD(r.dados)
+              if (!r.ok) { setErro(r.error ?? 'Não foi possível importar.'); return }
+              setErro(''); setResumo(r.resumo ?? []); setTexto('')
+            })}
+            style={{ marginTop: '.5rem', padding: '.5rem 1.1rem', border: 'none', borderRadius: 9999, background: '#16a34a', color: '#fff', fontWeight: 800, cursor: 'pointer' }}>
+            {pendente ? 'Importando…' : 'Importar para a tabela'}
+          </button>
+          {resumo.length > 0 && <ul style={{ fontSize: '.78rem', color: '#92400e', margin: '.6rem 0 0', paddingLeft: '1.2rem' }}>{resumo.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+        </div>
       )}
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '.6rem', marginTop: '1.2rem' }}>
-        <div><label style={{ fontSize: '.74rem', fontWeight: 700, color: '#334155' }}>Quem está preenchendo (opcional)</label>
+        <div><label style={{ fontSize: '.74rem', fontWeight: 700, color: '#334155' }}>Quem está preenchendo {obrig}</label>
           <input style={{ ...campo, marginTop: '.2rem' }} disabled={leitura} value={respNome} placeholder="Seu nome" onChange={e => setRespNome(e.target.value)} onBlur={salvarResp} /></div>
         <div><label style={{ fontSize: '.74rem', fontWeight: 700, color: '#334155' }}>Seu cargo (opcional)</label>
           <input style={{ ...campo, marginTop: '.2rem' }} disabled={leitura} value={respCargo} onChange={e => setRespCargo(e.target.value)} onBlur={salvarResp} /></div>
