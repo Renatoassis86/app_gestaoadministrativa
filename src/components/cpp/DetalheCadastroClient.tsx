@@ -43,7 +43,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
     start(async () => { const r = await gerarAcesso(c.id, novoLink, resp); if (!r.ok) { setErro(r.error ?? 'Erro'); return } setAcesso({ link: r.link!, pin: r.pin! }); router.refresh() })
   }
   const mensagem = acesso
-    ? `Olá! Aqui é do Cidade Viva Education.\n\nEstamos organizando os acessos da plataforma educacional (Campus Virtual) da ${escola.nome}. O objetivo é deixar cada gestor e professor com o login e os currículos certos, e retirar quem não faz mais parte da escola.\n\nPeço que uma única pessoa da escola, que tenha as informações de todos, preencha uma planilha simples, com uma linha por pessoa: nome, e-mail, tipo de acesso (gestor ou professor) e a série de cada professor. Se já tiver isso numa planilha, é só copiar e colar. Quem já está cadastrado aparece na lista; é só corrigir o que mudou ou marcar quem saiu. Tudo salva sozinho e você pode sair para buscar uma informação e voltar pelo mesmo link quando quiser.\n\nLink: ${acesso.link}\nPIN: ${acesso.pin}`
+    ? `Olá! Aqui é do Cidade Viva Education. 😊\n\nPreciso atualizar os acessos de ${escola.nome} na plataforma educacional (Campus Virtual): quem entra, quem sai e a série de cada professor.\n\nPeço que uma pessoa da escola, que tenha as informações de todos, preencha neste link (leva uns 5 minutos):\nLink: ${acesso.link}\nPIN: ${acesso.pin}\n\nPode colar direto de uma planilha. Tudo salva sozinho e, no fim, você confere o resumo e envia.\n\nObrigado! 🙏`
     : ''
 
   return (
