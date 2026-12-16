@@ -55,7 +55,7 @@ function Niveis() {
 }
 
 // Uma linha da planilha. Quem já está cadastrado vem com nome (fixo), e-mail, acesso e série; a escola corrige o que mudou.
-function Linha({ p, series, leitura, salvar, remover, erroLinha }: { p: Pessoa; series: SeriesAlunos; leitura: boolean; salvar: Salva; remover: () => void; erroLinha?: string }) {
+function Linha({ p, series, leitura, salvar, marcar, remover, erroLinha }: { p: Pessoa; series: SeriesAlunos; leitura: boolean; salvar: Salva; marcar: (serie: string) => Promise<unknown>; remover: () => void; erroLinha?: string }) {
   const nova = p.origem === 'nova'
   const [f, setF] = useState({
     nome: p.nome,
@@ -103,9 +103,13 @@ function Linha({ p, series, leitura, salvar, remover, erroLinha }: { p: Pessoa; 
           </select>
         </td>
         <td style={{ ...cel, minWidth: 130 }}>
-          <select style={campo} disabled={trava} value={f.serie} onChange={e => { const v = e.target.value; setF(x => ({ ...x, serie: v })); gravar({ serie: v }) }}>
+          <select style={campo} disabled={trava} value={f.serie} onChange={async e => {
+            const v = e.target.value; setF(x => ({ ...x, serie: v }))
+            if (v && !(v in series)) await marcar(v)   // série ainda não marcada: marca no painel (a quantidade de alunos a escola informa lá em cima)
+            gravar({ serie: v })
+          }}>
             <option value="">{nova ? (f.papel === 'gestor' ? 'Todas / opcional' : 'Escolha…') : 'Sem mudança'}</option>
-            {[...new Set([...Object.keys(series), ...(f.serie ? [f.serie] : [])])].sort((a, b) => SERIES.indexOf(a) - SERIES.indexOf(b)).map(x => <option key={x} value={x}>{x}</option>)}
+            {SERIES.map(x => <option key={x} value={x}>{x}{x in series ? '' : ' (marca no painel)'}</option>)}
           </select>
         </td>
         <td style={cel}><input style={campo} disabled={trava} value={f.cargo} placeholder="opcional" onChange={e => digitar('cargo', e.target.value, { cargo: e.target.value })} onBlur={() => sair({ cargo: f.cargo })} /></td>
@@ -168,6 +172,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
   const salvarResp = () => { if (!leitura) emFila(() => salvarRespondente(token, respNome, respCargo)) }
   const linha = (p: Pessoa) => (
     <Linha key={p.id} p={p} series={d.series} leitura={leitura} erroLinha={erroLinha[p.id]} salvar={patch => salvarLinha(p.id, patch)}
+      marcar={serie => emFila(() => salvarSerie(token, serie, true, d.series[serie] ?? null)).then(aplicar)}
       remover={() => { if (confirm('Remover esta pessoa da lista?')) rodar(() => removerPessoaNova(token, p.id)) }} />
   )
 
