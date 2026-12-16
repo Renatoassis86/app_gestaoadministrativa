@@ -10,7 +10,7 @@ function waLink(telefone: string, nomeInstituicao: string, anoLetivo: number) {
   const digits = (telefone || '').replace(/\D/g, '')
   const comDDI = digits.startsWith('55') ? digits : `55${digits}`
   const texto = encodeURIComponent(
-    `Olá! Aqui é da Cidade Viva Education. Vi a previsão de pedidos de ${anoLetivo} enviada pela ${nomeInstituicao} e queria conversar sobre os próximos passos.`
+    `Olá! Aqui é do Cidade Viva Education. Vi a previsão de pedidos de ${anoLetivo} enviada pela ${nomeInstituicao} e queria conversar sobre os próximos passos.`
   )
   return `https://wa.me/${comDDI}?text=${texto}`
 }

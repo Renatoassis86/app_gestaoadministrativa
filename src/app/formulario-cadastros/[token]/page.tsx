@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: TITULO,
   description: 'Confirme quem continua, quem sai e quem entra na plataforma educacional da sua escola.',
   robots: { index: false, follow: false },
-  openGraph: { title: TITULO, description: 'Confirme quem continua, quem sai e quem entra na plataforma educacional da sua escola.', images: [{ url: '/images/hero-modulos.png', width: 1672, height: 941, alt: 'Cidade Viva Education' }], type: 'website' },
+  openGraph: { title: TITULO, description: 'Confirme quem continua, quem sai e quem entra na plataforma educacional da sua escola.', images: [{ url: '/images/hero-modulos-og.jpg', width: 1200, height: 675, alt: 'Cidade Viva Education', type: 'image/jpeg' }], type: 'website' },
 }
 
 function Moldura({ children }: { children: React.ReactNode }) {
