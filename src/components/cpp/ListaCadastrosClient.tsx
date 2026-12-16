@@ -7,14 +7,14 @@ import { criarCadastro } from '@/lib/cpp-actions'
 import { STATUS_TEXTO, type StatusCadastro } from '@/lib/cpp'
 
 export interface LinhaCadastro { id: string; escola: string; cnpj: string; status: string; responsavel: string | null; existentes: number; novas: number; respondidoEm: string | null; ultimoAcesso: string | null }
-export interface OpcaoEscola { id: string; nome: string; cnpj: string | null }
+export interface OpcaoEscola { id: string; nome: string; cnpj: string | null; categoria?: string | null }
 
 const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 const dt = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 const COR: Record<string, string> = { rascunho: '#64748b', enviado: '#b45309', em_preenchimento: '#0369a1', respondido: '#15803d', aplicado: '#4338ca' }
 const inp: React.CSSProperties = { padding: '.5rem .75rem', border: '1px solid #cbd5e1', borderRadius: 9999, fontSize: '.85rem', background: '#fff' }
 
-export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastro[]; escolas: OpcaoEscola[] }) {
+export function ListaCadastrosClient({ linhas, escolas, semVinculo = [] }: { linhas: LinhaCadastro[]; escolas: OpcaoEscola[]; semVinculo?: string[] }) {
   const router = useRouter()
   const [status, setStatus] = useState('todos')
   const [busca, setBusca] = useState('')
@@ -72,9 +72,10 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '1rem', marginBottom: '1rem' }}>
           <input style={{ ...inp, width: '100%', boxSizing: 'border-box' }} placeholder="Digite o nome ou o CNPJ da escola" value={buscaEscola} onChange={e => setBuscaEscola(e.target.value)} />
           <select size={6} style={{ width: '100%', marginTop: '.5rem', border: '1px solid #cbd5e1', borderRadius: 10, padding: '.3rem', fontSize: '.88rem' }} value={escolaId} onChange={e => setEscolaId(e.target.value)}>
-            {opcoes.map(e => <option key={e.id} value={e.id}>{e.nome}{e.cnpj ? ` · ${e.cnpj}` : ''}{jaTem.has((e.cnpj ?? '') + e.nome) ? ' (já tem cadastro)' : ''}</option>)}
+            {opcoes.map(e => <option key={e.id} value={e.id}>{e.nome}{e.cnpj ? ` · ${e.cnpj}` : ''}{e.categoria ? ` · ${e.categoria}` : ''}{jaTem.has((e.cnpj ?? '') + e.nome) ? ' (já tem cadastro)' : ''}</option>)}
           </select>
-          {opcoes.length === 0 && <p style={{ fontSize: '.8rem', color: '#64748b' }}>Nenhuma escola encontrada no CRM. Cadastre a escola em Comercial › Escolas e volte.</p>}
+          {opcoes.length === 0 && <p style={{ fontSize: '.8rem', color: '#64748b' }}>Nenhuma escola parceira encontrada com esse nome. Só aparecem as escolas parceiras (novas e veteranas, com contrato).</p>}
+          {semVinculo.length > 0 && <p style={{ fontSize: '.76rem', color: '#92400e', margin: '.4rem 0 0' }}>Parceiras ainda sem cadastro vinculado (não aparecem na lista): {semVinculo.join(', ')}. Vincule em Contratos › Escolas e contratos Paideia (cartão › Vincule ao cadastro da escola).</p>}
           {erro && <p style={{ color: '#b91c1c', fontSize: '.85rem' }}>{erro}</p>}
           <button type="button" disabled={!escolaId || pendente} onClick={criar}
             style={{ marginTop: '.6rem', padding: '.55rem 1.2rem', border: 'none', borderRadius: 9999, background: escolaId ? '#16a34a' : '#94a3b8', color: '#fff', fontWeight: 800, cursor: escolaId ? 'pointer' : 'not-allowed' }}>
