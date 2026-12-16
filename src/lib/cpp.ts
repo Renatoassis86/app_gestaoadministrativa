@@ -67,7 +67,7 @@ export function casarSerie(texto: string): string | null {
   const romano: Record<string, string> = { ii: '2', iii: '3', iv: '4', v: '5' }
   const inf = n.match(/infantil\s*(2|3|4|5|iii|ii|iv|v)\b/)
   if (inf) return `Infantil ${romano[inf[1]] ?? inf[1]}`
-  const ano = n.match(/(?:^|\D)([1-5])\s*(?:[º°o]|a)?\s*(?:ano|serie)?\s*$/)
+  const ano = n.match(/^([1-5])\s*(?:[º°o]|a)?\s*(?:ano|serie)?\s*$/)
   if (ano) return `${ano[1]}º ano`
   return SERIES.find(x => semAcento(x) === n) ?? null
 }
