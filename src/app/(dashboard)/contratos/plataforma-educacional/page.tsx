@@ -47,7 +47,15 @@ export default async function CadastrosPlataformaPedagogica() {
     if (r.escola_id) { parceiraIds.add(r.escola_id); if (r.categoria) categoriaDe.set(r.escola_id, r.categoria); continue }
     const nomeP = r.escola ?? ''
     if (!nomeP) continue
-    const parecidas = (escolas ?? []).map(e => ({ e, n: pontuar(e.nome, nomeP) })).filter(x => x.n >= 0.6).sort((a, b) => b.n - a.n).slice(0, 4)
+    // O CRM pode ter a mesma escola cadastrada mais de uma vez. Prefere os registros com CNPJ (oficiais) e esconde as cópias de mesmo CNPJ ou mesmo nome.
+    const achadas = (escolas ?? []).map(e => ({ e, n: pontuar(e.nome, nomeP) })).filter(x => x.n >= 0.6)
+    const comCnpj = achadas.filter(x => (x.e.cnpj ?? '').replace(/\D/g, ''))
+    const base = comCnpj.length ? comCnpj : achadas
+    const chaves = new Set<string>()
+    const parecidas = base.sort((a, b) => b.n - a.n).filter(x => {
+      const k = (x.e.cnpj ?? '').replace(/\D/g, '') || x.e.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+      if (chaves.has(k)) return false; chaves.add(k); return true
+    }).slice(0, 4)
     if (parecidas.length) {
       for (const x of parecidas) extras.push({ id: x.e.id, nome: x.e.nome, cnpj: x.e.cnpj, categoria: r.categoria ?? null, parceira: nomeP })
     } else if (r.id) {
