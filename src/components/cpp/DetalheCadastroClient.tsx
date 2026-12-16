@@ -6,7 +6,7 @@ import { apagarPessoa, excluirCadastro, gerarAcesso, importarExistentes, marcarA
 import { RESPONSAVEIS, PAPEIS, STATUS_TEXTO, acaoTexto, type Pessoa, type StatusCadastro } from '@/lib/cpp'
 
 interface Props {
-  cadastro: { id: string; status: string; responsavel: string | null; obs_comercial: string | null; respondente_nome: string | null; respondente_cargo: string | null; temLink: boolean; enviado_em: string | null; respondido_em: string | null; aplicado_em: string | null; ultimo_acesso_em: string | null }
+  cadastro: { id: string; status: string; responsavel: string | null; obs_comercial: string | null; respondente_nome: string | null; respondente_cargo: string | null; series_alunos?: Record<string, number | null> | null; temLink: boolean; enviado_em: string | null; respondido_em: string | null; aplicado_em: string | null; ultimo_acesso_em: string | null }
   escola: { nome: string; cnpj: string }
   pessoas: Pessoa[]
   eventos: Array<{ tipo: string; autor: string; detalhe: Record<string, unknown> | null; created_at: string }>
@@ -43,7 +43,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
     start(async () => { const r = await gerarAcesso(c.id, novoLink, resp); if (!r.ok) { setErro(r.error ?? 'Erro'); return } setAcesso({ link: r.link!, pin: r.pin! }); router.refresh() })
   }
   const mensagem = acesso
-    ? `Olá! Aqui é da Cidade Viva Education.\n\nEstamos organizando os acessos da plataforma educacional (Campus Virtual) da ${escola.nome}. O objetivo é deixar cada gestor e professor com o login e os currículos certos, e retirar quem não faz mais parte da escola.\n\nPeço que uma única pessoa da escola, que tenha as informações de todos, preencha uma planilha simples, com uma linha por pessoa: nome, e-mail, tipo de acesso (gestor ou professor) e currículos. Se já tiver isso numa planilha, é só copiar e colar. Quem já está cadastrado aparece na lista; é só corrigir o que mudou ou marcar quem saiu. Tudo salva sozinho e você pode sair para buscar uma informação e voltar pelo mesmo link quando quiser.\n\nLink: ${acesso.link}\nPIN: ${acesso.pin}`
+    ? `Olá! Aqui é da Cidade Viva Education.\n\nEstamos organizando os acessos da plataforma educacional (Campus Virtual) da ${escola.nome}. O objetivo é deixar cada gestor e professor com o login e os currículos certos, e retirar quem não faz mais parte da escola.\n\nPeço que uma única pessoa da escola, que tenha as informações de todos, preencha uma planilha simples, com uma linha por pessoa: nome, e-mail, tipo de acesso (gestor ou professor) e a série de cada professor. Antes, ela marca as séries da escola (Infantil 2 ao 5º ano) e informa quantos alunos há em cada uma. Se já tiver isso numa planilha, é só copiar e colar. Quem já está cadastrado aparece na lista; é só corrigir o que mudou ou marcar quem saiu. Tudo salva sozinho e você pode sair para buscar uma informação e voltar pelo mesmo link quando quiser.\n\nLink: ${acesso.link}\nPIN: ${acesso.pin}`
     : ''
 
   return (
@@ -104,6 +104,9 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
       <section style={caixa}>
         <h2 style={h2}>3. Respostas da escola</h2>
         {pessoas.length === 0 ? <p style={{ fontSize: '.84rem', color: '#64748b', margin: 0 }}>Nada ainda.</p> : <>
+          <div style={{ fontSize: '.82rem', color: '#475569', marginBottom: '.3rem' }}>
+            Séries (Oikos): {Object.keys(c.series_alunos ?? {}).length ? Object.entries(c.series_alunos ?? {}).map(([s, n]) => `${s}: ${n ?? '?'} alunos`).join(' · ') : 'nenhuma marcada'}
+          </div>
           <div style={{ fontSize: '.82rem', color: '#475569' }}>Novas pessoas: {novas.length}</div>
           <table style={{ width: '100%', fontSize: '.82rem', borderCollapse: 'collapse', marginTop: '.3rem' }}>
             <tbody>{novas.map(p => (
@@ -119,7 +122,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
       <section style={caixa}>
         <h2 style={h2}>4. Para aplicar na plataforma</h2>
         <div style={{ display: 'flex', gap: '.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-          <a href={`/contratos/plataforma-educacional/exportar?id=${c.id}`} style={{ ...btn, textDecoration: 'none' }}>⬇ Planilha Excel (todas as pessoas)</a>
+          <a href={`/contratos/plataforma-educacional/exportar?id=${c.id}`} style={{ ...btn, textDecoration: 'none' }}>⬇ Planilha Excel (pessoas + séries e alunos)</a>
           <a href={`/contratos/plataforma-educacional/${c.id}/exportar`} style={{ ...btn2, textDecoration: 'none' }}>⬇ CSV de professores novos ({qtdProfessoresCsv})</a>
           <span style={{ fontSize: '.78rem', color: '#64748b' }}>Educação › Importar por planilha: Simular, depois Aplicar. A escola já precisa existir na plataforma.</span>
         </div>

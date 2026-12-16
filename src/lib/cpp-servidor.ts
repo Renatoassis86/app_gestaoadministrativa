@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SITE_URL, exigirComercial } from '@/lib/eskolare-servidor'
 import { SESSAO_HORAS, hashSessao, tokenPlausivel } from '@/lib/eskolare-seguranca'
-import type { Pessoa } from '@/lib/cpp'
+import type { Pessoa, SeriesAlunos } from '@/lib/cpp'
 
 export type Admin = ReturnType<typeof createAdminClient>
 export { exigirComercial }
@@ -37,15 +37,17 @@ export interface CadastroPublico {
   somenteLeitura: boolean
   respondenteNome: string
   respondenteCargo: string
+  series: SeriesAlunos
   pessoas: Pessoa[]
 }
 
-export async function montarPublico(admin: Admin, c: { id: string; escola_id: string; status: string; respondente_nome: string | null; respondente_cargo: string | null }): Promise<CadastroPublico> {
+export async function montarPublico(admin: Admin, c: { id: string; escola_id: string; status: string; respondente_nome: string | null; respondente_cargo: string | null; series_alunos?: SeriesAlunos | null }): Promise<CadastroPublico> {
   const { data: e } = await admin.from('escolas').select('nome').eq('id', c.escola_id).maybeSingle()
   const { data: ps } = await admin.from('cpp_pessoas').select('*').eq('cadastro_id', c.id).order('origem').order('nome')
   return {
     escolaNome: e?.nome ?? 'sua escola', status: c.status, somenteLeitura: !editavelPelaEscola(c.status),
     respondenteNome: c.respondente_nome ?? '', respondenteCargo: c.respondente_cargo ?? '',
+    series: c.series_alunos ?? {},
     pessoas: (ps ?? []) as Pessoa[],
   }
 }

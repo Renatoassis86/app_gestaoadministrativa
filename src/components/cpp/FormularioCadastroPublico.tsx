@@ -2,8 +2,8 @@
 
 import { Fragment, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { colarPessoas, enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
-import { CURRICULOS, PAPEIS, faltaNaNova, listaCurriculos, pendenciasEnvio, type Papel, type Pessoa } from '@/lib/cpp'
+import { colarPessoas, enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, salvarSerie, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
+import { PAPEIS, SERIES, faltaNaNova, pendenciasEnvio, type Papel, type Pessoa, type SeriesAlunos } from '@/lib/cpp'
 import type { CadastroPublico } from '@/lib/cpp-servidor'
 
 const cel: React.CSSProperties = { padding: '.3rem .35rem', borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }
@@ -11,6 +11,33 @@ const campo: React.CSSProperties = { width: '100%', padding: '.4rem .5rem', bord
 const th: React.CSSProperties = { textAlign: 'left', padding: '.5rem .35rem', fontSize: '.7rem', textTransform: 'uppercase', letterSpacing: '.04em', color: '#475569', background: '#f1f5f9', whiteSpace: 'nowrap' }
 const obrig = <span style={{ color: '#b91c1c' }}>*</span>
 type Salva = (patch: PatchPessoa) => Promise<boolean>
+
+// Painel Oikos: a escola marca as séries que tem e digita a quantidade de alunos. Séries não marcadas não pedem nada.
+function Series({ series, leitura, salvar }: { series: SeriesAlunos; leitura: boolean; salvar: (serie: string, marcada: boolean, alunos: number | null) => Promise<boolean> }) {
+  const [qtd, setQtd] = useState<Record<string, string>>(() => Object.fromEntries(Object.entries(series).map(([k, v]) => [k, v ? String(v) : ''])))
+  return (
+    <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: '.8rem', margin: '.8rem 0', background: '#fff' }}>
+      <div style={{ fontSize: '.88rem', fontWeight: 800 }}>1. Séries da sua escola (painel Oikos) {obrig}</div>
+      <div style={{ fontSize: '.78rem', color: '#475569', margin: '.15rem 0 .6rem' }}>Marque as séries que a escola tem, do Infantil 2 ao 5º ano, e digite quantos alunos há em cada uma. As que não marcar não precisam de quantidade.</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '.4rem .8rem' }}>
+        {SERIES.map(sr => {
+          const marcada = sr in series
+          return (
+            <div key={sr} style={{ display: 'flex', alignItems: 'center', gap: '.5rem', padding: '.3rem .5rem', borderRadius: 8, background: marcada ? '#f0fdf4' : '#f8fafc', border: `1px solid ${marcada ? '#bbf7d0' : '#e2e8f0'}` }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: '.4rem', flex: 1, fontSize: '.84rem', fontWeight: marcada ? 700 : 400 }}>
+                <input type="checkbox" disabled={leitura} checked={marcada} onChange={e => { if (!e.target.checked) setQtd(x => ({ ...x, [sr]: '' })); salvar(sr, e.target.checked, null) }} /> {sr}
+              </label>
+              {marcada && <input type="number" min={1} max={5000} inputMode="numeric" disabled={leitura} placeholder="alunos" value={qtd[sr] ?? ''}
+                style={{ ...campo, width: 84, padding: '.3rem .4rem' }}
+                onChange={e => setQtd(x => ({ ...x, [sr]: e.target.value }))}
+                onBlur={() => { const n = parseInt(qtd[sr] ?? '', 10); salvar(sr, true, Number.isFinite(n) ? n : null) }} />}
+            </div>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 function Niveis() {
   return (
@@ -27,18 +54,17 @@ function Niveis() {
   )
 }
 
-// Uma linha da planilha. Quem já está cadastrado vem com nome (fixo), e-mail, acesso e currículos; a escola corrige o que mudou.
-function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura: boolean; salvar: Salva; remover: () => void; erroLinha?: string }) {
+// Uma linha da planilha. Quem já está cadastrado vem com nome (fixo), e-mail, acesso e série; a escola corrige o que mudou.
+function Linha({ p, series, leitura, salvar, remover, erroLinha }: { p: Pessoa; series: SeriesAlunos; leitura: boolean; salvar: Salva; remover: () => void; erroLinha?: string }) {
   const nova = p.origem === 'nova'
   const [f, setF] = useState({
     nome: p.nome,
     email: nova ? p.email : (p.email_novo ?? p.email),
     papel: ((nova ? p.papel_novo : (p.papel_novo ?? p.papel_atual)) ?? '') as '' | Papel,
     cargo: p.cargo ?? '',
-    curr: listaCurriculos(p.curriculos),
+    serie: p.curriculos ?? '',
     saiu: p.decisao === 'desligar',
   })
-  const [abrir, setAbrir] = useState(false)
   const [estado, setEstado] = useState<'' | 'salvando' | 'ok' | 'erro'>('')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current) }, [])
@@ -52,7 +78,7 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
   }
   function sair(patch: PatchPessoa) { if (timer.current) { clearTimeout(timer.current); timer.current = null } gravar(patch) }
 
-  const falta = nova ? faltaNaNova({ ...p, nome: f.nome, email: f.email, papel_novo: f.papel || null, curriculos: f.curr.join(', ') }) : []
+  const falta = nova ? faltaNaNova({ ...p, nome: f.nome, email: f.email, papel_novo: f.papel || null, curriculos: f.serie || null }) : []
   const mudou = !nova && (f.saiu || (p.email_novo ?? '') !== '' || (p.papel_novo ?? '') !== '')
   const fundo = f.saiu ? '#fef2f2' : nova ? (falta.length ? '#fffdf5' : '#f6fef9') : '#fff'
   const trava = leitura || f.saiu
@@ -76,11 +102,11 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
             <option value="professor">Professor</option><option value="gestor">Gestor</option>
           </select>
         </td>
-        <td style={{ ...cel, minWidth: 150 }}>
-          <button type="button" disabled={trava} onClick={() => setAbrir(a => !a)}
-            style={{ ...campo, textAlign: 'left', cursor: trava ? 'default' : 'pointer', color: f.curr.length ? '#166534' : '#64748b', fontWeight: f.curr.length ? 700 : 400 }}>
-            {f.curr.length ? `${f.curr.length} selecionado(s)` : nova ? 'Escolher…' : 'Sem mudança'} ▾
-          </button>
+        <td style={{ ...cel, minWidth: 130 }}>
+          <select style={campo} disabled={trava} value={f.serie} onChange={e => { const v = e.target.value; setF(x => ({ ...x, serie: v })); gravar({ serie: v }) }}>
+            <option value="">{nova ? (f.papel === 'gestor' ? 'Todas / opcional' : 'Escolha…') : 'Sem mudança'}</option>
+            {[...new Set([...Object.keys(series), ...(f.serie ? [f.serie] : [])])].sort((a, b) => SERIES.indexOf(a) - SERIES.indexOf(b)).map(x => <option key={x} value={x}>{x}</option>)}
+          </select>
         </td>
         <td style={cel}><input style={campo} disabled={trava} value={f.cargo} placeholder="opcional" onChange={e => digitar('cargo', e.target.value, { cargo: e.target.value })} onBlur={() => sair({ cargo: f.cargo })} /></td>
         <td style={cel}>
@@ -95,19 +121,7 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
           {estado === 'salvando' ? '…' : estado === 'erro' ? '⚠' : nova ? (falta.length ? `falta ${falta.length}` : '✓') : estado === 'ok' ? '✓' : ''}
         </td>
       </tr>
-      {abrir && !trava && (
-        <tr style={{ background: fundo }}><td colSpan={7} style={{ ...cel, borderTop: 'none', paddingBottom: '.6rem' }}>
-          <div style={{ fontSize: '.74rem', color: '#475569', marginBottom: '.3rem' }}>Currículos que {nova ? 'a pessoa deve ver' : 'devem mudar (opcional)'}{nova && <> {obrig}</>}</div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '.15rem .6rem' }}>
-            {CURRICULOS.map(c => (
-              <label key={c} style={{ fontSize: '.8rem', display: 'flex', gap: '.4rem', alignItems: 'center' }}>
-                <input type="checkbox" checked={f.curr.includes(c)} onChange={e => { const v = e.target.checked ? [...f.curr, c] : f.curr.filter(x => x !== c); setF(x => ({ ...x, curr: v })); gravar({ curriculos: v }) }} /> {c}
-              </label>
-            ))}
-          </div>
-        </td></tr>
-      )}
-      {(erroLinha || (nova && falta.length > 0 && (f.nome || f.email || f.papel || f.curr.length > 0))) && (
+      {(erroLinha || (nova && falta.length > 0 && (f.nome || f.email || f.papel || f.serie))) && (
         <tr style={{ background: fundo }}><td colSpan={7} style={{ ...cel, borderTop: 'none', fontSize: '.74rem', color: erroLinha ? '#b91c1c' : '#92400e', paddingTop: 0 }}>
           {erroLinha || `Falta: ${falta.join(', ')}`}
         </td></tr>
@@ -130,7 +144,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
 
   const existentes = d.pessoas.filter(p => p.origem === 'existente')
   const novas = d.pessoas.filter(p => p.origem === 'nova')
-  const falta = [...pendenciasEnvio(d.pessoas), ...(respNome.trim().length < 3 ? ['Informe o nome de quem está preenchendo.'] : [])]
+  const falta = [...pendenciasEnvio(d.pessoas, d.series), ...(respNome.trim().length < 3 ? ['Informe o nome de quem está preenchendo.'] : [])]
   const leitura = d.status === 'aplicado'
   const enviado = d.status === 'respondido'
 
@@ -150,7 +164,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
   }
   const salvarResp = () => { if (!leitura) salvarRespondente(token, respNome, respCargo) }
   const linha = (p: Pessoa) => (
-    <Linha key={p.id} p={p} leitura={leitura} erroLinha={erroLinha[p.id]} salvar={patch => salvarLinha(p.id, patch)}
+    <Linha key={p.id} p={p} series={d.series} leitura={leitura} erroLinha={erroLinha[p.id]} salvar={patch => salvarLinha(p.id, patch)}
       remover={() => { if (confirm('Remover esta pessoa da lista?')) rodar(() => removerPessoaNova(token, p.id)) }} />
   )
 
@@ -167,12 +181,13 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
       {d.status === 'em_preenchimento' && d.pessoas.length > 0 && <p style={{ border: '1px solid #fde68a', borderRadius: 10, padding: '.7rem .9rem', background: '#fffbeb', color: '#92400e', marginTop: '1rem', fontSize: '.85rem' }}>As alterações já estão salvas. Quando terminar, clique em <b>Enviar</b> no fim da página.</p>}
       {leitura && <p style={{ border: '1px solid #c7d2fe', borderRadius: 10, padding: '.7rem .9rem', background: '#eef2ff', color: '#3730a3', marginTop: '1rem', fontSize: '.86rem' }}>✔ Os acessos já foram atualizados na plataforma. Para novas mudanças, fale com a Cidade Viva Education.</p>}
 
+      <Series series={d.series} leitura={leitura} salvar={(serie, marcada, alunos) => salvarSerie(token, serie, marcada, alunos).then(r => { aplicar(r); return r.ok })} />
       <Niveis />
 
       <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 12 }}>
         <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse' }}>
           <thead><tr>
-            <th style={th}>Nome {obrig}</th><th style={th}>E-mail {obrig}</th><th style={th}>Acesso {obrig}</th><th style={th}>Currículos {obrig}</th><th style={th}>Cargo</th><th style={th}>Situação</th><th style={th} />
+            <th style={th}>Nome {obrig}</th><th style={th}>E-mail {obrig}</th><th style={th}>Acesso {obrig}</th><th style={th}>Série (professor) {obrig}</th><th style={th}>Cargo</th><th style={th}>Situação</th><th style={th} />
           </tr></thead>
           <tbody>
             {existentes.map(linha)}
@@ -197,9 +212,9 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
         <div style={{ marginTop: '.6rem', border: '1px solid #e2e8f0', borderRadius: 12, padding: '.8rem', background: '#f8fafc' }}>
           <div style={{ fontSize: '.8rem', color: '#334155', marginBottom: '.4rem' }}>
             Copie as linhas da sua planilha (Excel ou Google Planilhas) e cole aqui, uma pessoa por linha, nesta ordem de colunas:
-            <b> Nome | E-mail | Acesso (gestor ou professor) | Currículos (separados por vírgula) | Cargo (opcional)</b>. Depois é só conferir a tabela acima.
+            <b> Nome | E-mail | Acesso (gestor ou professor) | Série | Cargo (opcional)</b>. A série precisa estar marcada no quadro de séries acima. Depois é só conferir a tabela.
           </div>
-          <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={6} placeholder={'Maria Souza\tmaria@escola.com\tprofessor\tPaideia Infantil 3, Inglês Infantil III'}
+          <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={6} placeholder={'Maria Souza\tmaria@escola.com\tprofessor\tInfantil 3'}
             style={{ ...campo, fontFamily: 'monospace', resize: 'vertical' }} />
           <button type="button" disabled={pendente || !texto.trim()}
             onClick={() => start(async () => {

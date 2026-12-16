@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { BLOQUEIO_MINUTOS, MAX_TENTATIVAS, SESSAO_HORAS, hashSessao, novaSessao, tokenPlausivel, verificarPin } from '@/lib/eskolare-seguranca'
 import { PATH_COOKIE, cadastroDaSessao, editavelPelaEscola, montarPublico, nomeCookie, novaExpiracao, registrar, type CadastroPublico } from '@/lib/cpp-servidor'
-import { CURRICULOS, casarCurriculos, emailValido, limpa, papelDoTexto, normEmail, novaVazia, pendenciasEnvio, type Pessoa } from '@/lib/cpp'
+import { SERIES, casarSerie, emailValido, limpa, papelDoTexto, normEmail, novaVazia, pendenciasEnvio, type Pessoa } from '@/lib/cpp'
 
 export interface PubRes { ok: boolean; error?: string; sessaoExpirada?: boolean; dados?: CadastroPublico }
 
@@ -71,7 +71,7 @@ export async function novaLinha(token: string): Promise<PubRes & { id?: string }
   return { ...(await devolver(admin, c.id)), id: data.id }
 }
 
-export interface PatchPessoa { nome?: string; email?: string; papel_novo?: string; cargo?: string; curriculos?: string[]; situacao?: 'continua' | 'saiu'; email_novo?: string }
+export interface PatchPessoa { nome?: string; email?: string; papel_novo?: string; cargo?: string; serie?: string; situacao?: 'continua' | 'saiu'; email_novo?: string }
 
 // Autossalvamento: grava só o que mudou. Campos opcionais podem ficar vazios; e-mail, se preenchido, precisa ser válido e único.
 export async function salvarPessoa(token: string, pessoaId: string, patch: PatchPessoa): Promise<PubRes> {
@@ -111,7 +111,7 @@ export async function salvarPessoa(token: string, pessoaId: string, patch: Patch
     upd.decisao = sai ? 'desligar' : emailNovo ? 'trocar_email' : papelNovo ? 'mudar_papel' : 'manter'
   }
   if (patch.cargo !== undefined) upd.cargo = limpa(patch.cargo, 80) || null
-  if (patch.curriculos !== undefined) upd.curriculos = patch.curriculos.filter(x => CURRICULOS.includes(x)).join(', ') || null
+  if (patch.serie !== undefined) upd.curriculos = SERIES.includes(patch.serie) && patch.serie in (c.series_alunos ?? {}) ? patch.serie : null
   if (Object.keys(upd).length) {
     const { error } = await admin.from('cpp_pessoas').update(upd).eq('id', p.id)
     if (error) return { ok: false, error: 'Não foi possível salvar. Tente novamente.' }
@@ -150,9 +150,10 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
     }
     const papel = papelDoTexto(acessoBr ?? '')
     if (acessoBr && !papel) resumo.push(`${nome}: acesso "${acessoBr}" não entendido, escolha na tabela.`)
-    const cur = casarCurriculos(currBr ?? '')
-    if (cur.desconhecidos.length) resumo.push(`${nome}: currículo não reconhecido (${cur.desconhecidos.join(', ')}), escolha na tabela.`)
-    novas.push({ cadastro_id: c.id, origem: 'nova', nome, email, papel_novo: papel, curriculos: cur.ok.join(', ') || null, cargo: limpa(cargoBr, 80) || null })
+    let serie = currBr ? casarSerie(currBr) : null
+    if (currBr && !serie) resumo.push(`${nome}: série "${currBr}" não reconhecida, escolha na tabela.`)
+    else if (serie && !(serie in (c.series_alunos ?? {}))) { resumo.push(`${nome}: a série ${serie} ainda não está marcada acima; marque-a e escolha na tabela.`); serie = null }
+    novas.push({ cadastro_id: c.id, origem: 'nova', nome, email, papel_novo: papel, curriculos: serie, cargo: limpa(cargoBr, 80) || null })
     espaco--
   })
   if (novas.length) {
@@ -163,6 +164,26 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
   }
   resumo.unshift(`${novas.length} pessoa(s) adicionada(s).`)
   return { ...(await devolver(admin, c.id)), resumo }
+}
+
+// Marca/desmarca uma série do painel e guarda a quantidade de alunos. Série desmarcada não pede quantidade.
+export async function salvarSerie(token: string, serie: string, marcada: boolean, alunos: number | null): Promise<PubRes> {
+  const { admin, c } = await atual(token)
+  if (!c) return { ok: false, sessaoExpirada: true, error: EXPIRADA }
+  if (!editavelPelaEscola(c.status)) return { ok: false, error: LEITURA }
+  if (!SERIES.includes(serie)) return { ok: false, error: 'Série inválida.' }
+  const series: Record<string, number | null> = { ...(c.series_alunos ?? {}) }
+  if (marcada) {
+    const n = alunos === null || !Number.isFinite(alunos) ? null : Math.min(5000, Math.max(0, Math.round(alunos)))
+    series[serie] = n && n > 0 ? n : null
+  } else {
+    delete series[serie]
+    // quem estava nessa série fica sem série: a escola escolhe outra na tabela
+    await admin.from('cpp_pessoas').update({ curriculos: null }).eq('cadastro_id', c.id).eq('curriculos', serie)
+  }
+  const ordenadas = Object.fromEntries(SERIES.filter(x => x in series).map(x => [x, series[x]]))
+  await tocar(admin, c, { series_alunos: ordenadas })
+  return devolver(admin, c.id)
 }
 
 export async function removerPessoaNova(token: string, pessoaId: string): Promise<PubRes> {
@@ -191,7 +212,7 @@ export async function enviarCadastro(token: string): Promise<PubRes> {
   const { data: ps } = await admin.from('cpp_pessoas').select('*').eq('cadastro_id', c.id)
   const vazias = ((ps ?? []) as Pessoa[]).filter(novaVazia).map(p => p.id)
   if (vazias.length) await admin.from('cpp_pessoas').delete().in('id', vazias)
-  const falta = pendenciasEnvio(((ps ?? []) as Pessoa[]).filter(p => !vazias.includes(p.id)))
+  const falta = pendenciasEnvio(((ps ?? []) as Pessoa[]).filter(p => !vazias.includes(p.id)), c.series_alunos ?? {})
   if (falta.length) return { ok: false, error: falta.join(' ') }
   if (limpa(c.respondente_nome, 120).length < 3) return { ok: false, error: 'Informe o nome de quem está preenchendo.' }
   const { data: ok } = await admin.from('cpp_cadastros')

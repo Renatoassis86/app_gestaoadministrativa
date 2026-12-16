@@ -31,12 +31,10 @@ export const DECISOES: Record<Decisao, string> = {
   mudar_papel: 'Continua, mas muda o nível de acesso',
 }
 
-export const CURRICULOS = [
-  'Paideia Infantil 2', 'Paideia Infantil 3', 'Paideia Infantil 4', 'Paideia Infantil 5',
-  'Paideia Fundamental 1 (1º ao 5º ano)',
-  'Oikos Nível 2', 'Oikos Nível 3', 'Oikos Nível 4', 'Oikos Nível 5',
-  'Inglês Infantil II', 'Inglês Infantil III', 'Inglês Infantil IV', 'Inglês Infantil V',
-]
+// Painel Oikos: de Infantil 2 ao 5º ano do Fundamental. A escola marca as séries que tem e informa os alunos de cada uma.
+export const SERIES = ['Infantil 2', 'Infantil 3', 'Infantil 4', 'Infantil 5', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano']
+// Séries marcadas pela escola: série → quantidade de alunos (null enquanto não informada). Série não marcada não aparece.
+export type SeriesAlunos = Record<string, number | null>
 
 export const RESPONSAVEIS = ['Emanuel', 'Renato', 'Raissa', 'Jesse'] as const
 
@@ -60,21 +58,18 @@ export const emailValido = (e: string) => RE_EMAIL.test(e.trim())
 export const normEmail = (e: string) => e.trim().toLowerCase()
 export const limpa = (v: unknown, max = 200) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
 
-export const listaCurriculos = (t: string | null | undefined) => (t ?? '').split(',').map(x => x.trim()).filter(Boolean)
+const semAcento = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
 
-const semAcento = (t: string) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\bnivel\b/g, '').replace(/\s+/g, ' ').trim()
-
-// Reconhece nomes de currículo digitados de qualquer jeito ("paideia infantil 3", "Oikos 4"...). Devolve o que casou e o que não entendeu.
-export function casarCurriculos(texto: string): { ok: string[]; desconhecidos: string[] } {
-  const ok: string[] = []; const desconhecidos: string[] = []
-  for (const parte of texto.split(/[,;|\n]/).map(x => x.trim()).filter(Boolean)) {
-    const n = semAcento(parte)
-    const achou = CURRICULOS.find(c => semAcento(c) === n)
-      ?? CURRICULOS.find(c => semAcento(c).startsWith(n) && n.length >= 8)
-      ?? CURRICULOS.find(c => { const x = semAcento(c).replace(/\(.*\)/, '').trim(); return n.includes(x) || (n.length >= 8 && x.includes(n)) })
-    if (achou) { if (!ok.includes(achou)) ok.push(achou) } else desconhecidos.push(parte)
-  }
-  return { ok, desconhecidos }
+// Reconhece a série digitada de qualquer jeito ("infantil 3", "Infantil III", "2o ano", "2º"...). null se não entender.
+export function casarSerie(texto: string): string | null {
+  const n = semAcento(texto)
+  if (!n) return null
+  const romano: Record<string, string> = { ii: '2', iii: '3', iv: '4', v: '5' }
+  const inf = n.match(/infantil\s*(2|3|4|5|iii|ii|iv|v)\b/)
+  if (inf) return `Infantil ${romano[inf[1]] ?? inf[1]}`
+  const ano = n.match(/(?:^|\D)([1-5])\s*(?:[º°o]|a)?\s*(?:ano|serie)?\s*$/)
+  if (ano) return `${ano[1]}º ano`
+  return SERIES.find(x => semAcento(x) === n) ?? null
 }
 
 export const papelDoTexto = (t: string): Papel | null => {
@@ -87,21 +82,25 @@ export const papelDoTexto = (t: string): Papel | null => {
 // Linha nova ainda totalmente em branco (a escola abriu e não preencheu): é descartada no envio.
 export const novaVazia = (p: Pessoa) => p.origem === 'nova' && !p.nome.trim() && !p.email.trim() && !p.papel_novo && !p.cargo && !p.curriculos
 
-// Obrigatórios de quem entra: nome, e-mail, nível de acesso (gestor/professor) e ao menos um currículo. O resto é opcional.
+// Obrigatórios de quem entra: nome, e-mail, nível de acesso (gestor/professor) e, para professor, a série dele. O resto é opcional.
 export function faltaNaNova(p: Pessoa): string[] {
   const f: string[] = []
   if (limpa(p.nome).length < 3) f.push('nome completo')
   if (!emailValido(p.email)) f.push('e-mail válido')
   if (p.papel_novo !== 'gestor' && p.papel_novo !== 'professor') f.push('nível de acesso')
-  if (listaCurriculos(p.curriculos).length === 0) f.push('currículo')
+  if (p.papel_novo === 'professor' && !p.curriculos) f.push('série')
   return f
 }
 
 // O que impede o envio. Quem já está cadastrado e não recebeu resposta fica como "continua".
-export function pendenciasEnvio(pessoas: Pessoa[]): string[] {
+export function pendenciasEnvio(pessoas: Pessoa[], series: SeriesAlunos = {}): string[] {
   const f: string[] = []
+  for (const [serie, qtd] of Object.entries(series)) {
+    if (!qtd || qtd < 1) f.push(`Informe a quantidade de alunos de ${serie} (ou desmarque a série).`)
+  }
   for (const p of pessoas.filter(x => x.origem === 'nova' && !novaVazia(x))) {
     const m = faltaNaNova(p)
+    if (p.curriculos && !(p.curriculos in series)) m.push(`a série ${p.curriculos} está desmarcada`)
     if (m.length) f.push(`${p.nome.trim() || 'Pessoa sem nome'}: falta ${m.join(', ')}.`)
   }
   return f
@@ -118,13 +117,13 @@ export function montarSaidas(escola: { nome: string; cnpj: string | null }, pess
       if (faltaNaNova(p).length) continue
       if (p.papel_novo === 'professor') entram.push(p)
       else manuais.push(`ADICIONAR GESTOR: ${p.nome} <${p.email}>${p.cargo ? ` (${p.cargo})` : ''} → ficha da Empresa › Equipe e professores › Adicionar pessoa › papel "Equipe da escola".`)
-      if (p.curriculos) manuais.push(`CURRÍCULOS de ${p.nome}: ${p.curriculos}.`)
+      if (p.curriculos) manuais.push(`SÉRIE de ${p.nome}: ${p.curriculos}.`)
       continue
     }
     if (p.decisao === 'desligar') { manuais.push(`DESATIVAR: ${p.nome} <${p.email}> → Inativar na ficha da Empresa.`); continue }
     if (p.email_novo) manuais.push(`TROCAR E-MAIL: ${p.nome}: ${p.email} → ${p.email_novo}. Inativar o antigo e cadastrar o novo (edição de e-mail não confirmada na plataforma).`)
     if (p.papel_novo) manuais.push(`MUDAR ACESSO: ${p.nome} <${p.email_novo || p.email}>: ${p.papel_atual} → ${p.papel_novo}.`)
-    if (p.curriculos) manuais.push(`CURRÍCULOS de ${p.nome}: ${p.curriculos}.`)
+    if (p.curriculos) manuais.push(`SÉRIE de ${p.nome}: ${p.curriculos}.`)
   }
   const professoresCsv = ['nome;email;escola', ...entram.map(p => [p.nome, p.email, escolaRef].map(x => csv(x)).join(';'))].join('\r\n')
   return { professoresCsv, manuais, qtdProfessoresNovos: entram.length }
@@ -137,6 +136,6 @@ export function acaoTexto(p: Pessoa): string {
   const a: string[] = []
   if (p.email_novo) a.push(`trocar e-mail para ${p.email_novo}`)
   if (p.papel_novo) a.push(`mudar acesso para ${p.papel_novo}`)
-  if (p.curriculos) a.push('currículos informados')
+  if (p.curriculos) a.push(`série ${p.curriculos}`)
   return a.length ? 'Continua; ' + a.join('; ') : 'Continua'
 }

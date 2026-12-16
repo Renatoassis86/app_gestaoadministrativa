@@ -45,7 +45,7 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
     <div>
       <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, padding: '.9rem 1rem', marginBottom: '1rem', fontSize: '.86rem', color: '#166534', lineHeight: 1.55 }}>
         <strong>Como funciona.</strong> Escolha a escola em &quot;+ Novo cadastro&quot;, cole a lista de quem já está cadastrado na plataforma e gere a mensagem com link e PIN, que já explica o objetivo para a escola.
-        A escola recebe uma planilha simples, uma linha por pessoa (nome, e-mail, acesso, currículos e cargo), que salva sozinha. Você baixa o resultado em Excel, com tudo por pessoa, ou o CSV dos professores novos para importar em lote.
+        A escola recebe uma planilha simples, uma linha por pessoa (nome, e-mail, acesso, série e cargo) e marca as séries da escola com a quantidade de alunos, que salva sozinha. Você baixa o resultado em Excel, com tudo por pessoa, ou o CSV dos professores novos para importar em lote.
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '.6rem', marginBottom: '1rem' }}>

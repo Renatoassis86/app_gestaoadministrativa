@@ -48,7 +48,7 @@ create table if not exists cpp_pessoas (
   email_novo   text,
   papel_novo   text check (papel_novo in ('gestor','professor')),    -- nova pessoa: nível; existente: se mudar nível
   cargo        text,
-  curriculos   text,
+  curriculos   text,                         -- série do professor (Infantil 2 ... 5º ano)
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
@@ -102,5 +102,8 @@ alter table cpp_cadastros add column if not exists aplicado_por_id uuid referenc
 alter table cpp_pessoas drop column if exists serie_turma;
 alter table cpp_pessoas drop column if exists obs;
 
+-- Séries do painel Oikos marcadas pela escola e quantidade de alunos: {"Infantil 2": 25, "1º ano": 30}
+alter table cpp_cadastros add column if not exists series_alunos jsonb not null default '{}'::jsonb;
+
 notify pgrst, 'reload schema';
-select 'Cadastro Plataforma Educacional instalado ✅' as resultado;
+select 'Cadastro Plataforma Educacional (séries e alunos) instalado ✅' as resultado;
