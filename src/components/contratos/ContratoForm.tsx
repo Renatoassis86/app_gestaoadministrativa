@@ -1,8 +1,12 @@
 'use client'
 
-import { useMemo, useState, useTransition } from 'react'
+import { useMemo, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { salvarContrato } from '@/lib/contratos-actions'
+import { anexarContratoNovo, lerContratoNovo, prepararUploadContratoNovo } from '@/lib/contratos-ia-actions'
+import { CAMPOS_NOVO, type DadosNovoContrato } from '@/lib/contratos-ia'
+import { createClient } from '@/lib/supabase/client'
+import { BUCKET_CONTRATOS } from '@/lib/contratos'
 import { MODALIDADES, STATUS_CONTRATO, STATUS_EM_USO, SERIES_CONTRATO, brl, fmtCnpj, soDigitos, type Modalidade } from '@/lib/contratos'
 
 export interface EscolaOpcao { id: string; nome: string; cnpj: string | null }
@@ -50,6 +54,11 @@ export function ContratoForm({ modo, escolas, inicial }: { modo: 'novo' | 'edita
     inicial.series.map(s => ({ serie: s.serie, tipo_kit: s.tipo_kit, quantidade: s.quantidade, valor_unitario: s.valor_unitario, curriculo: s.curriculo ?? '' })),
   )
 
+  const formRef = useRef<HTMLFormElement>(null)
+  const [lendo, setLendo] = useState('')
+  const [aviso, setAviso] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null)
+  const [anexo, setAnexo] = useState<{ path: string; nome: string } | null>(null)
+
   const duplicado = useMemo(() => {
     const d = soDigitos(cnpjNovo)
     return d.length === 14 ? escolas.find(x => soDigitos(x.cnpj) === d) : undefined
@@ -68,6 +77,55 @@ export function ContratoForm({ modo, escolas, inicial }: { modo: 'novo' | 'edita
       .map(s => ({ serie: s.id, tipo_kit: 'completo', quantidade: 0, valor_unitario: null as number | null, curriculo: '' })),
   ])
 
+  // Sobe o contrato, lê com IA e preenche o formulário. A pessoa confere e pode editar tudo antes de cadastrar.
+  async function lerDoContrato(ev: React.ChangeEvent<HTMLInputElement>) {
+    const file = ev.target.files?.[0]; ev.target.value = ''
+    if (!file) return
+    if (file.size > 20 * 1024 * 1024) { setAviso({ tipo: 'erro', texto: 'Arquivo acima de 20 MB.' }); return }
+    if (!/\.(pdf|png|jpe?g)$/i.test(file.name)) { setAviso({ tipo: 'erro', texto: 'Envie o contrato em PDF, PNG ou JPG (Word não é lido).' }); return }
+    setAviso(null); setLendo('Enviando o arquivo…')
+    const prep = await prepararUploadContratoNovo(file.name)
+    if (!prep.ok || !prep.path || !prep.token) { setLendo(''); setAviso({ tipo: 'erro', texto: prep.error ?? 'Não foi possível enviar.' }); return }
+    const up = await createClient().storage.from(BUCKET_CONTRATOS).uploadToSignedUrl(prep.path, prep.token, file, { contentType: file.type })
+    if (up.error) { setLendo(''); setAviso({ tipo: 'erro', texto: up.error.message }); return }
+    setLendo('Lendo o contrato… (pode levar até 1 minuto)')
+    const r = await lerContratoNovo(prep.path)
+    setLendo('')
+    if (!r.ok || !r.dados) { setAviso({ tipo: 'erro', texto: r.error ?? 'Não consegui ler o contrato. Preencha à mão.' }); return }
+    setAnexo({ path: prep.path, nome: file.name })
+    preencher(r.dados)
+  }
+
+  function marcar(el: HTMLElement) { el.style.background = '#f5f3ff'; el.style.borderColor = '#a78bfa' }
+  function escrever(nome: string, valor: string): boolean {
+    const el = formRef.current?.elements.namedItem(nome) as HTMLInputElement | HTMLSelectElement | null
+    if (!el || el instanceof RadioNodeList) return false
+    const proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : HTMLInputElement.prototype
+    Object.getOwnPropertyDescriptor(proto, 'value')?.set?.call(el, valor)
+    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
+    marcar(el); return true
+  }
+  function preencher(d: DadosNovoContrato) {
+    const achada = d.campos.cnpj ? escolas.find(x => soDigitos(x.cnpj) === soDigitos(d.campos.cnpj)) : undefined
+    if (modo === 'novo' && achada) setEscolaId(achada.id)
+    if (d.modalidade) setModalidade(d.modalidade)
+    if (d.series.length) setLinhas(d.series.map(x => ({ ...x, curriculo: '' })))
+    if (d.campos.valor_total) setValorTotal(d.campos.valor_total.replace('.', ','))
+    // os campos de pagamento só existem depois que o modelo é escolhido: preenche no próximo ciclo da tela
+    setTimeout(() => {
+      let n = 0
+      for (const [k, v] of Object.entries(d.campos)) { if (k === 'valor_total') continue; if (escrever(k, v)) n++ }
+      const vt = formRef.current?.elements.namedItem('valor_total') as HTMLInputElement | null
+      if (vt && d.campos.valor_total) { marcar(vt); n++ }
+      const chk = (nome: string, on: boolean | null) => { const el = formRef.current?.elements.namedItem(nome) as HTMLInputElement | null; if (el && on != null && el.checked !== on) el.click(); if (el && on != null) { marcar(el.parentElement ?? el); n++ } }
+      chk('veterana', d.veterana); chk('nota_fiscal_repasse', d.notaFiscalRepasse)
+      if (d.modalidade) n++
+      n += d.series.length ? 1 : 0
+      const faltam = ['razao_social', 'cnpj', 'valor_total'].filter(k => !d.campos[k]).map(k => CAMPOS_NOVO[k]?.rotulo ?? k)
+      setAviso({ tipo: 'ok', texto: `Contrato lido: preenchi ${n} campo(s) (em roxo claro). ${achada ? `A escola já existe no CRM (${achada.nome}) e foi selecionada. ` : ''}${faltam.length ? `Não encontrei: ${faltam.join(', ')}. ` : ''}Confira tudo, edite o que precisar e clique em Cadastrar contrato.` })
+    }, 250)
+  }
+
   function enviar(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault()
     setErro('')
@@ -76,6 +134,7 @@ export function ContratoForm({ modo, escolas, inicial }: { modo: 'novo' | 'edita
     start(async () => {
       const r = await salvarContrato(fd)
       if (!r.ok) { setErro(r.error ?? 'Erro ao salvar.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+      if (anexo && r.escolaId) { const a = await anexarContratoNovo(r.escolaId, anexo.path, anexo.nome); if (!a.ok) { setErro(`Contrato cadastrado, mas o arquivo não foi anexado: ${a.error}`); return } }
       router.push('/contratos/escolas'); router.refresh()
     })
   }
@@ -83,7 +142,19 @@ export function ContratoForm({ modo, escolas, inicial }: { modo: 'novo' | 'edita
   const nova = modo === 'novo' && !escolaId
 
   return (
-    <form onSubmit={enviar} style={{ maxWidth: 980 }}>
+    <form ref={formRef} onSubmit={enviar} style={{ maxWidth: 980 }}>
+      {modo === 'novo' && (
+        <div style={{ border: '2px dashed #a78bfa', background: '#faf5ff', borderRadius: 14, padding: '1rem 1.2rem', marginBottom: '1rem' }}>
+          <div style={{ fontWeight: 800, color: '#6d28d9', fontSize: '.95rem' }}>🪄 Tem o contrato assinado? Suba o arquivo e o sistema preenche tudo</div>
+          <div style={{ fontSize: '.8rem', color: '#475569', margin: '.25rem 0 .7rem' }}>PDF, PNG ou JPG. O sistema lê o contrato e preenche a escola, o representante, o modelo, as séries, os valores e o pagamento. Nada é cadastrado até você conferir e clicar em Cadastrar. Se preferir, é só preencher à mão abaixo.</div>
+          <label style={{ display: 'inline-block', padding: '.55rem 1.2rem', borderRadius: 9999, background: lendo ? '#c4b5fd' : '#7c3aed', color: '#fff', fontWeight: 800, fontSize: '.85rem', cursor: lendo ? 'wait' : 'pointer' }}>
+            {lendo || (anexo ? '📄 Trocar o contrato e ler de novo' : '📄 Subir o contrato e preencher')}
+            <input type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" onChange={lerDoContrato} disabled={!!lendo} style={{ display: 'none' }} />
+          </label>
+          {anexo && !lendo && <span style={{ marginLeft: '.7rem', fontSize: '.78rem', color: '#6d28d9' }}>anexado: {anexo.nome} (será guardado na escola ao cadastrar)</span>}
+          {aviso && <div role="status" style={{ marginTop: '.7rem', fontSize: '.82rem', fontWeight: 600, color: aviso.tipo === 'ok' ? '#166534' : '#991b1b', background: aviso.tipo === 'ok' ? '#f0fdf4' : '#fef2f2', border: `1px solid ${aviso.tipo === 'ok' ? '#bbf7d0' : '#fecaca'}`, borderRadius: 10, padding: '.55rem .8rem' }}>{aviso.texto}</div>}
+        </div>
+      )}
       {erro && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', borderRadius: 10, padding: '.7rem .9rem', fontSize: '.85rem', marginBottom: '1rem' }}>{erro}</div>}
 
       <Sec titulo="Escola (contratante)">

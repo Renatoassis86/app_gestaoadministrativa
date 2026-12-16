@@ -42,7 +42,8 @@ const extrairJson = (t: string): Record<string, unknown> | null => {
   try { return JSON.parse(limpo.slice(a, b + 1)) } catch { return null }
 }
 
-export async function lerContratoComIA(arquivo: Buffer, extensao: string): Promise<{ ok: true; dados: Record<string, unknown> } | { ok: false; error: string }> {
+/** Chamada genérica: manda o PDF/imagem + instruções e devolve o JSON que a IA respondeu. */
+export async function lerDocumentoComIA(arquivo: Buffer, extensao: string, prompt: string): Promise<{ ok: true; dados: Record<string, unknown> } | { ok: false; error: string }> {
   const chave = process.env.ANTHROPIC_API_KEY
   if (!chave) return { ok: false, error: 'A leitura automática ainda não foi ativada: falta a chave ANTHROPIC_API_KEY na Vercel (Settings › Environment Variables).' }
   const ext = extensao.toLowerCase()
@@ -55,7 +56,7 @@ export async function lerContratoComIA(arquivo: Buffer, extensao: string): Promi
   const resp = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': chave, 'anthropic-version': '2023-06-01' },
-    body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 4096, messages: [{ role: 'user', content: [bloco, { type: 'text', text: PROMPT() }] }] }),
+    body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 8192, messages: [{ role: 'user', content: [bloco, { type: 'text', text: prompt }] }] }),
   })
   const j: any = await resp.json().catch(() => null)
   if (!resp.ok) return { ok: false, error: `Falha ao ler o contrato (${resp.status}): ${j?.error?.message ?? 'erro desconhecido'}` }
@@ -64,3 +65,5 @@ export async function lerContratoComIA(arquivo: Buffer, extensao: string): Promi
   if (!dados) return { ok: false, error: 'A leitura não devolveu dados no formato esperado. Tente de novo.' }
   return { ok: true, dados }
 }
+
+export const lerContratoComIA = (arquivo: Buffer, extensao: string) => lerDocumentoComIA(arquivo, extensao, PROMPT())
