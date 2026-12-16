@@ -13,27 +13,27 @@ const obrig = <span style={{ color: '#b91c1c' }}>*</span>
 type Salva = (patch: PatchPessoa) => Promise<boolean>
 
 // Painel Oikos: a escola marca as séries que tem e digita a quantidade de alunos. Séries não marcadas não pedem nada.
-function Series({ series, leitura, salvar }: { series: SeriesAlunos; leitura: boolean; salvar: (serie: string, marcada: boolean, alunos: number | null) => Promise<boolean> }) {
+// Fim da página: só as séries que a escola escolheu na tabela (dropdown de série) pedem a quantidade de alunos.
+function Series({ series, emUso, leitura, salvar }: { series: SeriesAlunos; emUso: Set<string>; leitura: boolean; salvar: (serie: string, marcada: boolean, alunos: number | null) => Promise<boolean> }) {
   const [qtd, setQtd] = useState<Record<string, string>>(() => Object.fromEntries(Object.entries(series).map(([k, v]) => [k, v ? String(v) : ''])))
+  const lista = SERIES.filter(sr => sr in series)
+  if (lista.length === 0) return null
   return (
-    <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: '.8rem', margin: '.8rem 0', background: '#fff' }}>
-      <div style={{ fontSize: '.88rem', fontWeight: 800 }}>1. Séries da sua escola (painel Oikos) {obrig}</div>
-      <div style={{ fontSize: '.78rem', color: '#475569', margin: '.15rem 0 .6rem' }}>Marque as séries que a escola tem, do Infantil 2 ao 5º ano, e digite quantos alunos há em cada uma. As que não marcar não precisam de quantidade.</div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '.4rem .8rem' }}>
-        {SERIES.map(sr => {
-          const marcada = sr in series
-          return (
-            <div key={sr} style={{ display: 'flex', alignItems: 'center', gap: '.5rem', padding: '.3rem .5rem', borderRadius: 8, background: marcada ? '#f0fdf4' : '#f8fafc', border: `1px solid ${marcada ? '#bbf7d0' : '#e2e8f0'}` }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: '.4rem', flex: 1, fontSize: '.84rem', fontWeight: marcada ? 700 : 400 }}>
-                <input type="checkbox" disabled={leitura} checked={marcada} onChange={e => { if (!e.target.checked) setQtd(x => ({ ...x, [sr]: '' })); salvar(sr, e.target.checked, null) }} /> {sr}
-              </label>
-              {marcada && <input type="number" min={1} max={5000} inputMode="numeric" disabled={leitura} placeholder="alunos" value={qtd[sr] ?? ''}
-                style={{ ...campo, width: 84, padding: '.3rem .4rem' }}
-                onChange={e => setQtd(x => ({ ...x, [sr]: e.target.value }))}
-                onBlur={() => { const n = parseInt(qtd[sr] ?? '', 10); salvar(sr, true, Number.isFinite(n) ? n : null) }} />}
-            </div>
-          )
-        })}
+    <div style={{ border: '1px solid #e2e8f0', borderRadius: 12, padding: '.8rem', margin: '1.2rem 0 0', background: '#fff' }}>
+      <div style={{ fontSize: '.88rem', fontWeight: 800 }}>Quantos alunos há em cada série? {obrig}</div>
+      <div style={{ fontSize: '.78rem', color: '#475569', margin: '.15rem 0 .6rem' }}>Só as séries escolhidas na tabela aparecem aqui.</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '.4rem .8rem' }}>
+        {lista.map(sr => (
+          <div key={sr} style={{ display: 'flex', alignItems: 'center', gap: '.5rem', padding: '.3rem .5rem', borderRadius: 8, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+            <span style={{ flex: 1, fontSize: '.84rem', fontWeight: 700 }}>{sr}</span>
+            <input type="number" min={1} max={5000} inputMode="numeric" disabled={leitura} placeholder="alunos" value={qtd[sr] ?? ''}
+              style={{ ...campo, width: 84, padding: '.3rem .4rem' }}
+              onChange={e => setQtd(x => ({ ...x, [sr]: e.target.value }))}
+              onBlur={() => { const n = parseInt(qtd[sr] ?? '', 10); salvar(sr, true, Number.isFinite(n) ? n : null) }} />
+            {!leitura && !emUso.has(sr) && <button type="button" title="Ninguém está nesta série: remover" onClick={() => { setQtd(x => ({ ...x, [sr]: '' })); salvar(sr, false, null) }}
+              style={{ border: 'none', background: 'none', color: '#b91c1c', cursor: 'pointer', fontSize: '1rem' }}>✕</button>}
+          </div>
+        ))}
       </div>
     </div>
   )
@@ -189,7 +189,6 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
       {d.status === 'em_preenchimento' && d.pessoas.length > 0 && <p style={{ border: '1px solid #fde68a', borderRadius: 10, padding: '.7rem .9rem', background: '#fffbeb', color: '#92400e', marginTop: '1rem', fontSize: '.85rem' }}>As alterações já estão salvas. Quando terminar, clique em <b>Enviar</b> no fim da página.</p>}
       {leitura && <p style={{ border: '1px solid #c7d2fe', borderRadius: 10, padding: '.7rem .9rem', background: '#eef2ff', color: '#3730a3', marginTop: '1rem', fontSize: '.86rem' }}>✔ Os acessos já foram atualizados na plataforma. Para novas mudanças, fale com a Cidade Viva Education.</p>}
 
-      <Series series={d.series} leitura={leitura} salvar={(serie, marcada, alunos) => emFila(() => salvarSerie(token, serie, marcada, alunos)).then(r => { aplicar(r); return r.ok })} />
       <Niveis />
 
       <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 12 }}>
@@ -220,7 +219,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
         <div style={{ marginTop: '.6rem', border: '1px solid #e2e8f0', borderRadius: 12, padding: '.8rem', background: '#f8fafc' }}>
           <div style={{ fontSize: '.8rem', color: '#334155', marginBottom: '.4rem' }}>
             Copie as linhas da sua planilha (Excel ou Google Planilhas) e cole aqui, uma pessoa por linha, nesta ordem de colunas:
-            <b> Nome | E-mail | Acesso (gestor ou professor) | Série | Cargo (opcional)</b>. A série precisa estar marcada no quadro de séries acima. Depois é só conferir a tabela.
+            <b> Nome | E-mail | Acesso (gestor ou professor) | Série | Cargo (opcional)</b>. Depois é só conferir a tabela.
           </div>
           <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={6} placeholder={'Maria Souza\tmaria@escola.com\tprofessor\tInfantil 3'}
             style={{ ...campo, fontFamily: 'monospace', resize: 'vertical' }} />
@@ -238,6 +237,9 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
           {resumo.length > 0 && <ul style={{ fontSize: '.78rem', color: '#92400e', margin: '.6rem 0 0', paddingLeft: '1.2rem' }}>{resumo.map((x, i) => <li key={i}>{x}</li>)}</ul>}
         </div>
       )}
+
+      <Series key={Object.keys(d.series).join('|')} series={d.series} emUso={new Set(d.pessoas.filter(p => p.decisao !== 'desligar').map(p => p.curriculos ?? ''))} leitura={leitura}
+        salvar={(serie, marcada, alunos) => emFila(() => salvarSerie(token, serie, marcada, alunos)).then(r => { aplicar(r); return r.ok })} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '.6rem', marginTop: '1.2rem' }}>
         <div><label style={{ fontSize: '.74rem', fontWeight: 700, color: '#334155' }}>Quem está preenchendo {obrig}</label>

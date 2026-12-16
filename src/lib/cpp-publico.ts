@@ -134,6 +134,8 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
   let espaco = 300 - (atuais?.length ?? 0)
   const novas: Record<string, unknown>[] = []
   const resumo: string[] = []
+  const seriesSa: Record<string, number | null> = { ...(c.series_alunos ?? {}) }
+  let seriesMudou = false
   linhas.forEach((l, i) => {
     const cel = (l.includes('\t') ? l.split('\t') : l.split(';')).map(x => x.trim())
     const [nomeBr, emailBr, acessoBr, currBr, cargoBr] = cel
@@ -152,14 +154,15 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
     if (acessoBr && !papel) resumo.push(`${nome}: acesso "${acessoBr}" não entendido, escolha na tabela.`)
     let serie = currBr ? casarSerie(currBr) : null
     if (currBr && !serie) resumo.push(`${nome}: série "${currBr}" não reconhecida, escolha na tabela.`)
-    else if (serie && !(serie in (c.series_alunos ?? {}))) { resumo.push(`${nome}: a série ${serie} ainda não está marcada acima; marque-a e escolha na tabela.`); serie = null }
+    else if (serie && !(serie in seriesSa)) { seriesSa[serie] = null; seriesMudou = true }   // série nova: marca sozinha; a quantidade de alunos a escola informa no fim
     novas.push({ cadastro_id: c.id, origem: 'nova', nome, email, papel_novo: papel, curriculos: serie, cargo: limpa(cargoBr, 80) || null })
     espaco--
   })
   if (novas.length) {
     const { error } = await admin.from('cpp_pessoas').insert(novas)
     if (error) return { ok: false, error: 'Não foi possível importar. Tente novamente.' }
-    await tocar(admin, c)
+    if (seriesMudou) await tocar(admin, c, { series_alunos: Object.fromEntries(SERIES.filter(x => x in seriesSa).map(x => [x, seriesSa[x]])) })
+    else await tocar(admin, c)
     await registrar(admin, c.id, 'colagem', 'escola', { linhas: novas.length })
   }
   if (resumo.length > 30) resumo.splice(30, resumo.length - 30, `…e mais avisos. Confira a tabela.`)
