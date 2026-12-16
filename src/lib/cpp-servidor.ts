@@ -11,8 +11,8 @@ export { exigirComercial }
 export const linkCadastro = (token: string) => `${SITE_URL}/formulario-cadastros/${token}`
 export const PATH_COOKIE = '/formulario-cadastros'
 export const nomeCookie = (token: string) => `cpp_${token.slice(0, 16)}`
-// A escola pode voltar e corrigir a qualquer momento, até a equipe marcar como aplicado na plataforma.
-export const editavelPelaEscola = (s: string) => s !== 'aplicado'
+// A escola pode voltar e corrigir a qualquer momento, sempre, com o mesmo link e PIN (várias pessoas da escola podem complementar).
+export const editavelPelaEscola = (_s: string) => true
 
 export async function registrar(admin: Admin, cadastroId: string, tipo: string, autor: 'comercial' | 'escola' | 'sistema', detalhe: Record<string, unknown> = {}) {
   await admin.from('cpp_eventos').insert({ cadastro_id: cadastroId, tipo, autor, detalhe })

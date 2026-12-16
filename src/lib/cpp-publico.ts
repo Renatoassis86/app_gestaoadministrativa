@@ -49,7 +49,7 @@ async function atual(token: string) {
 
 async function tocar(admin: ReturnType<typeof createAdminClient>, c: { id: string; status: string }, extra: Record<string, unknown> = {}) {
   const upd: Record<string, unknown> = { ultimo_acesso_em: new Date().toISOString(), sessao_expira: novaExpiracao(), ...extra }
-  if (['enviado', 'respondido'].includes(c.status)) { upd.status = 'em_preenchimento'; upd.respondido_em = null }   // voltou a editar: precisa enviar de novo
+  if (['enviado', 'respondido', 'aplicado'].includes(c.status)) { upd.status = 'em_preenchimento'; upd.respondido_em = null }   // voltou a editar: precisa enviar de novo
   await admin.from('cpp_cadastros').update(upd).eq('id', c.id)
 }
 
@@ -196,7 +196,7 @@ export async function enviarCadastro(token: string): Promise<PubRes> {
   if (falta.length) return { ok: false, error: falta.join(' ') }
   if (limpa(c.respondente_nome, 120).length < 3) return { ok: false, error: 'Informe o nome de quem está preenchendo.' }
   const { data: ok } = await admin.from('cpp_cadastros')
-    .update({ status: 'respondido', respondido_em: new Date().toISOString() }).eq('id', c.id).in('status', ['rascunho', 'enviado', 'em_preenchimento']).select('id')
+    .update({ status: 'respondido', respondido_em: new Date().toISOString() }).eq('id', c.id).in('status', ['rascunho', 'enviado', 'em_preenchimento', 'aplicado']).select('id')
   if (ok?.length) await registrar(admin, c.id, 'respondido', 'escola')
   return devolver(admin, c.id)
 }

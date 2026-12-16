@@ -190,8 +190,8 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
   const existentes = d.pessoas.filter(p => p.origem === 'existente')
   const novas = d.pessoas.filter(p => p.origem === 'nova')
   const falta = [...pendenciasEnvio(d.pessoas, d.series), ...(respNome.trim().length < 3 ? ['Informe o nome de quem está preenchendo.'] : [])]
-  const leitura = d.status === 'aplicado'
-  const enviado = d.status === 'respondido'
+  const leitura = false
+  const enviado = d.status === 'respondido' || d.status === 'aplicado'
 
   function aplicar(r: PubRes) {
     if (r.sessaoExpirada) { router.refresh(); return false }
