@@ -36,30 +36,51 @@ export const DECISOES: Record<Decisao, string> = {
 export const DISCIPLINAS_FUND = ['Português', 'Matemática', 'História', 'Geografia', 'Ciências', 'Artes', 'Música']
 export const CURRICULOS_INFANTIL = ['Currículo interdisciplinar', 'Inglês', 'Música']
 export const ehInfantil = (serie: string) => serie.startsWith('Infantil')
-export const opcoesCurriculo = (serie: string) => !serie ? [] : ehInfantil(serie) ? CURRICULOS_INFANTIL : DISCIPLINAS_FUND
-export const rotuloCurriculo = (serie: string) => ehInfantil(serie) ? 'Currículo' : 'Disciplina'
-// A série e as disciplinas/currículos ficam juntos no campo "curriculos" (ex.: "3º ano|Português,Matemática"), sem mudar o banco.
-export function lerCurr(v: string | null | undefined): { serie: string; itens: string[] } {
-  const [serie = '', resto = ''] = String(v ?? '').split('|')
-  const ok = opcoesCurriculo(serie)
-  return { serie, itens: resto.split(',').map(x => x.trim()).filter(x => ok.includes(x)) }
+// O professor pode dar aula em várias séries (ex.: inglês em todos os infantis): as opções são a soma das séries escolhidas.
+export function opcoesCurriculo(series: string[]): string[] {
+  const inf = series.some(ehInfantil), fund = series.some(s => !ehInfantil(s))
+  return [...(inf ? CURRICULOS_INFANTIL : []), ...(fund ? DISCIPLINAS_FUND : [])]
 }
-export const montarCurr = (serie: string, itens: string[]): string | null => {
-  if (!serie) return null
-  const ok = opcoesCurriculo(serie), sel = ok.filter(x => itens.includes(x))
-  return sel.length ? `${serie}|${sel.join(',')}` : serie
+export const rotuloCurriculo = (series: string[]) => series.length && series.every(ehInfantil) ? 'Currículo' : series.some(ehInfantil) ? 'Currículo/disciplina' : 'Disciplina'
+// Séries e disciplinas/currículos ficam juntos no campo "curriculos" (ex.: "Infantil 2,Infantil 3|Inglês"), sem mudar o banco.
+export function lerCurr(v: string | null | undefined): { series: string[]; serie: string; itens: string[] } {
+  const [a = '', resto = ''] = String(v ?? '').split('|')
+  const series = SERIES.filter(x => a.split(',').map(y => y.trim()).includes(x))
+  const ok = opcoesCurriculo(series)
+  return { series, serie: series.join(', '), itens: resto.split(',').map(x => x.trim()).filter(x => ok.includes(x)) }
+}
+export const montarCurr = (series: string[], itens: string[]): string | null => {
+  const ss = SERIES.filter(x => series.includes(x))
+  if (!ss.length) return null
+  const sel = opcoesCurriculo(ss).filter(x => itens.includes(x))
+  return sel.length ? `${ss.join(',')}|${sel.join(',')}` : ss.join(',')
 }
 export function descCurr(v: string | null | undefined): string {
   const { serie, itens } = lerCurr(v)
   return !serie ? '' : itens.length ? `${serie} — ${itens.join(', ')}` : serie
 }
 /** Entende o texto livre da planilha ("Português e Matemática", "inglês / interdisciplinar"). */
-export function itensDoTexto(serie: string, texto: string): string[] {
+export function itensDoTexto(series: string[], texto: string): string[] {
   const n = semAcento(texto || '')
-  return opcoesCurriculo(serie).filter(o => {
+  return opcoesCurriculo(series).filter(o => {
     const k = semAcento(o)
     return n.includes(k) || (k.startsWith('curriculo') && n.includes('interdisc')) || (k === 'artes' && /\barte\b/.test(n))
   })
+}
+/** Várias séries na mesma célula: "Infantil 2, 3 e 4", "Infantil 2 ao 5", "todos os infantis", "1º, 2º ano". */
+export function casarSeries(texto: string): string[] {
+  const n = semAcento(texto || '')
+  const out = new Set<string>()
+  if (/todos? (os )?infantis?|infantil (todos|geral)/.test(n)) CURRICULOS_INFANTIL && ['2', '3', '4', '5'].forEach(k => out.add(`Infantil ${k}`))
+  const faixa = n.match(/infantil\s*([2-5])\s*(?:a|ao|ate)\s*(?:infantil\s*)?([2-5])/)
+  if (faixa) for (let k = +faixa[1]; k <= +faixa[2]; k++) out.add(`Infantil ${k}`)
+  const inf = n.match(/infantil\s*((?:[2-5]|iii|ii|iv|v)(?:\s*(?:,|;|\/|e)\s*(?:[2-5]|iii|ii|iv|v))*)/)
+  if (inf) for (const m of inf[1].matchAll(/iii|ii|iv|v|[2-5]/g)) out.add(`Infantil ${({ ii: '2', iii: '3', iv: '4', v: '5' } as Record<string, string>)[m[0]] ?? m[0]}`)
+  const temInf = out.size > 0 || /infantil/.test(n)
+  for (const pedaco of n.split(/[,;/]| e /)) { if (temInf && /^\s*(?:[2-5]|iii|ii|iv|v)\s*$/.test(pedaco)) continue; const c = casarSerie(pedaco); if (c) out.add(c) }
+  const anos = n.match(/\b([1-5](?:\s*(?:,|;|\/|e)\s*[1-5])+)\s*(?:[º°o])?\s*ano/)
+  if (anos) for (const m of anos[1].matchAll(/[1-5]/g)) out.add(`${m[0]}º ano`)
+  return SERIES.filter(x => out.has(x))
 }
 
 export const SERIES = ['Infantil 2', 'Infantil 3', 'Infantil 4', 'Infantil 5', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano']
@@ -120,8 +141,8 @@ export function faltaNaNova(p: Pessoa): string[] {
   if (p.papel_novo !== 'gestor' && p.papel_novo !== 'professor') f.push('nível de acesso')
   if (p.papel_novo === 'professor') {
     const c = lerCurr(p.curriculos)
-    if (!c.serie) f.push('série')
-    else if (!c.itens.length) f.push(ehInfantil(c.serie) ? 'currículo (interdisciplinar e/ou inglês)' : 'disciplina que ministra')
+    if (!c.series.length) f.push('série')
+    else if (!c.itens.length) f.push(c.series.every(ehInfantil) ? 'currículo (interdisciplinar, inglês e/ou música)' : 'disciplina que ministra')
   }
   return f
 }
@@ -147,13 +168,13 @@ export function montarSaidas(escola: { nome: string; cnpj: string | null }, pess
       if (faltaNaNova(p).length) continue
       if (p.papel_novo === 'professor') entram.push(p)
       else manuais.push(`ADICIONAR GESTOR: ${p.nome} <${p.email}>${p.cargo ? ` (${p.cargo})` : ''} → ficha da Empresa › Equipe e professores › Adicionar pessoa › papel "Equipe da escola".`)
-      if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).serie).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}${ehInfantil(lerCurr(p.curriculos).serie) && lerCurr(p.curriculos).itens.includes('Música') ? ' (Música: liberar o currículo interdisciplinar; a marcação serve para contar os professores de música.)' : ''}.`)
+      if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).series).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}${lerCurr(p.curriculos).series.some(ehInfantil) && lerCurr(p.curriculos).itens.includes('Música') ? ' (Música: liberar o currículo interdisciplinar; a marcação serve para contar os professores de música.)' : ''}.`)
       continue
     }
     if (p.decisao === 'desligar') { manuais.push(`DESATIVAR: ${p.nome} <${p.email}> → Inativar na ficha da Empresa.`); continue }
     if (p.email_novo) manuais.push(`TROCAR E-MAIL: ${p.nome}: ${p.email} → ${p.email_novo}. Inativar o antigo e cadastrar o novo (edição de e-mail não confirmada na plataforma).`)
     if (p.papel_novo) manuais.push(`MUDAR ACESSO: ${p.nome} <${p.email_novo || p.email}>: ${p.papel_atual} → ${p.papel_novo}.`)
-    if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).serie).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}${ehInfantil(lerCurr(p.curriculos).serie) && lerCurr(p.curriculos).itens.includes('Música') ? ' (Música: liberar o currículo interdisciplinar; a marcação serve para contar os professores de música.)' : ''}.`)
+    if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).series).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}${lerCurr(p.curriculos).series.some(ehInfantil) && lerCurr(p.curriculos).itens.includes('Música') ? ' (Música: liberar o currículo interdisciplinar; a marcação serve para contar os professores de música.)' : ''}.`)
   }
   const professoresCsv = ['nome;email;escola', ...entram.map(p => [p.nome, p.email, escolaRef].map(x => csv(x)).join(';'))].join('\r\n')
   return { professoresCsv, manuais, qtdProfessoresNovos: entram.length }

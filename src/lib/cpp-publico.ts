@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { BLOQUEIO_MINUTOS, MAX_TENTATIVAS, hashSessao, novaSessao, tokenPlausivel, verificarPin } from '@/lib/eskolare-seguranca'
 import { PATH_COOKIE, cadastroDaSessao, editavelPelaEscola, montarPublico, nomeCookie, novaExpiracao, registrar, type CadastroPublico } from '@/lib/cpp-servidor'
-import { SERIES, itensDoTexto, lerCurr, montarCurr, casarSerie, emailValido, limpa, papelDoTexto, normEmail, novaVazia, pendenciasEnvio, type Pessoa } from '@/lib/cpp'
+import { SERIES, casarSeries, itensDoTexto, lerCurr, montarCurr, casarSerie, emailValido, limpa, papelDoTexto, normEmail, novaVazia, pendenciasEnvio, type Pessoa } from '@/lib/cpp'
 
 export interface PubRes { ok: boolean; error?: string; sessaoExpirada?: boolean; dados?: CadastroPublico }
 
@@ -71,7 +71,7 @@ export async function novaLinha(token: string): Promise<PubRes & { id?: string }
   return { ...(await devolver(admin, c.id)), id: data.id }
 }
 
-export interface PatchPessoa { nome?: string; email?: string; papel_novo?: string; cargo?: string; serie?: string; itens?: string[]; situacao?: 'continua' | 'saiu'; email_novo?: string }
+export interface PatchPessoa { nome?: string; email?: string; papel_novo?: string; cargo?: string; series?: string[]; itens?: string[]; situacao?: 'continua' | 'saiu'; email_novo?: string }
 
 // Autossalvamento: grava só o que mudou. Campos opcionais podem ficar vazios; e-mail, se preenchido, precisa ser válido e único.
 export async function salvarPessoa(token: string, pessoaId: string, patch: PatchPessoa): Promise<PubRes> {
@@ -111,11 +111,11 @@ export async function salvarPessoa(token: string, pessoaId: string, patch: Patch
     upd.decisao = sai ? 'desligar' : emailNovo ? 'trocar_email' : papelNovo ? 'mudar_papel' : 'manter'
   }
   if (patch.cargo !== undefined) upd.cargo = limpa(patch.cargo, 80) || null
-  if (patch.serie !== undefined || patch.itens !== undefined) {
+  if (patch.series !== undefined || patch.itens !== undefined) {
     const atualC = lerCurr(p.curriculos)
-    const serie = patch.serie !== undefined ? (SERIES.includes(patch.serie) ? patch.serie : '') : atualC.serie
-    const itens = patch.itens !== undefined ? patch.itens : (serie === atualC.serie ? atualC.itens : [])   // trocou de série: recomeça a escolha
-    upd.curriculos = montarCurr(serie, itens)
+    const series = patch.series !== undefined ? patch.series.filter(x => SERIES.includes(x)) : atualC.series
+    const itens = patch.itens !== undefined ? patch.itens : atualC.itens
+    upd.curriculos = montarCurr(series, itens)
   }
   if (Object.keys(upd).length) {
     const { error } = await admin.from('cpp_pessoas').update(upd).eq('id', p.id)
@@ -155,9 +155,9 @@ export async function colarPessoas(token: string, texto: string): Promise<PubRes
     }
     const papel = papelDoTexto(acessoBr ?? '')
     if (acessoBr && !papel) resumo.push(`${nome}: acesso "${acessoBr}" não entendido, escolha na tabela.`)
-    const serie = currBr ? casarSerie(currBr) : null
-    if (currBr && !serie) resumo.push(`${nome}: série "${currBr}" não reconhecida, escolha na tabela.`)
-    novas.push({ cadastro_id: c.id, origem: 'nova', nome, email, papel_novo: papel, curriculos: serie ? montarCurr(serie, itensDoTexto(serie, `${discBr ?? ''} ${currBr ?? ''}`)) : null, cargo: limpa(cargoBr, 80) || null })
+    const series = currBr ? casarSeries(currBr) : []
+    if (currBr && !series.length) resumo.push(`${nome}: série "${currBr}" não reconhecida, escolha na tabela.`)
+    novas.push({ cadastro_id: c.id, origem: 'nova', nome, email, papel_novo: papel, curriculos: montarCurr(series, itensDoTexto(series, `${discBr ?? ''} ${currBr ?? ''}`)), cargo: limpa(cargoBr, 80) || null })
     espaco--
   })
   if (novas.length) {

@@ -35,7 +35,7 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
     email: nova ? p.email : (p.email_novo ?? p.email),
     papel: ((nova ? p.papel_novo : (p.papel_novo ?? p.papel_atual)) ?? '') as '' | Papel,
     cargo: p.cargo ?? '',
-    serie: lerCurr(p.curriculos).serie,
+    series: lerCurr(p.curriculos).series,
     itens: lerCurr(p.curriculos).itens,
     saiu: p.decisao === 'desligar',
   })
@@ -52,7 +52,7 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
   }
   function sair(patch: PatchPessoa) { if (timer.current) { clearTimeout(timer.current); timer.current = null } gravar(patch) }
 
-  const falta = nova ? faltaNaNova({ ...p, nome: f.nome, email: f.email, papel_novo: f.papel || null, curriculos: montarCurr(f.serie, f.itens) }) : []
+  const falta = nova ? faltaNaNova({ ...p, nome: f.nome, email: f.email, papel_novo: f.papel || null, curriculos: montarCurr(f.series, f.itens) }) : []
   const mudou = !nova && (f.saiu || (p.email_novo ?? '') !== '' || (p.papel_novo ?? '') !== '')
   const fundo = f.saiu ? '#fef2f2' : nova ? (falta.length ? '#fffdf5' : '#f6fef9') : '#fff'
   const trava = leitura || f.saiu
@@ -76,16 +76,25 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
             <option value="professor">Professor</option><option value="gestor">Gestor</option>
           </select>
         </td>
-        <td style={{ ...cel, minWidth: 130 }}>
-          <select style={campo} disabled={trava} value={f.serie} onChange={e => { const v = e.target.value; setF(x => ({ ...x, serie: v, itens: [] })); gravar({ serie: v }) }}>
-            <option value="">{nova ? (f.papel === 'gestor' ? 'Todas / opcional' : 'Escolha…') : 'Sem mudança'}</option>
-            {SERIES.map(x => <option key={x} value={x}>{x}</option>)}
-          </select>
+        <td style={{ ...cel, minWidth: 170 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.25rem' }}>
+            {SERIES.map(x => {
+              const on = f.series.includes(x)
+              return (
+                <button key={x} type="button" disabled={trava} aria-pressed={on}
+                  onClick={() => { const series = on ? f.series.filter(y => y !== x) : [...f.series, x]; setF(v => ({ ...v, series })); gravar({ series }) }}
+                  style={{ border: `1px solid ${on ? '#16a34a' : '#cbd5e1'}`, background: on ? '#16a34a' : '#fff', color: on ? '#fff' : '#334155', borderRadius: 9999, padding: '.15rem .5rem', fontSize: '.72rem', fontWeight: 700, cursor: trava ? 'default' : 'pointer' }}>
+                  {x.replace('Infantil ', 'Inf. ').replace(' ano', 'º').replace('ºº', 'º')}
+                </button>
+              )
+            })}
+          </div>
+          <div style={{ fontSize: '.66rem', color: '#64748b', marginTop: '.2rem' }}>{f.series.length ? 'Marque todas em que dá aula' : nova ? (f.papel === 'gestor' ? 'Opcional para gestor' : 'Marque as séries') : 'Sem mudança'}</div>
         </td>
         <td style={{ ...cel, minWidth: 150 }}>
-          {f.serie && f.papel !== 'gestor'
+          {f.series.length > 0 && f.papel !== 'gestor'
             ? <div style={{ display: 'grid', gap: '.1rem' }}>
-                {opcoesCurriculo(f.serie).map(o => (
+                {opcoesCurriculo(f.series).map(o => (
                   <label key={o} style={{ fontSize: '.76rem', display: 'flex', gap: '.3rem', alignItems: 'center', cursor: trava ? 'default' : 'pointer' }}>
                     <input type="checkbox" disabled={trava} checked={f.itens.includes(o)}
                       onChange={e => { const itens = e.target.checked ? [...f.itens, o] : f.itens.filter(x => x !== o); setF(x => ({ ...x, itens })); gravar({ itens }) }} />{o}
@@ -107,7 +116,7 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
           {estado === 'salvando' ? '…' : estado === 'erro' ? '⚠' : nova ? (falta.length ? `falta ${falta.length}` : '✓') : estado === 'ok' ? '✓' : ''}
         </td>
       </tr>
-      {(erroLinha || (nova && falta.length > 0 && (f.nome || f.email || f.papel || f.serie))) && (
+      {(erroLinha || (nova && falta.length > 0 && (f.nome || f.email || f.papel || f.series.length))) && (
         <tr style={{ background: fundo }}><td colSpan={8} style={{ ...cel, borderTop: 'none', fontSize: '.74rem', color: erroLinha ? '#b91c1c' : '#92400e', paddingTop: 0 }}>
           {erroLinha || `Falta: ${falta.join(', ')}`}
         </td></tr>
@@ -277,7 +286,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
       <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 12 }}>
         <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse' }}>
           <thead><tr>
-            <th style={th}>Nome {obrig}</th><th style={th}>E-mail {obrig}</th><th style={th}>Acesso {obrig}</th><th style={th}>Série (professor) {obrig}</th><th style={th}>Disciplina / currículo {obrig}</th><th style={th}>Cargo</th><th style={th}>Situação</th><th style={th} />
+            <th style={th}>Nome {obrig}</th><th style={th}>E-mail {obrig}</th><th style={th}>Acesso {obrig}</th><th style={th}>Séries (professor) {obrig}</th><th style={th}>Disciplina / currículo {obrig}</th><th style={th}>Cargo</th><th style={th}>Situação</th><th style={th} />
           </tr></thead>
           <tbody>
             {existentes.map(linha)}
