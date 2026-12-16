@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { apagarPessoa, excluirCadastro, gerarAcesso, importarExistentes, marcarAplicado, reabrirCadastro, revogarAcesso, salvarObs } from '@/lib/cpp-actions'
-import { RESPONSAVEIS, PAPEIS, STATUS_TEXTO, acaoTexto, type Pessoa, type StatusCadastro } from '@/lib/cpp'
+import { RESPONSAVEIS, PAPEIS, SERIES, STATUS_TEXTO, acaoTexto, type Pessoa, type StatusCadastro } from '@/lib/cpp'
 
 interface Props {
   cadastro: { id: string; status: string; responsavel: string | null; obs_comercial: string | null; respondente_nome: string | null; respondente_cargo: string | null; series_alunos?: Record<string, number | null> | null; temLink: boolean; enviado_em: string | null; respondido_em: string | null; aplicado_em: string | null; ultimo_acesso_em: string | null }
@@ -105,7 +105,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
         <h2 style={h2}>3. Respostas da escola</h2>
         {pessoas.length === 0 ? <p style={{ fontSize: '.84rem', color: '#64748b', margin: 0 }}>Nada ainda.</p> : <>
           <div style={{ fontSize: '.82rem', color: '#475569', marginBottom: '.3rem' }}>
-            Séries (Oikos): {Object.keys(c.series_alunos ?? {}).length ? Object.entries(c.series_alunos ?? {}).map(([s, n]) => `${s}: ${n ?? '?'} alunos`).join(' · ') : 'nenhuma marcada'}
+            Séries (Oikos): {Object.keys(c.series_alunos ?? {}).length ? SERIES.filter(s => s in (c.series_alunos ?? {})).map(s => `${s}: ${c.series_alunos?.[s] ?? '?'} alunos`).join(' · ') : 'nenhuma marcada'}
           </div>
           <div style={{ fontSize: '.82rem', color: '#475569' }}>Novas pessoas: {novas.length}</div>
           <table style={{ width: '100%', fontSize: '.82rem', borderCollapse: 'collapse', marginTop: '.3rem' }}>
