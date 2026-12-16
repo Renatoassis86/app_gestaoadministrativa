@@ -34,7 +34,7 @@ export const DECISOES: Record<Decisao, string> = {
 // Séries do Paideia: do Infantil 2 ao 5º ano do Fundamental. Cada professor tem uma série.
 // Disciplinas do Fundamental I (kit Paideia) e currículos do Infantil. O professor não tem acesso a todos os livros: só aos dele.
 export const DISCIPLINAS_FUND = ['Português', 'Matemática', 'História', 'Geografia', 'Ciências', 'Artes', 'Música']
-export const CURRICULOS_INFANTIL = ['Currículo interdisciplinar', 'Inglês']
+export const CURRICULOS_INFANTIL = ['Currículo interdisciplinar', 'Inglês', 'Música']
 export const ehInfantil = (serie: string) => serie.startsWith('Infantil')
 export const opcoesCurriculo = (serie: string) => !serie ? [] : ehInfantil(serie) ? CURRICULOS_INFANTIL : DISCIPLINAS_FUND
 export const rotuloCurriculo = (serie: string) => ehInfantil(serie) ? 'Currículo' : 'Disciplina'
@@ -147,13 +147,13 @@ export function montarSaidas(escola: { nome: string; cnpj: string | null }, pess
       if (faltaNaNova(p).length) continue
       if (p.papel_novo === 'professor') entram.push(p)
       else manuais.push(`ADICIONAR GESTOR: ${p.nome} <${p.email}>${p.cargo ? ` (${p.cargo})` : ''} → ficha da Empresa › Equipe e professores › Adicionar pessoa › papel "Equipe da escola".`)
-      if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).serie).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}.`)
+      if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).serie).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}${ehInfantil(lerCurr(p.curriculos).serie) && lerCurr(p.curriculos).itens.includes('Música') ? ' (Música: liberar o currículo interdisciplinar; a marcação serve para contar os professores de música.)' : ''}.`)
       continue
     }
     if (p.decisao === 'desligar') { manuais.push(`DESATIVAR: ${p.nome} <${p.email}> → Inativar na ficha da Empresa.`); continue }
     if (p.email_novo) manuais.push(`TROCAR E-MAIL: ${p.nome}: ${p.email} → ${p.email_novo}. Inativar o antigo e cadastrar o novo (edição de e-mail não confirmada na plataforma).`)
     if (p.papel_novo) manuais.push(`MUDAR ACESSO: ${p.nome} <${p.email_novo || p.email}>: ${p.papel_atual} → ${p.papel_novo}.`)
-    if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).serie).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}.`)
+    if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).serie).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}${ehInfantil(lerCurr(p.curriculos).serie) && lerCurr(p.curriculos).itens.includes('Música') ? ' (Música: liberar o currículo interdisciplinar; a marcação serve para contar os professores de música.)' : ''}.`)
   }
   const professoresCsv = ['nome;email;escola', ...entram.map(p => [p.nome, p.email, escolaRef].map(x => csv(x)).join(';'))].join('\r\n')
   return { professoresCsv, manuais, qtdProfessoresNovos: entram.length }
