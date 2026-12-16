@@ -14,6 +14,18 @@ export async function criarCadastro(escolaId: string): Promise<Res> {
   const u = await exigirComercial(); if (!u) return NEGADO
   if (!escolaId) return { ok: false, error: 'Escolha a escola.' }
   const admin = createAdminClient()
+  // Parceira do quadro que ainda não existe no CRM ("nova:<id do quadro>"): cria a escola no CRM e liga ao quadro.
+  if (escolaId.startsWith('nova:')) {
+    const rid = escolaId.slice(5)
+    const { data: rj } = await admin.from('contratos_reajustes').select('id, escola, escola_id').eq('id', rid).maybeSingle()
+    if (!rj) return { ok: false, error: 'Escola parceira não encontrada no quadro.' }
+    if (rj.escola_id) { escolaId = rj.escola_id } else {
+      const { data: nova, error: eN } = await admin.from('escolas').insert({ nome: limpa(rj.escola, 160), created_by: u.user.id }).select('id').single()
+      if (eN || !nova) return { ok: false, error: `Não foi possível criar a escola no CRM: ${eN?.message}` }
+      await admin.from('contratos_reajustes').update({ escola_id: nova.id }).eq('id', rid)
+      escolaId = nova.id
+    }
+  }
   const { data: ex } = await admin.from('cpp_cadastros').select('id').eq('escola_id', escolaId).maybeSingle()
   if (ex) return { ok: false, error: 'Esta escola já tem um cadastro.', id: ex.id }
   const { data, error } = await admin.from('cpp_cadastros').insert({ escola_id: escolaId, created_by: u.user.id }).select('id').single()

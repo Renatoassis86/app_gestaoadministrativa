@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ArquivosEscola, type ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import { adicionarReajuste, removerReajuste, salvarCampoReajuste, vincularEscolaReajuste } from '@/lib/contratos-reajustes'
 import { adicionarBilingue, removerBilingue, renomearBilingue, vincularBilingue } from '@/lib/contratos-bilinguismo'
+import { filtrarBusca } from '@/lib/busca-inteligente'
 
 type Linha = 'paideia' | 'bilinguismo'
 
@@ -19,7 +20,7 @@ function Vinculo({ p, opcoes, linha }: { p: Parceira; opcoes: OpcaoEscola[]; lin
   const [pend, start] = useTransition()
   const [erro, setErro] = useState('')
   const [busca, setBusca] = useState('')
-  const lista = opcoes.filter(o => !busca || o.nome.toLowerCase().includes(busca.toLowerCase())).slice(0, 60)
+  const lista = filtrarBusca(opcoes, busca, o => o.nome).slice(0, 60)
   return (
     <div style={{ display: 'grid', gap: '.45rem', minWidth: 0 }}>
       <span style={{ fontSize: '.76rem', color: '#b45309', fontWeight: 700 }}>Vincule ao cadastro da escola para anexar contratos</span>
@@ -37,7 +38,7 @@ function Vinculo({ p, opcoes, linha }: { p: Parceira; opcoes: OpcaoEscola[]; lin
 export function ParceirasCards({ parceiras, opcoes, linha = 'paideia' }: { parceiras: Parceira[]; opcoes: OpcaoEscola[]; linha?: Linha }) {
   const bi = linha === 'bilinguismo'
   const [filtro, setFiltro] = useState('')
-  const vis = parceiras.filter(p => !filtro || p.nome.toLowerCase().includes(filtro.toLowerCase()))
+  const vis = filtrarBusca(parceiras, filtro, p => p.nome)
   const router = useRouter()
   const [pend, start] = useTransition()
   const [erro, setErro] = useState('')

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
 import { Search } from 'lucide-react'
+import { filtrarBusca } from '@/lib/busca-inteligente'
 
 interface Props {
   q: string
@@ -28,10 +29,7 @@ export function EscolasToolbar({ q: initialQ, estado: initialEstado, classif, vi
     const v = searchVal.trim().toLowerCase()
     if (v.length < 2) { setSugestoes([]); return }
     setSugestoes(
-      escolas.filter(e =>
-        e.nome.toLowerCase().includes(v) ||
-        (e.cidade ?? '').toLowerCase().includes(v)
-      ).slice(0, 8)
+      filtrarBusca(escolas, v, e => `${e.nome} ${e.cidade ?? ''}`).slice(0, 8)
     )
   }, [searchVal, escolas])
 

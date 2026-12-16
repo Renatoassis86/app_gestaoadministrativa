@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { filtrarBusca } from '@/lib/busca-inteligente'
 
 interface Escola {
   id: string
@@ -41,9 +42,7 @@ export function AdicionarNegociacaoBtn({ escolas, userId, onSuccess }: Props) {
   useEffect(() => {
     const v = busca.trim().toLowerCase()
     if (v.length < 2 || escolaSel) { setSugestoes([]); return }
-    setSugestoes(escolas.filter(e =>
-      e.nome.toLowerCase().includes(v) || (e.cidade ?? '').toLowerCase().includes(v)
-    ).slice(0, 8))
+    setSugestoes(filtrarBusca(escolas, v, e => `${e.nome} ${e.cidade ?? ''}`).slice(0, 8))
   }, [busca, escolas, escolaSel])
 
   async function handleSalvar() {

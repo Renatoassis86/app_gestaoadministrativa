@@ -1,3 +1,4 @@
+import { pontuar } from '@/lib/busca-inteligente'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { exigirComercial } from '@/lib/eskolare-servidor'
 import { ListaCadastrosClient, type LinhaCadastro } from '@/components/cpp/ListaCadastrosClient'
@@ -15,7 +16,7 @@ export default async function CadastrosPlataformaPedagogica() {
     admin.from('escolas').select('id, nome, cnpj').order('nome').limit(3000),
     admin.from('cpp_pessoas').select('cadastro_id, origem').limit(20000),
     // escolas parceiras = as do quadro de reajustes (novas e veteranas) + as que já têm contrato cadastrado
-    admin.from('contratos_reajustes').select('escola, categoria, escola_id').limit(2000),
+    admin.from('contratos_reajustes').select('id, escola, categoria, escola_id').limit(2000),
     admin.from('contratos').select('escola_id').not('modalidade', 'is', null).limit(2000),
   ])
   if (error) {
@@ -37,22 +38,27 @@ export default async function CadastrosPlataformaPedagogica() {
     id: c.id, escola: porId.get(c.escola_id)?.nome ?? '—', cnpj: porId.get(c.escola_id)?.cnpj ?? '', status: c.status, responsavel: c.responsavel,
     existentes: cont.get(c.id)?.ex ?? 0, novas: cont.get(c.id)?.nv ?? 0, respondidoEm: c.respondido_em, ultimoAcesso: c.ultimo_acesso_em,
   }))
-  // Só entram no sorteio da lista as escolas parceiras. Parceira do quadro sem vínculo ao cadastro: tenta achar pelo nome; se não achar, avisa.
-  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
+  // Só entram na lista as escolas parceiras. Parceira do quadro sem vínculo ao cadastro: mostra as escolas do CRM mais parecidas (para confirmar)
+  // ou, se não houver nenhuma parecida, uma opção "criar no CRM" (a escola é criada e ligada ao quadro ao criar o cadastro).
   const categoriaDe = new Map<string, string>()
   const parceiraIds = new Set<string>()
-  const semVinculo: string[] = []
+  const extras: { id: string; nome: string; cnpj: string | null; categoria: string | null; parceira: string | null }[] = []
   for (const r of parceirasRj ?? []) {
-    let id: string | null = r.escola_id ?? null
-    if (!id) {
-      const n = norm(r.escola ?? '')
-      const achadas = n ? (escolas ?? []).filter(e => norm(e.nome) === n) : []
-      const aprox = achadas.length ? achadas : (n.length >= 4 ? (escolas ?? []).filter(e => norm(e.nome).includes(n)) : [])
-      if (aprox.length === 1) id = aprox[0].id
+    if (r.escola_id) { parceiraIds.add(r.escola_id); if (r.categoria) categoriaDe.set(r.escola_id, r.categoria); continue }
+    const nomeP = r.escola ?? ''
+    if (!nomeP) continue
+    const parecidas = (escolas ?? []).map(e => ({ e, n: pontuar(e.nome, nomeP) })).filter(x => x.n >= 0.6).sort((a, b) => b.n - a.n).slice(0, 4)
+    if (parecidas.length) {
+      for (const x of parecidas) extras.push({ id: x.e.id, nome: x.e.nome, cnpj: x.e.cnpj, categoria: r.categoria ?? null, parceira: nomeP })
+    } else if (r.id) {
+      extras.push({ id: `nova:${r.id}`, nome: nomeP, cnpj: null, categoria: r.categoria ?? null, parceira: null })
     }
-    if (id) { parceiraIds.add(id); if (r.categoria) categoriaDe.set(id, r.categoria) } else if (r.escola) semVinculo.push(r.escola)
   }
   for (const c of contratos ?? []) if (c.escola_id) parceiraIds.add(c.escola_id)
-  const opcoes = (escolas ?? []).filter(e => parceiraIds.has(e.id)).map(e => ({ id: e.id, nome: e.nome, cnpj: e.cnpj, categoria: categoriaDe.get(e.id) ?? null }))
-  return <ListaCadastrosClient linhas={linhas} escolas={opcoes} semVinculo={semVinculo} />
+  const vistos = new Set<string>()
+  const opcoes = [
+    ...(escolas ?? []).filter(e => parceiraIds.has(e.id)).map(e => ({ id: e.id, nome: e.nome, cnpj: e.cnpj, categoria: categoriaDe.get(e.id) ?? null, parceira: null as string | null })),
+    ...extras,
+  ].filter(o => { if (vistos.has(o.id) && !o.id.startsWith('nova:')) return false; vistos.add(o.id); return true })
+  return <ListaCadastrosClient linhas={linhas} escolas={opcoes} />
 }

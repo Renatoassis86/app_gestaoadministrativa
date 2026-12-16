@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { ArquivosEscola, type ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import { MODALIDADES, STATUS_CONTRATO, SERIES_CONTRATO, brl, fmtCnpj, fmtCpf, fmtData, fmtTel, type Modalidade } from '@/lib/contratos'
+import { filtrarBusca } from '@/lib/busca-inteligente'
 
 export interface CardData {
   escolaId: string
@@ -110,9 +111,7 @@ export function ContratoCardsClient({ dados }: { dados: CardData[] }) {
   const [busca, setBusca] = useState('')
   const [modelo, setModelo] = useState<'todos' | Modalidade>('todos')
   const filtrados = useMemo(() => {
-    const q = busca.trim().toLowerCase()
-    return dados.filter(d => (modelo === 'todos' || d.modalidade === modelo) &&
-      (!q || `${d.nome} ${d.razao ?? ''} ${d.cnpj ?? ''} ${d.cidadeUf}`.toLowerCase().includes(q)))
+    return filtrarBusca(dados.filter(d => modelo === 'todos' || d.modalidade === modelo), busca, d => `${d.nome} ${d.razao ?? ''} ${d.cnpj ?? ''} ${d.cidadeUf}`)
   }, [dados, busca, modelo])
 
   return (

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { STATUS_FICHA, etapaEscola } from '@/lib/eskolare-campos'
 import { Pencil, Trash2 } from 'lucide-react'
 import { criarFicha, excluirFicha, importarPlanilha, previaPrefill } from '@/lib/eskolare-actions'
+import { filtrarBusca, pontuar } from '@/lib/busca-inteligente'
 
 export interface LinhaFicha {
   id: string; escola: string; cnpj: string; responsavel: string | null; status: string; pct: number
@@ -50,9 +51,7 @@ export function ListaFichasClient({ linhas, escolas }: { linhas: LinhaFicha[]; e
 
   const cont = (s: string) => linhas.filter(l => l.status === s).length
   const filtradas = useMemo(() => {
-    const q = busca.trim().toLowerCase(); const qd = q.replace(/\D/g, '')
-    return linhas.filter(l => (status === 'todos' || l.status === status) && (resp === 'todos' || l.responsavel === resp)
-      && (!q || l.escola.toLowerCase().includes(q) || (qd && l.cnpj.replace(/\D/g, '').includes(qd))))
+    return filtrarBusca(linhas.filter(l => (status === 'todos' || l.status === status) && (resp === 'todos' || l.responsavel === resp)), busca, l => `${l.escola} ${l.cnpj}`)
   }, [linhas, status, resp, busca])
   const escolasFiltradas = useMemo(() => {
     const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
@@ -62,14 +61,9 @@ export function ListaFichasClient({ linhas, escolas }: { linhas: LinhaFicha[]; e
     // Busca sem acento e por partes ("lirio vales" acha "Lírio dos Vales").
     // Quando há busca, mostra tudo o que casa (sem esconder repetidas de mesmo CNPJ).
     const partes = q.split(/\s+/).filter(Boolean)
-    const casa = (e: OpcaoEscola) => {
-      const n = norm(e.nome)
-      return !q || partes.every(p => n.includes(p)) || (qd.length >= 3 && (e.cnpj ?? '').replace(/\D/g, '').includes(qd))
-    }
+    const casa = (e: OpcaoEscola) => !q || pontuar(`${e.nome} ${e.cnpj ?? ''}`, buscaEscola) > 0
     const vistos = new Set<string>()
-    const lista = escolas
-      .filter(casa)
-      .sort((a, b) => Number(!!(b.cnpj ?? '').replace(/\D/g, '')) - Number(!!(a.cnpj ?? '').replace(/\D/g, '')))
+    const lista = (q ? filtrarBusca(escolas.filter(casa), buscaEscola, e => `${e.nome} ${e.cnpj ?? ''}`) : escolas.slice().sort((a, b) => Number(!!(b.cnpj ?? '').replace(/\D/g, '')) - Number(!!(a.cnpj ?? '').replace(/\D/g, ''))))
       .filter(e => { if (q) return true; const c = (e.cnpj ?? '').replace(/\D/g, ''); if (!c) return true; if (vistos.has(c)) return false; vistos.add(c); return true })
     return lista.slice(0, q ? 300 : 60).map(e => ({ ...e, jaTem: jaTem.has(e.nome) }))
   }, [escolas, buscaEscola, linhas])

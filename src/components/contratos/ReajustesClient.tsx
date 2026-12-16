@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { NovaEscolaReajuste } from '@/components/contratos/NovaEscolaReajuste'
 import { adicionarColunaReajuste, editarColunaReajuste, removerColunaReajuste, removerReajuste, salvarAditivo, salvarAluno, salvarCampoReajuste, salvarExtraReajuste, salvarPagamento, salvarPreco, salvarPrecosLote } from '@/lib/contratos-reajustes'
+import { filtrarBusca } from '@/lib/busca-inteligente'
 import {
   SERIES, TIPOS_KIT, alunos, fmtBRL, normalizarPreco, pendencias, precoTexto, preco, totalAlunos, valorEstimado, ROTULO_SECAO,
   type LinhaReajuste, type Secao, type Serie, type TipoKit,
@@ -147,8 +148,8 @@ export function ReajustesClient({ linhas, colunasExtras = [] }: { linhas: LinhaR
     return () => clearInterval(t)
   }, [pendente, router])
 
-  const visiveis = useMemo(() => linhas.filter(l =>
-    (!cat || l.categoria === cat) && (!modelo || l.modelo === modelo) && (!filtro || l.escola.toLowerCase().includes(filtro.toLowerCase()))), [linhas, filtro, cat, modelo])
+  const visiveis = useMemo(() => filtrarBusca(linhas.filter(l =>
+    (!cat || l.categoria === cat) && (!modelo || l.modelo === modelo)), filtro, l => l.escola), [linhas, filtro, cat, modelo])
 
   // quantas escolas já têm cada parte preenchida
   const faltas = useMemo(() => {

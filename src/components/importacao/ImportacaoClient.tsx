@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useRef } from 'react'
+import { filtrarBusca } from '@/lib/busca-inteligente'
 
 const FONTES = [
   { value: 'ciecc_2026', label: '2º CIECC 2026',  cor: '#2563eb', desc: 'Banco_Unificado_CIECC_2026.xlsx' },
@@ -105,9 +106,7 @@ export function ImportacaoClient() {
     })
   }
 
-  const colunasFiltradas = preview?.colunas.filter(c =>
-    !busca || c.toLowerCase().includes(busca.toLowerCase())
-  ) ?? []
+  const colunasFiltradas = filtrarBusca(preview?.colunas ?? [], busca, c => c)
 
   const fixasSelecionadas  = preview ? [...colSel].filter(c => preview.mapeadas[c]?.tipo === 'fixo').length : 0
   const extrasSelecionadas = preview ? [...colSel].filter(c => preview.mapeadas[c]?.tipo === 'extra').length : 0

@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react'
 import { criarEvento, editarEvento, deletarEvento } from './agenda-actions'
+import { filtrarBusca } from '@/lib/busca-inteligente'
 
 // ── Tipos ──────────────────────────────────────────────────────────────────────
 interface Participante {
@@ -134,11 +135,7 @@ function ModalEvento({
   function handleEmailInput(val: string) {
     setEmailInput(val)
     if (val.length >= 2) {
-      setSugestoes(profiles.filter(p =>
-        (p.email.includes(val) || p.full_name.toLowerCase().includes(val.toLowerCase()))
-        && p.email !== userEmail
-        && !convidados.includes(p.email)
-      ).slice(0, 5))
+      setSugestoes(filtrarBusca(profiles.filter(p => p.email !== userEmail && !convidados.includes(p.email)), val, p => `${p.full_name} ${p.email}`).slice(0, 5))
     } else setSugestoes([])
   }
 
