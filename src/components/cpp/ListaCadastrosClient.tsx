@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { criarCadastro } from '@/lib/cpp-actions'
+import { criarCadastro, excluirCadastro } from '@/lib/cpp-actions'
 import { STATUS_TEXTO, type StatusCadastro } from '@/lib/cpp'
 import { filtrarBusca } from '@/lib/busca-inteligente'
 
@@ -40,8 +40,19 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
     })
   }
 
+  function apagar(l: LinhaCadastro) {
+    if (!confirm(`Apagar o cadastro de "${l.escola}" e todas as respostas? Não dá para desfazer.`)) return
+    setErro('')
+    start(async () => {
+      const r = await excluirCadastro(l.id)
+      if (!r.ok) setErro(r.error ?? 'Não foi possível apagar.')
+      router.refresh()
+    })
+  }
+
   return (
     <div>
+      {erro && !novo && <p style={{ color: '#b91c1c', fontSize: '.85rem' }}>{erro}</p>}
       <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, padding: '.9rem 1rem', marginBottom: '1rem', fontSize: '.86rem', color: '#166534', lineHeight: 1.55 }}>
         <strong>Como funciona.</strong> Escolha a escola em &quot;+ Novo cadastro&quot;, cole a lista de quem já está cadastrado na plataforma e gere a mensagem com link e PIN, que já explica o objetivo para a escola.
         A escola recebe uma planilha simples, uma linha por pessoa (nome, e-mail, acesso, série e cargo) e tudo salva sozinho. Você baixa o resultado em Excel, com tudo por pessoa, ou o CSV dos professores novos para importar em lote.
@@ -93,7 +104,7 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '.85rem' }}>
           <thead><tr style={{ textAlign: 'left', color: '#64748b', fontSize: '.7rem', textTransform: 'uppercase' }}>
-            {['Escola', 'Situação', 'Enviado por', 'Já cadastrados', 'Novos', 'Atividade da escola'].map(h => <th key={h} style={{ padding: '.6rem .8rem' }}>{h}</th>)}
+            {['Escola', 'Situação', 'Enviado por', 'Já cadastrados', 'Novos', 'Atividade da escola', 'Ações'].map(h => <th key={h} style={{ padding: '.6rem .8rem' }}>{h}</th>)}
           </tr></thead>
           <tbody>
             {filtradas.map(l => (
@@ -104,9 +115,13 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
                 <td style={{ padding: '.6rem .8rem' }}>{l.existentes}</td>
                 <td style={{ padding: '.6rem .8rem' }}>{l.novas}</td>
                 <td style={{ padding: '.6rem .8rem', color: '#64748b' }}>{l.respondidoEm ? `Enviou em ${dt(l.respondidoEm)}` : l.ultimoAcesso ? `Acessou em ${dt(l.ultimoAcesso)}` : 'Ainda não abriu o link'}</td>
+                <td style={{ padding: '.6rem .8rem', whiteSpace: 'nowrap' }}>
+                  <Link href={`/contratos/plataforma-educacional/${l.id}`} style={{ color: '#15803d', fontWeight: 700, marginRight: '.9rem' }}>✎ Editar</Link>
+                  <button type="button" disabled={pendente} onClick={() => apagar(l)} style={{ border: 'none', background: 'none', color: '#b91c1c', fontWeight: 700, cursor: 'pointer', padding: 0, fontSize: '.85rem' }}>🗑 Apagar</button>
+                </td>
               </tr>
             ))}
-            {filtradas.length === 0 && <tr><td colSpan={6} style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b' }}>Nenhum cadastro ainda. Use &quot;+ Novo cadastro&quot;.</td></tr>}
+            {filtradas.length === 0 && <tr><td colSpan={7} style={{ padding: '1.5rem', textAlign: 'center', color: '#64748b' }}>Nenhum cadastro ainda. Use &quot;+ Novo cadastro&quot;.</td></tr>}
           </tbody>
         </table>
       </div>
