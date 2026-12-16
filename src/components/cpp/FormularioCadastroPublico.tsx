@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { buscarCadastro, colarPessoas, enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
-import { PAPEIS, SERIES, faltaNaNova, novaVazia, pendenciasEnvio, type Papel, type Pessoa } from '@/lib/cpp'
+import { PAPEIS, SERIES, descCurr, lerCurr, montarCurr, opcoesCurriculo, faltaNaNova, novaVazia, pendenciasEnvio, type Papel, type Pessoa } from '@/lib/cpp'
 import type { CadastroPublico } from '@/lib/cpp-servidor'
 
 const cel: React.CSSProperties = { padding: '.3rem .35rem', borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }
@@ -35,7 +35,8 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
     email: nova ? p.email : (p.email_novo ?? p.email),
     papel: ((nova ? p.papel_novo : (p.papel_novo ?? p.papel_atual)) ?? '') as '' | Papel,
     cargo: p.cargo ?? '',
-    serie: p.curriculos ?? '',
+    serie: lerCurr(p.curriculos).serie,
+    itens: lerCurr(p.curriculos).itens,
     saiu: p.decisao === 'desligar',
   })
   const [estado, setEstado] = useState<'' | 'salvando' | 'ok' | 'erro'>('')
@@ -51,7 +52,7 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
   }
   function sair(patch: PatchPessoa) { if (timer.current) { clearTimeout(timer.current); timer.current = null } gravar(patch) }
 
-  const falta = nova ? faltaNaNova({ ...p, nome: f.nome, email: f.email, papel_novo: f.papel || null, curriculos: f.serie || null }) : []
+  const falta = nova ? faltaNaNova({ ...p, nome: f.nome, email: f.email, papel_novo: f.papel || null, curriculos: montarCurr(f.serie, f.itens) }) : []
   const mudou = !nova && (f.saiu || (p.email_novo ?? '') !== '' || (p.papel_novo ?? '') !== '')
   const fundo = f.saiu ? '#fef2f2' : nova ? (falta.length ? '#fffdf5' : '#f6fef9') : '#fff'
   const trava = leitura || f.saiu
@@ -76,10 +77,22 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
           </select>
         </td>
         <td style={{ ...cel, minWidth: 130 }}>
-          <select style={campo} disabled={trava} value={f.serie} onChange={e => { const v = e.target.value; setF(x => ({ ...x, serie: v })); gravar({ serie: v }) }}>
+          <select style={campo} disabled={trava} value={f.serie} onChange={e => { const v = e.target.value; setF(x => ({ ...x, serie: v, itens: [] })); gravar({ serie: v }) }}>
             <option value="">{nova ? (f.papel === 'gestor' ? 'Todas / opcional' : 'Escolha…') : 'Sem mudança'}</option>
             {SERIES.map(x => <option key={x} value={x}>{x}</option>)}
           </select>
+        </td>
+        <td style={{ ...cel, minWidth: 150 }}>
+          {f.serie && f.papel !== 'gestor'
+            ? <div style={{ display: 'grid', gap: '.1rem' }}>
+                {opcoesCurriculo(f.serie).map(o => (
+                  <label key={o} style={{ fontSize: '.76rem', display: 'flex', gap: '.3rem', alignItems: 'center', cursor: trava ? 'default' : 'pointer' }}>
+                    <input type="checkbox" disabled={trava} checked={f.itens.includes(o)}
+                      onChange={e => { const itens = e.target.checked ? [...f.itens, o] : f.itens.filter(x => x !== o); setF(x => ({ ...x, itens })); gravar({ itens }) }} />{o}
+                  </label>
+                ))}
+              </div>
+            : <span style={{ fontSize: '.74rem', color: '#94a3b8' }}>{f.papel === 'gestor' ? '—' : 'Escolha a série'}</span>}
         </td>
         <td style={cel}><input style={campo} disabled={trava} value={f.cargo} placeholder="opcional" onChange={e => digitar('cargo', e.target.value, { cargo: e.target.value })} onBlur={() => sair({ cargo: f.cargo })} /></td>
         <td style={cel}>
@@ -95,7 +108,7 @@ function Linha({ p, leitura, salvar, remover, erroLinha }: { p: Pessoa; leitura:
         </td>
       </tr>
       {(erroLinha || (nova && falta.length > 0 && (f.nome || f.email || f.papel || f.serie))) && (
-        <tr style={{ background: fundo }}><td colSpan={7} style={{ ...cel, borderTop: 'none', fontSize: '.74rem', color: erroLinha ? '#b91c1c' : '#92400e', paddingTop: 0 }}>
+        <tr style={{ background: fundo }}><td colSpan={8} style={{ ...cel, borderTop: 'none', fontSize: '.74rem', color: erroLinha ? '#b91c1c' : '#92400e', paddingTop: 0 }}>
           {erroLinha || `Falta: ${falta.join(', ')}`}
         </td></tr>
       )}
@@ -132,7 +145,7 @@ function Resumo({ d, respNome, respCargo, falta, enviado, leitura, pendente, err
 
       <div style={{ ...caixa, padding: 0, overflowX: 'auto' }}>
         <table style={{ width: '100%', minWidth: 700, borderCollapse: 'collapse' }}>
-          <thead><tr><th style={th}>Nome</th><th style={th}>E-mail</th><th style={th}>Acesso</th><th style={th}>Série</th><th style={th}>Cargo</th><th style={th}>Situação</th></tr></thead>
+          <thead><tr><th style={th}>Nome</th><th style={th}>E-mail</th><th style={th}>Acesso</th><th style={th}>Série e disciplina</th><th style={th}>Cargo</th><th style={th}>Situação</th></tr></thead>
           <tbody>
             {pessoas.map(p => {
               const s = situacao(p)
@@ -142,7 +155,7 @@ function Resumo({ d, respNome, respCargo, falta, enviado, leitura, pendente, err
                   <td style={{ ...cel, fontSize: '.84rem', fontWeight: 600, textDecoration: s === 'Saiu da escola' ? 'line-through' : 'none' }}>{p.nome || '—'}</td>
                   <td style={{ ...cel, fontSize: '.82rem' }}>{p.origem === 'nova' ? (p.email || '—') : (p.email_novo || p.email)}</td>
                   <td style={{ ...cel, fontSize: '.82rem' }}>{papel ? PAPEIS[papel].nome.split(' (')[0] : '—'}</td>
-                  <td style={{ ...cel, fontSize: '.82rem' }}>{p.curriculos || '—'}</td>
+                  <td style={{ ...cel, fontSize: '.82rem' }}>{descCurr(p.curriculos) || '—'}</td>
                   <td style={{ ...cel, fontSize: '.82rem' }}>{p.cargo || '—'}</td>
                   <td style={{ ...cel, fontSize: '.8rem', fontWeight: 700, color: cor(s) }}>{s}</td>
                 </tr>
@@ -264,12 +277,12 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
       <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 12 }}>
         <table style={{ width: '100%', minWidth: 760, borderCollapse: 'collapse' }}>
           <thead><tr>
-            <th style={th}>Nome {obrig}</th><th style={th}>E-mail {obrig}</th><th style={th}>Acesso {obrig}</th><th style={th}>Série (professor) {obrig}</th><th style={th}>Cargo</th><th style={th}>Situação</th><th style={th} />
+            <th style={th}>Nome {obrig}</th><th style={th}>E-mail {obrig}</th><th style={th}>Acesso {obrig}</th><th style={th}>Série (professor) {obrig}</th><th style={th}>Disciplina / currículo {obrig}</th><th style={th}>Cargo</th><th style={th}>Situação</th><th style={th} />
           </tr></thead>
           <tbody>
             {existentes.map(linha)}
             {novas.map(linha)}
-            {d.pessoas.length === 0 && <tr><td colSpan={7} style={{ ...cel, textAlign: 'center', color: '#64748b', fontSize: '.85rem', padding: '1.2rem' }}>Nenhuma pessoa ainda. Clique em &quot;+ Adicionar pessoa&quot;.</td></tr>}
+            {d.pessoas.length === 0 && <tr><td colSpan={8} style={{ ...cel, textAlign: 'center', color: '#64748b', fontSize: '.85rem', padding: '1.2rem' }}>Nenhuma pessoa ainda. Clique em &quot;+ Adicionar pessoa&quot;.</td></tr>}
           </tbody>
         </table>
       </div>
@@ -289,7 +302,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
         <div style={{ marginTop: '.6rem', border: '1px solid #e2e8f0', borderRadius: 12, padding: '.8rem', background: '#f8fafc' }}>
           <div style={{ fontSize: '.8rem', color: '#334155', marginBottom: '.4rem' }}>
             Copie as linhas da sua planilha (Excel ou Google Planilhas) e cole aqui, uma pessoa por linha, nesta ordem de colunas:
-            <b> Nome | E-mail | Acesso (gestor ou professor) | Série | Cargo (opcional)</b>. Depois é só conferir a tabela.
+            <b> Nome | E-mail | Acesso (gestor ou professor) | Série | Cargo (opcional) | Disciplinas (Fundamental) ou currículo (Infantil)</b>. Depois é só conferir a tabela.
           </div>
           <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={6} placeholder={'Maria Souza\tmaria@escola.com\tprofessor\tInfantil 3'}
             style={{ ...campo, fontFamily: 'monospace', resize: 'vertical' }} />

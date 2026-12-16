@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import * as XLSX from 'xlsx'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { exigirComercial } from '@/lib/eskolare-servidor'
-import { STATUS_TEXTO, acaoTexto, type Pessoa, type StatusCadastro } from '@/lib/cpp'
+import { STATUS_TEXTO, acaoTexto, lerCurr, type Pessoa, type StatusCadastro } from '@/lib/cpp'
 
 export const dynamic = 'force-dynamic'
 
@@ -33,12 +33,12 @@ export async function GET(req: Request) {
         'Já cadastrado?': p.origem === 'existente' ? 'Sim' : 'Novo',
         'Nome': p.nome, 'E-mail': p.email, 'E-mail novo': p.email_novo ?? '',
         'Acesso': rotuloPapel(p.origem === 'nova' ? p.papel_novo : p.papel_atual), 'Novo acesso': p.origem === 'existente' ? rotuloPapel(p.papel_novo) : '',
-        'Série': p.curriculos ?? '', 'Cargo': p.cargo ?? '', 'O que fazer': acaoTexto(p),
+        'Série': lerCurr(p.curriculos).serie, 'Disciplina / currículo': lerCurr(p.curriculos).itens.join(', '), 'Cargo': p.cargo ?? '', 'O que fazer': acaoTexto(p),
       })
     }
   }
   const ws = XLSX.utils.json_to_sheet(linhas.length ? linhas : [{ Escola: '' }])
-  ws['!cols'] = [34, 18, 26, 12, 12, 30, 34, 30, 12, 12, 40, 22, 34].map(wch => ({ wch }))
+  ws['!cols'] = [34, 18, 26, 12, 12, 30, 34, 30, 12, 12, 12, 30, 22, 40].map(wch => ({ wch }))
   const wb = XLSX.utils.book_new()
   XLSX.utils.book_append_sheet(wb, ws, 'Cadastro')
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }) as Buffer

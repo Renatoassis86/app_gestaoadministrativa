@@ -3,7 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { apagarPessoa, excluirCadastro, gerarAcesso, importarExistentes, marcarAplicado, reabrirCadastro, revogarAcesso, salvarObs } from '@/lib/cpp-actions'
-import { RESPONSAVEIS, PAPEIS, STATUS_TEXTO, acaoTexto, type Pessoa, type StatusCadastro } from '@/lib/cpp'
+import { RESPONSAVEIS, PAPEIS, STATUS_TEXTO, acaoTexto, descCurr, type Pessoa, type StatusCadastro } from '@/lib/cpp'
 
 interface Props {
   cadastro: { id: string; status: string; responsavel: string | null; obs_comercial: string | null; respondente_nome: string | null; respondente_cargo: string | null; series_alunos?: Record<string, number | null> | null; temLink: boolean; enviado_em: string | null; respondido_em: string | null; aplicado_em: string | null; ultimo_acesso_em: string | null }
@@ -110,7 +110,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
               <tr key={p.id} style={{ borderTop: '1px solid #f1f5f9' }}>
                 <td style={{ padding: '.35rem .3rem' }}>{p.nome}<div style={{ color: '#64748b', fontSize: '.74rem' }}>{p.email}{p.cargo ? ` · ${p.cargo}` : ''}</div></td>
                 <td style={{ color: '#15803d', fontWeight: 700 }}>{p.papel_novo === 'gestor' ? 'Gestor' : 'Professor'}</td>
-                <td style={{ color: '#64748b', fontSize: '.74rem' }}>{p.curriculos ?? ''}</td>
+                <td style={{ color: '#64748b', fontSize: '.74rem' }}>{descCurr(p.curriculos)}</td>
               </tr>))}</tbody>
           </table>
         </>}

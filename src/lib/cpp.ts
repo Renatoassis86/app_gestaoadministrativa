@@ -32,6 +32,36 @@ export const DECISOES: Record<Decisao, string> = {
 }
 
 // Séries do Paideia: do Infantil 2 ao 5º ano do Fundamental. Cada professor tem uma série.
+// Disciplinas do Fundamental I (kit Paideia) e currículos do Infantil. O professor não tem acesso a todos os livros: só aos dele.
+export const DISCIPLINAS_FUND = ['Português', 'Matemática', 'História', 'Geografia', 'Ciências', 'Artes', 'Música']
+export const CURRICULOS_INFANTIL = ['Currículo interdisciplinar', 'Inglês']
+export const ehInfantil = (serie: string) => serie.startsWith('Infantil')
+export const opcoesCurriculo = (serie: string) => !serie ? [] : ehInfantil(serie) ? CURRICULOS_INFANTIL : DISCIPLINAS_FUND
+export const rotuloCurriculo = (serie: string) => ehInfantil(serie) ? 'Currículo' : 'Disciplina'
+// A série e as disciplinas/currículos ficam juntos no campo "curriculos" (ex.: "3º ano|Português,Matemática"), sem mudar o banco.
+export function lerCurr(v: string | null | undefined): { serie: string; itens: string[] } {
+  const [serie = '', resto = ''] = String(v ?? '').split('|')
+  const ok = opcoesCurriculo(serie)
+  return { serie, itens: resto.split(',').map(x => x.trim()).filter(x => ok.includes(x)) }
+}
+export const montarCurr = (serie: string, itens: string[]): string | null => {
+  if (!serie) return null
+  const ok = opcoesCurriculo(serie), sel = ok.filter(x => itens.includes(x))
+  return sel.length ? `${serie}|${sel.join(',')}` : serie
+}
+export function descCurr(v: string | null | undefined): string {
+  const { serie, itens } = lerCurr(v)
+  return !serie ? '' : itens.length ? `${serie} — ${itens.join(', ')}` : serie
+}
+/** Entende o texto livre da planilha ("Português e Matemática", "inglês / interdisciplinar"). */
+export function itensDoTexto(serie: string, texto: string): string[] {
+  const n = semAcento(texto || '')
+  return opcoesCurriculo(serie).filter(o => {
+    const k = semAcento(o)
+    return n.includes(k) || (k.startsWith('curriculo') && n.includes('interdisc')) || (k === 'artes' && /\barte\b/.test(n))
+  })
+}
+
 export const SERIES = ['Infantil 2', 'Infantil 3', 'Infantil 4', 'Infantil 5', '1º ano', '2º ano', '3º ano', '4º ano', '5º ano']
 // Legado (coluna series_alunos): não é mais usado nem pedido à escola.
 export type SeriesAlunos = Record<string, number | null>
@@ -88,7 +118,11 @@ export function faltaNaNova(p: Pessoa): string[] {
   if (limpa(p.nome).length < 3) f.push('nome completo')
   if (!emailValido(p.email)) f.push('e-mail válido')
   if (p.papel_novo !== 'gestor' && p.papel_novo !== 'professor') f.push('nível de acesso')
-  if (p.papel_novo === 'professor' && !p.curriculos) f.push('série')
+  if (p.papel_novo === 'professor') {
+    const c = lerCurr(p.curriculos)
+    if (!c.serie) f.push('série')
+    else if (!c.itens.length) f.push(ehInfantil(c.serie) ? 'currículo (interdisciplinar e/ou inglês)' : 'disciplina que ministra')
+  }
   return f
 }
 
@@ -113,13 +147,13 @@ export function montarSaidas(escola: { nome: string; cnpj: string | null }, pess
       if (faltaNaNova(p).length) continue
       if (p.papel_novo === 'professor') entram.push(p)
       else manuais.push(`ADICIONAR GESTOR: ${p.nome} <${p.email}>${p.cargo ? ` (${p.cargo})` : ''} → ficha da Empresa › Equipe e professores › Adicionar pessoa › papel "Equipe da escola".`)
-      if (p.curriculos) manuais.push(`SÉRIE de ${p.nome}: ${p.curriculos}.`)
+      if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).serie).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}.`)
       continue
     }
     if (p.decisao === 'desligar') { manuais.push(`DESATIVAR: ${p.nome} <${p.email}> → Inativar na ficha da Empresa.`); continue }
     if (p.email_novo) manuais.push(`TROCAR E-MAIL: ${p.nome}: ${p.email} → ${p.email_novo}. Inativar o antigo e cadastrar o novo (edição de e-mail não confirmada na plataforma).`)
     if (p.papel_novo) manuais.push(`MUDAR ACESSO: ${p.nome} <${p.email_novo || p.email}>: ${p.papel_atual} → ${p.papel_novo}.`)
-    if (p.curriculos) manuais.push(`SÉRIE de ${p.nome}: ${p.curriculos}.`)
+    if (p.curriculos) manuais.push(`SÉRIE/${rotuloCurriculo(lerCurr(p.curriculos).serie).toUpperCase()} de ${p.nome}: ${descCurr(p.curriculos)}.`)
   }
   const professoresCsv = ['nome;email;escola', ...entram.map(p => [p.nome, p.email, escolaRef].map(x => csv(x)).join(';'))].join('\r\n')
   return { professoresCsv, manuais, qtdProfessoresNovos: entram.length }
@@ -132,6 +166,6 @@ export function acaoTexto(p: Pessoa): string {
   const a: string[] = []
   if (p.email_novo) a.push(`trocar e-mail para ${p.email_novo}`)
   if (p.papel_novo) a.push(`mudar acesso para ${p.papel_novo}`)
-  if (p.curriculos) a.push(`série ${p.curriculos}`)
+  if (p.curriculos) a.push(`série ${descCurr(p.curriculos)}`)
   return a.length ? 'Continua; ' + a.join('; ') : 'Continua'
 }
