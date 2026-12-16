@@ -70,9 +70,17 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
       {novo && (
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '1rem', marginBottom: '1rem' }}>
           <input style={{ ...inp, width: '100%', boxSizing: 'border-box' }} placeholder="Digite o nome ou o CNPJ da escola" value={buscaEscola} onChange={e => setBuscaEscola(e.target.value)} />
-          <select size={6} style={{ width: '100%', marginTop: '.5rem', border: '1px solid #cbd5e1', borderRadius: 10, padding: '.3rem', fontSize: '.88rem' }} value={escolaId} onChange={e => setEscolaId(e.target.value)}>
-            {opcoes.map(e => <option key={e.id} value={e.id}>{e.nome}{e.cnpj ? ` · ${e.cnpj}` : ''}{e.categoria ? ` · ${e.categoria}` : ''}{e.id.startsWith('nova:') ? ' · criar no CRM' : ''}{e.parceira ? ` · confirme: é a parceira ${e.parceira}?` : ''}{jaTem.has((e.cnpj ?? '') + e.nome) ? ' (já tem cadastro)' : ''}</option>)}
-          </select>
+          <div role="listbox" style={{ width: '100%', marginTop: '.5rem', border: '1px solid #cbd5e1', borderRadius: 10, padding: '.3rem', maxHeight: 220, overflowY: 'auto', boxSizing: 'border-box' }}>
+            {opcoes.map(e => {
+              const marcado = escolaId === e.id
+              return (
+                <button key={e.id} type="button" role="option" aria-selected={marcado} onClick={() => setEscolaId(e.id)}
+                  style={{ display: 'block', width: '100%', textAlign: 'left', border: 'none', borderRadius: 8, padding: '.45rem .6rem', fontSize: '.88rem', cursor: 'pointer', background: marcado ? '#16a34a' : 'transparent', color: marcado ? '#fff' : '#0f172a', fontWeight: marcado ? 700 : 400 }}>
+                  {marcado ? '✓ ' : ''}{e.nome}{e.cnpj ? ` · ${e.cnpj}` : ''}{e.categoria ? ` · ${e.categoria}` : ''}{e.id.startsWith('nova:') ? ' · criar no CRM' : ''}{e.parceira ? ` · confirme: é a parceira ${e.parceira}?` : ''}{jaTem.has((e.cnpj ?? '') + e.nome) ? ' (já tem cadastro)' : ''}
+                </button>
+              )
+            })}
+          </div>
           {opcoes.length === 0 && <p style={{ fontSize: '.8rem', color: '#64748b' }}>Nenhuma escola parceira encontrada com esse nome. Só aparecem as escolas parceiras (novas e veteranas, com contrato). A busca aceita erro de digitação.</p>}
           {erro && <p style={{ color: '#b91c1c', fontSize: '.85rem' }}>{erro}</p>}
           <button type="button" disabled={!escolaId || pendente} onClick={criar}
