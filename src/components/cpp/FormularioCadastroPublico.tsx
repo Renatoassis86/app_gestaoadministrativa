@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { colarPessoas, enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
+import { buscarCadastro, colarPessoas, enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
 import { PAPEIS, SERIES, faltaNaNova, novaVazia, pendenciasEnvio, type Papel, type Pessoa } from '@/lib/cpp'
 import type { CadastroPublico } from '@/lib/cpp-servidor'
 
@@ -183,7 +183,26 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
   const [verResumo, setVerResumo] = useState(inicial.status === 'respondido' || inicial.status === 'aplicado')
   // Todas as gravações saem uma de cada vez, na ordem em que a escola fez: evita que cliques rápidos se sobreponham e que uma resposta antiga desfaça uma nova.
   const fila = useRef<Promise<unknown>>(Promise.resolve())
-  const emFila = <T,>(fn: () => Promise<T>): Promise<T> => { const p = fila.current.then(fn, fn); fila.current = p.catch(() => undefined); return p }
+  const emFila = <T,>(fn: () => Promise<T>): Promise<T> => { pendRef.current = true; const p = fila.current.then(fn, fn); fila.current = p.catch(() => undefined); p.then(() => undefined, () => undefined).then(() => setTimeout(() => { pendRef.current = false }, 1500)); return p }
+  const [aviso, setAviso] = useState('')
+  const pendRef = useRef(false)
+  // Várias pessoas da escola podem preencher ao mesmo tempo: a cada poucos segundos traz o que os outros fizeram.
+  // As linhas já abertas mantêm o que está sendo digitado aqui (cada campo grava só o que mudou), então ninguém apaga o trabalho do outro.
+  useEffect(() => {
+    const t = setInterval(async () => {
+      if (document.hidden || pendRef.current) return
+      const r = await buscarCadastro(token)
+      if (r.sessaoExpirada) { router.refresh(); return }
+      if (pendRef.current || !r.ok || !r.dados) return
+      const dados = r.dados
+      setD(atual => {
+        const a = atual.pessoas.map(p => p.id).sort().join(), b = dados.pessoas.map(p => p.id).sort().join()
+        if (a !== b) { setAviso('Outra pessoa da escola também está preenchendo: a lista foi atualizada.'); setTimeout(() => setAviso(''), 8000) }
+        return dados
+      })
+    }, 7000)
+    return () => clearInterval(t)
+  }, [token, router])
   const [texto, setTexto] = useState('')
   const [resumo, setResumo] = useState<string[]>([])
 
@@ -228,6 +247,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
         {existentes.length > 0 && ' Quem já está cadastrado já aparece: corrija o que mudou ou marque quem saiu.'} Tudo é salvo sozinho: pode sair para buscar uma informação e voltar neste link quando quiser. Campos com {obrig} são essenciais.
       </p>
 
+      {aviso && <p style={{ border: '1px solid #bfdbfe', borderRadius: 10, padding: '.6rem .9rem', background: '#eff6ff', color: '#1e40af', marginTop: '1rem', fontSize: '.85rem' }}>{aviso}</p>}
       {enviado && <p style={{ border: '1px solid #bbf7d0', borderRadius: 10, padding: '.7rem .9rem', background: '#f0fdf4', color: '#166534', marginTop: '1rem', fontSize: '.86rem' }}>✔ Recebemos as suas respostas. Se precisar corrigir ou incluir alguém, altere abaixo e envie de novo.</p>}
       {d.status === 'em_preenchimento' && d.pessoas.length > 0 && <p style={{ border: '1px solid #fde68a', borderRadius: 10, padding: '.7rem .9rem', background: '#fffbeb', color: '#92400e', marginTop: '1rem', fontSize: '.85rem' }}>As alterações já estão salvas. Quando terminar, clique em <b>Enviar</b> no fim da página.</p>}
       {leitura && <p style={{ border: '1px solid #c7d2fe', borderRadius: 10, padding: '.7rem .9rem', background: '#eef2ff', color: '#3730a3', marginTop: '1rem', fontSize: '.86rem' }}>✔ Os acessos já foram atualizados na plataforma. Para novas mudanças, fale com a Cidade Viva Education.</p>}

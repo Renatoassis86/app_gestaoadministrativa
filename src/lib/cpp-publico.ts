@@ -176,11 +176,20 @@ export async function removerPessoaNova(token: string, pessoaId: string): Promis
   return devolver(admin, c.id)
 }
 
+// Atualização silenciosa (sem tocar no cadastro): traz o que outras pessoas da escola fizeram ao mesmo tempo.
+export async function buscarCadastro(token: string): Promise<PubRes> {
+  const { admin, c } = await atual(token)
+  if (!c) return { ok: false, sessaoExpirada: true, error: EXPIRADA }
+  return devolver(admin, c.id)
+}
+
 export async function salvarRespondente(token: string, nome: string, cargo: string): Promise<PubRes> {
   const { admin, c } = await atual(token)
   if (!c) return { ok: false, sessaoExpirada: true, error: EXPIRADA }
   if (!editavelPelaEscola(c.status)) return { ok: false, error: LEITURA }
-  await tocar(admin, c, { respondente_nome: limpa(nome, 120) || null, respondente_cargo: limpa(cargo, 80) || null })
+  const novoNome = limpa(nome, 120) || null
+  await tocar(admin, c, { respondente_nome: novoNome, respondente_cargo: limpa(cargo, 80) || null })
+  if (novoNome && novoNome !== c.respondente_nome) await registrar(admin, c.id, 'preenchido_por', 'escola', { nome: novoNome })   // várias pessoas podem preencher: fica o histórico de quem foi
   return { ok: true }
 }
 

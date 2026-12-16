@@ -19,7 +19,7 @@ const h2: React.CSSProperties = { margin: '0 0 .5rem', fontSize: '1rem', color: 
 const btn: React.CSSProperties = { padding: '.45rem 1rem', border: 'none', borderRadius: 9999, background: '#16a34a', color: '#fff', fontWeight: 800, fontSize: '.82rem', cursor: 'pointer' }
 const btn2: React.CSSProperties = { ...btn, background: '#fff', color: '#334155', border: '1px solid #cbd5e1' }
 const dt = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
-const ROT_EVENTO: Record<string, string> = { criado: 'Cadastro criado', lista_importada: 'Lista de cadastrados importada', acesso_gerado: 'Link e PIN gerados', aberto: 'Escola abriu o link', decisao: 'Escola decidiu sobre uma pessoa', pessoa_adicionada: 'Escola adicionou uma pessoa', pessoa_removida: 'Escola removeu uma pessoa', colagem: 'Escola colou linhas da planilha dela', respondido: 'Escola enviou as respostas', aplicado: 'Marcado como aplicado', reaberto: 'Cadastro reaberto', revogado: 'Link revogado', pin_errado: 'PIN errado', bloqueado: 'Acesso bloqueado por tentativas' }
+const ROT_EVENTO: Record<string, string> = { criado: 'Cadastro criado', lista_importada: 'Lista de cadastrados importada', acesso_gerado: 'Link e PIN gerados', aberto: 'Escola abriu o link', decisao: 'Escola decidiu sobre uma pessoa', pessoa_adicionada: 'Escola adicionou uma pessoa', pessoa_removida: 'Escola removeu uma pessoa', colagem: 'Escola colou linhas da planilha dela', respondido: 'Escola enviou as respostas', aplicado: 'Marcado como aplicado', reaberto: 'Cadastro reaberto', revogado: 'Link revogado', preenchido_por: 'Alguém da escola passou a preencher', pin_errado: 'PIN errado', bloqueado: 'Acesso bloqueado por tentativas' }
 
 export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, manuais, qtdProfessoresCsv }: Props) {
   const router = useRouter()
@@ -141,7 +141,7 @@ export function DetalheCadastroClient({ cadastro: c, escola, pessoas, eventos, m
       <section style={caixa}>
         <h2 style={h2}>Histórico</h2>
         <div style={{ fontSize: '.78rem', color: '#475569', display: 'grid', gap: '.15rem' }}>
-          {eventos.map((e, i) => <div key={i}>{dt(e.created_at)} · {ROT_EVENTO[e.tipo] ?? e.tipo} ({e.autor}){e.detalhe?.pessoa ? ` · ${String(e.detalhe.pessoa)}` : ''}{e.detalhe?.responsavel ? ` · enviado por ${String(e.detalhe.responsavel)}` : ''}</div>)}
+          {eventos.map((e, i) => <div key={i}>{dt(e.created_at)} · {ROT_EVENTO[e.tipo] ?? e.tipo} ({e.autor}){e.detalhe?.pessoa ? ` · ${String(e.detalhe.pessoa)}` : ''}{e.detalhe?.nome ? ` · ${String(e.detalhe.nome)}` : ''}{e.detalhe?.responsavel ? ` · enviado por ${String(e.detalhe.responsavel)}` : ''}</div>)}
         </div>
       </section>
 
