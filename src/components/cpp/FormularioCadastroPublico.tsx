@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { colarPessoas, enviarCadastro, novaLinha, removerPessoaNova, salvarPessoa, salvarRespondente, salvarSerie, type PatchPessoa, type PubRes } from '@/lib/cpp-publico'
-import { PAPEIS, SERIES, faltaNaNova, pendenciasEnvio, type Papel, type Pessoa, type SeriesAlunos } from '@/lib/cpp'
+import { PAPEIS, SERIES, faltaNaNova, novaVazia, pendenciasEnvio, type Papel, type Pessoa, type SeriesAlunos } from '@/lib/cpp'
 import type { CadastroPublico } from '@/lib/cpp-servidor'
 
 const cel: React.CSSProperties = { padding: '.3rem .35rem', borderTop: '1px solid #e2e8f0', verticalAlign: 'top' }
@@ -134,6 +134,84 @@ function Linha({ p, series, leitura, salvar, marcar, remover, erroLinha }: { p: 
   )
 }
 
+// Página de resumo: tudo o que a escola informou, para conferir, voltar a editar ou enviar de vez.
+function Resumo({ d, respNome, respCargo, falta, enviado, leitura, pendente, erro, editar, enviar }: {
+  d: CadastroPublico; respNome: string; respCargo: string; falta: string[]; enviado: boolean; leitura: boolean; pendente: boolean; erro: string; editar: () => void; enviar: () => void
+}) {
+  const pessoas = d.pessoas.filter(p => !novaVazia(p))
+  const situacao = (p: Pessoa) => p.decisao === 'desligar' ? 'Saiu da escola' : p.origem === 'nova' ? 'Novo' : ((p.email_novo ?? '') !== '' || (p.papel_novo ?? '') !== '') ? 'Alterado' : 'Continua'
+  const cor = (s: string) => s === 'Saiu da escola' ? '#b91c1c' : s === 'Novo' ? '#15803d' : s === 'Alterado' ? '#92400e' : '#475569'
+  const contagem = (s: string) => pessoas.filter(p => situacao(p) === s).length
+  const series = SERIES.filter(sr => sr in d.series)
+  const botao: React.CSSProperties = { padding: '.7rem 1.3rem', borderRadius: 9999, fontWeight: 800, fontSize: '.95rem', cursor: 'pointer' }
+  const caixa: React.CSSProperties = { border: '1px solid #e2e8f0', borderRadius: 12, padding: '.8rem', background: '#fff', marginTop: '.8rem' }
+  return (
+    <div>
+      <p style={{ fontSize: '.78rem', fontWeight: 700, letterSpacing: '.08em', textTransform: 'uppercase', color: '#15803d', margin: 0 }}>Cadastro Plataforma Educacional · Resumo</p>
+      <h1 style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontSize: '1.9rem', lineHeight: 1.15, margin: '.3rem 0 .5rem' }}>{d.escolaNome}</h1>
+      {enviado
+        ? <p style={{ border: '1px solid #bbf7d0', borderRadius: 10, padding: '.7rem .9rem', background: '#f0fdf4', color: '#166534', fontSize: '.88rem', margin: 0 }}>✔ Recebemos as suas respostas. Está tudo certo? Se precisar corrigir ou incluir alguém, clique em Editar e envie de novo.</p>
+        : <p style={{ fontSize: '.9rem', color: '#475569', lineHeight: 1.55, margin: 0 }}>Confira o que foi cadastrado. Se algo estiver errado, volte e edite. Quando estiver tudo certo, envie definitivamente para a Cidade Viva Education.</p>}
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '.5rem', marginTop: '.8rem' }}>
+        {(['Continua', 'Alterado', 'Novo', 'Saiu da escola'] as const).map(s => (
+          <div key={s} style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: '.5rem .7rem', background: '#fff' }}>
+            <div style={{ fontSize: '.64rem', fontWeight: 800, textTransform: 'uppercase', color: '#64748b' }}>{s === 'Continua' ? 'Continuam' : s === 'Alterado' ? 'Alterados' : s === 'Novo' ? 'Novos' : 'Saíram'}</div>
+            <div style={{ fontSize: '1.4rem', fontWeight: 800, color: cor(s) }}>{contagem(s)}</div>
+          </div>
+        ))}
+      </div>
+
+      <div style={caixa}>
+        <div style={{ fontSize: '.86rem', fontWeight: 800, marginBottom: '.4rem' }}>Quantos alunos há em cada série</div>
+        {series.length === 0
+          ? <div style={{ fontSize: '.82rem', color: '#92400e' }}>Nenhuma série informada ainda.</div>
+          : <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.4rem' }}>{series.map(sr => (
+              <span key={sr} style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 9999, padding: '.25rem .7rem', fontSize: '.82rem' }}><b>{sr}</b>: {d.series[sr] ?? '—'} aluno(s)</span>
+            ))}</div>}
+      </div>
+
+      <div style={{ ...caixa, padding: 0, overflowX: 'auto' }}>
+        <table style={{ width: '100%', minWidth: 700, borderCollapse: 'collapse' }}>
+          <thead><tr><th style={th}>Nome</th><th style={th}>E-mail</th><th style={th}>Acesso</th><th style={th}>Série</th><th style={th}>Cargo</th><th style={th}>Situação</th></tr></thead>
+          <tbody>
+            {pessoas.map(p => {
+              const s = situacao(p)
+              const papel = (p.origem === 'nova' ? p.papel_novo : (p.papel_novo ?? p.papel_atual)) as Papel | null
+              return (
+                <tr key={p.id} style={{ opacity: s === 'Saiu da escola' ? .65 : 1 }}>
+                  <td style={{ ...cel, fontSize: '.84rem', fontWeight: 600, textDecoration: s === 'Saiu da escola' ? 'line-through' : 'none' }}>{p.nome || '—'}</td>
+                  <td style={{ ...cel, fontSize: '.82rem' }}>{p.origem === 'nova' ? (p.email || '—') : (p.email_novo || p.email)}</td>
+                  <td style={{ ...cel, fontSize: '.82rem' }}>{papel ? PAPEIS[papel].nome.split(' (')[0] : '—'}</td>
+                  <td style={{ ...cel, fontSize: '.82rem' }}>{p.curriculos || '—'}</td>
+                  <td style={{ ...cel, fontSize: '.82rem' }}>{p.cargo || '—'}</td>
+                  <td style={{ ...cel, fontSize: '.8rem', fontWeight: 700, color: cor(s) }}>{s}</td>
+                </tr>
+              )
+            })}
+            {pessoas.length === 0 && <tr><td colSpan={6} style={{ ...cel, textAlign: 'center', color: '#64748b', padding: '1rem' }}>Nenhuma pessoa informada.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+
+      <div style={{ fontSize: '.82rem', color: '#334155', marginTop: '.8rem' }}>Preenchido por: <b>{respNome || '—'}</b>{respCargo ? ` (${respCargo})` : ''}</div>
+
+      {erro && <p role="alert" style={{ color: '#b91c1c', fontSize: '.88rem', marginTop: '.8rem' }}>{erro}</p>}
+      {!enviado && falta.length > 0 && <ul style={{ fontSize: '.8rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '.6rem 1.4rem', marginTop: '.8rem' }}>{falta.map(f => <li key={f}>{f}</li>)}</ul>}
+      {!leitura && (
+        <div style={{ display: 'flex', gap: '.6rem', flexWrap: 'wrap', marginTop: '1rem' }}>
+          <button type="button" onClick={editar} style={{ ...botao, border: '2px solid #64748b', background: '#fff', color: '#334155' }}>{enviado ? '✎ Editar respostas' : '← Voltar e editar'}</button>
+          {!enviado && <button type="button" disabled={pendente || falta.length > 0} onClick={enviar}
+            style={{ ...botao, flex: 1, minWidth: 240, border: 'none', background: falta.length ? '#94a3b8' : '#16a34a', color: '#fff', cursor: falta.length ? 'not-allowed' : 'pointer' }}>
+            {pendente ? 'Enviando…' : 'Enviar definitivamente'}
+          </button>}
+        </div>
+      )}
+      {leitura && <p style={{ border: '1px solid #c7d2fe', borderRadius: 10, padding: '.7rem .9rem', background: '#eef2ff', color: '#3730a3', marginTop: '1rem', fontSize: '.86rem' }}>✔ Os acessos já foram atualizados na plataforma. Para novas mudanças, fale com a Cidade Viva Education.</p>}
+    </div>
+  )
+}
+
 export function FormularioCadastroPublico({ token, inicial }: { token: string; inicial: CadastroPublico }) {
   const router = useRouter()
   const [d, setD] = useState(inicial)
@@ -143,6 +221,7 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
   const [respNome, setRespNome] = useState(inicial.respondenteNome)
   const [respCargo, setRespCargo] = useState(inicial.respondenteCargo)
   const [colar, setColar] = useState(false)
+  const [verResumo, setVerResumo] = useState(inicial.status === 'respondido' || inicial.status === 'aplicado')
   // Todas as gravações saem uma de cada vez, na ordem em que a escola fez: evita que cliques rápidos se sobreponham e que uma resposta antiga desfaça uma nova.
   const fila = useRef<Promise<unknown>>(Promise.resolve())
   const emFila = <T,>(fn: () => Promise<T>): Promise<T> => { const p = fila.current.then(fn, fn); fila.current = p.catch(() => undefined); return p }
@@ -175,6 +254,12 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
       marcar={serie => emFila(() => salvarSerie(token, serie, true, d.series[serie] ?? null)).then(aplicar)}
       remover={() => { if (confirm('Remover esta pessoa da lista?')) rodar(() => removerPessoaNova(token, p.id)) }} />
   )
+
+  if (verResumo) {
+    return <Resumo d={d} respNome={respNome} respCargo={respCargo} falta={falta} enviado={enviado} leitura={leitura} pendente={pendente} erro={erro}
+      editar={() => { setErro(''); setVerResumo(false); window.scrollTo({ top: 0 }) }}
+      enviar={() => start(async () => { aplicar(await emFila(async () => { await salvarRespondente(token, respNome, respCargo); return enviarCadastro(token) })) })} />
+  }
 
   return (
     <div>
@@ -252,10 +337,10 @@ export function FormularioCadastroPublico({ token, inicial }: { token: string; i
       {!leitura && (
         <>
           {falta.length > 0 && <ul style={{ fontSize: '.8rem', color: '#92400e', background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '.6rem 1.4rem', marginTop: '1rem' }}>{falta.map(f => <li key={f}>{f}</li>)}</ul>}
-          <button type="button" disabled={pendente || falta.length > 0}
-            onClick={() => start(async () => { aplicar(await emFila(async () => { await salvarRespondente(token, respNome, respCargo); return enviarCadastro(token) })) })}
-            style={{ width: '100%', marginTop: '1rem', padding: '.9rem', border: 'none', borderRadius: 9999, background: falta.length ? '#94a3b8' : '#16a34a', color: '#fff', fontWeight: 800, fontSize: '1rem', cursor: falta.length ? 'not-allowed' : 'pointer' }}>
-            {pendente ? 'Enviando…' : enviado ? 'Enviar novamente' : 'Enviar para a Cidade Viva Education'}
+          <button type="button" disabled={pendente}
+            onClick={() => start(async () => { await emFila(() => salvarRespondente(token, respNome, respCargo)); setVerResumo(true); window.scrollTo({ top: 0 }) })}
+            style={{ width: '100%', marginTop: '1rem', padding: '.9rem', border: 'none', borderRadius: 9999, background: '#16a34a', color: '#fff', fontWeight: 800, fontSize: '1rem', cursor: 'pointer' }}>
+            Revisar o resumo e enviar
           </button>
           <p style={{ fontSize: '.72rem', color: '#64748b', textAlign: 'center' }}>Tudo é salvo a cada passo. Você pode voltar a este link para editar quando quiser, até a equipe aplicar na plataforma.</p>
         </>
