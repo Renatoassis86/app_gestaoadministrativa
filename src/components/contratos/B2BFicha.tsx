@@ -9,7 +9,7 @@ import { RevisaoFinal } from '@/components/contratos/RevisaoFinal'
 import { LogoB2B } from '@/components/contratos/LogoB2B'
 import { ArquivosEscola, type ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import { COR_STATUS } from '@/components/contratos/B2BLista'
-import { confirmarCamposB2B, salvarCampoB2B } from '@/lib/b2b-escolas-actions'
+import { confirmarCamposB2B, salvarCampoB2B, removerB2B } from '@/lib/b2b-escolas-actions'
 import {
   BLOCOS, aConferir, calcular, erroDeFormato, fmtData, fmtMoeda, impedimentosParaValidar, alertaPrazo, percentualPreenchido, obrigatoriosEmBranco, rotuloCurto,
   type Campo, type Registro,
@@ -85,6 +85,14 @@ export function B2BFicha({ r, historico, arquivos, mostrarHistorico = false }: {
       setMsg({ t: 'ok', m: 'Endereço preenchido pelo CEP. Confira o número e o complemento.' })
     } catch { setMsg({ t: 'erro', m: 'Não foi possível consultar o CEP agora. Preencha o endereço à mão.' }) }
   }
+  const remover = () => {
+    if (!confirm(`Remover "${r.escola}" da planilha de boletos (B2B)? Só este registro é apagado; a escola no CRM e os arquivos do contrato continuam. Não dá para desfazer.`)) return
+    start(async () => {
+      const res = await removerB2B(r.id)
+      if (!res.ok) { setMsg({ t: 'erro', m: res.error ?? 'Não foi possível remover.' }); return }
+      router.push('/contratos/b2b/planilha'); router.refresh()
+    })
+  }
   const confirmar = (chaves: string[]) => start(async () => { const res = await confirmarCamposB2B(r.id, chaves); setMsg(res.ok ? { t: 'ok', m: 'Confirmado' } : { t: 'erro', m: res.error ?? 'Erro' }); router.refresh() })
 
   return (
@@ -97,6 +105,7 @@ export function B2BFicha({ r, historico, arquivos, mostrarHistorico = false }: {
           <span style={{ fontSize: '.76rem', fontWeight: 700, color: msg?.t === 'erro' ? '#b91c1c' : '#047857', maxWidth: 360 }}>{pend ? 'Salvando…' : msg?.m}{salvoEm && msg?.t !== 'erro' ? ` · ${salvoEm}` : ''}</span>
           <button onClick={() => setRevisando(true)} style={{ padding: '.5rem 1.2rem', borderRadius: 9999, background: '#16a34a', color: '#fff', border: 'none', fontWeight: 900, fontSize: '.84rem', cursor: 'pointer' }}>✓ Revisar e confirmar o cadastro</button>
           <a href={`/contratos/b2b/${r.id}/pdf`} target="_blank" rel="noreferrer" style={{ padding: '.45rem 1rem', borderRadius: 9999, background: '#fff', color: '#15803d', border: '1px solid #bbf7d0', fontWeight: 700, fontSize: '.8rem', textDecoration: 'none' }}>⬇ Ficha em PDF</a>
+          <button type="button" onClick={remover} disabled={pend} style={{ padding: '.45rem 1rem', borderRadius: 9999, background: '#fff', color: '#b91c1c', border: '1px solid #fecaca', fontWeight: 700, fontSize: '.8rem', cursor: 'pointer' }}>🗑 Remover da planilha</button>
         </div>
       </div>
 
