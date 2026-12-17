@@ -108,5 +108,24 @@ export function filtrarBusca<T>(itens: T[], consulta: string, texto: (item: T) =
   return pontos.map(p => p.item)
 }
 
+/** Como filtrarBusca, mas se nada combinar com TODAS as palavras, aceita que falte uma (ou metade, com mais de 3 palavras).
+ *  Ex.: "livraria escola crista de curitiba" acha "ESCOLA CRISTA DE CURITIBA LTDA". */
+export function filtrarBuscaFlex<T>(itens: T[], consulta: string, texto: (item: T) => string): T[] {
+  const exato = filtrarBusca(itens, consulta, texto)
+  if (exato.length) return exato
+  const termos = normalizar(consulta).split(' ').filter(t => t.length >= 2)
+  if (termos.length < 2) return exato
+  const minimo = Math.max(1, termos.length <= 3 ? termos.length - 1 : Math.ceil(termos.length / 2))
+  const pontos: { item: T; n: number; soma: number; i: number }[] = []
+  itens.forEach((item, i) => {
+    const t = texto(item)
+    let n = 0, soma = 0
+    for (const termo of termos) { const p = pontuar(t, termo); if (p > 0) { n++; soma += p } }
+    if (n >= minimo) pontos.push({ item, n, soma, i })
+  })
+  pontos.sort((a, b) => b.n - a.n || b.soma - a.soma || a.i - b.i)
+  return pontos.map(p => p.item)
+}
+
 /** Só diz se combina (para filtros que já têm a própria ordem). */
 export const combina = (texto: string, consulta: string) => pontuar(texto, consulta) > 0

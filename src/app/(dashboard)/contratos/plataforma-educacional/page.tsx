@@ -10,14 +10,25 @@ export default async function CadastrosPlataformaPedagogica() {
   const u = await exigirComercial()
   if (!u) return <div style={{ padding: '2rem' }}>Sem permissão para ver esta seção.</div>
   const admin = createAdminClient()
-  const [{ data: cads, error }, { data: escolas }, { data: pessoas }, { data: parceirasRj }, { data: contratos }] = await Promise.all([
+  // O Supabase devolve no máximo ~1000 linhas por consulta: lê as escolas em páginas para nenhuma ficar de fora.
+  const lerEscolas = async () => {
+    const todas: { id: string; nome: string; cnpj: string | null }[] = []
+    for (let de = 0; de < 20000; de += 1000) {
+      const { data } = await admin.from('escolas').select('id, nome, cnpj').order('nome').order('id').range(de, de + 999)
+      if (!data?.length) break
+      todas.push(...data)
+      if (data.length < 1000) break
+    }
+    return todas
+  }
+  const [{ data: cads, error }, escolas, { data: pessoas }, { data: parceirasRj }, { data: contratos }] = await Promise.all([
     // nunca seleciona pin_hash, token nem sessão
     admin.from('cpp_cadastros').select('id, escola_id, status, responsavel, respondido_em, ultimo_acesso_em, updated_at').order('updated_at', { ascending: false }),
-    admin.from('escolas').select('id, nome, cnpj').order('nome').limit(3000),
+    lerEscolas(),
     admin.from('cpp_pessoas').select('cadastro_id, origem').limit(20000),
-    // escolas parceiras = as do quadro de reajustes (novas e veteranas) + as que já têm contrato cadastrado
+    // escolas parceiras = as do quadro de reajustes (novas e veteranas) + as que têm qualquer contrato cadastrado (mesmo sem modelo preenchido)
     admin.from('contratos_reajustes').select('id, escola, categoria, escola_id').limit(2000),
-    admin.from('contratos').select('escola_id').not('modalidade', 'is', null).limit(2000),
+    admin.from('contratos').select('escola_id').limit(5000),
   ])
   if (error) {
     return (
@@ -64,9 +75,11 @@ export default async function CadastrosPlataformaPedagogica() {
   }
   for (const c of contratos ?? []) if (c.escola_id) parceiraIds.add(c.escola_id)
   const vistos = new Set<string>()
+  // Parceiras primeiro; depois TODAS as outras escolas do CRM (marcadas "fora do quadro"), para nenhuma escola sumir da busca.
   const opcoes = [
-    ...(escolas ?? []).filter(e => parceiraIds.has(e.id)).map(e => ({ id: e.id, nome: e.nome, cnpj: e.cnpj, categoria: categoriaDe.get(e.id) ?? null, parceira: null as string | null })),
-    ...extras,
+    ...(escolas ?? []).filter(e => parceiraIds.has(e.id)).map(e => ({ id: e.id, nome: e.nome, cnpj: e.cnpj, categoria: categoriaDe.get(e.id) ?? null, parceira: null as string | null, fora: false })),
+    ...extras.map(x => ({ ...x, fora: false })),
+    ...(escolas ?? []).filter(e => !parceiraIds.has(e.id)).map(e => ({ id: e.id, nome: e.nome, cnpj: e.cnpj, categoria: null as string | null, parceira: null as string | null, fora: true })),
   ].filter(o => { if (vistos.has(o.id) && !o.id.startsWith('nova:')) return false; vistos.add(o.id); return true })
   return <ListaCadastrosClient linhas={linhas} escolas={opcoes} />
 }

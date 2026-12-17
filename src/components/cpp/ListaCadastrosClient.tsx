@@ -5,10 +5,10 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { criarCadastro, excluirCadastro } from '@/lib/cpp-actions'
 import { STATUS_TEXTO, type StatusCadastro } from '@/lib/cpp'
-import { filtrarBusca } from '@/lib/busca-inteligente'
+import { filtrarBusca, filtrarBuscaFlex } from '@/lib/busca-inteligente'
 
 export interface LinhaCadastro { id: string; escola: string; cnpj: string; status: string; responsavel: string | null; existentes: number; novas: number; respondidoEm: string | null; ultimoAcesso: string | null }
-export interface OpcaoEscola { id: string; nome: string; cnpj: string | null; categoria?: string | null; parceira?: string | null }
+export interface OpcaoEscola { id: string; nome: string; cnpj: string | null; categoria?: string | null; parceira?: string | null; fora?: boolean }
 
 const dt = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
 const COR: Record<string, string> = { rascunho: '#64748b', enviado: '#b45309', em_preenchimento: '#0369a1', respondido: '#15803d', aplicado: '#4338ca' }
@@ -28,7 +28,7 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
   const filtradas = filtrarBusca(linhas.filter(l => status === 'todos' || l.status === status), busca, l => `${l.escola} ${l.cnpj}`)
   const jaTem = useMemo(() => new Set(linhas.map(l => l.cnpj + l.escola)), [linhas])
   const opcoes = useMemo(() => {
-    return filtrarBusca(escolas, buscaEscola, e => `${e.nome} ${e.cnpj ?? ''} ${e.parceira ?? ''}`).slice(0, 80)
+    return filtrarBuscaFlex(escolas, buscaEscola, e => `${e.nome} ${e.cnpj ?? ''} ${e.parceira ?? ''}`).slice(0, 80)
   }, [escolas, buscaEscola])
 
   function criar() {
@@ -87,12 +87,12 @@ export function ListaCadastrosClient({ linhas, escolas }: { linhas: LinhaCadastr
               return (
                 <button key={e.id} type="button" role="option" aria-selected={marcado} onClick={() => setEscolaId(e.id)}
                   style={{ display: 'block', width: '100%', textAlign: 'left', border: 'none', borderRadius: 8, padding: '.45rem .6rem', fontSize: '.88rem', cursor: 'pointer', background: marcado ? '#16a34a' : 'transparent', color: marcado ? '#fff' : '#0f172a', fontWeight: marcado ? 700 : 400 }}>
-                  {marcado ? '✓ ' : ''}{e.nome}{e.cnpj ? ` · ${e.cnpj}` : ''}{e.categoria ? ` · ${e.categoria}` : ''}{e.id.startsWith('nova:') ? ' · criar no CRM' : ''}{e.parceira ? ` · confirme: é a parceira ${e.parceira}?` : ''}{jaTem.has((e.cnpj ?? '') + e.nome) ? ' (já tem cadastro)' : ''}
+                  {marcado ? '✓ ' : ''}{e.nome}{e.cnpj ? ` · ${e.cnpj}` : ''}{e.categoria ? ` · ${e.categoria}` : ''}{e.id.startsWith('nova:') ? ' · criar no CRM' : ''}{e.parceira ? ` · confirme: é a parceira ${e.parceira}?` : ''}{e.fora ? ' · sem contrato no sistema' : ''}{jaTem.has((e.cnpj ?? '') + e.nome) ? ' (já tem cadastro)' : ''}
                 </button>
               )
             })}
           </div>
-          {opcoes.length === 0 && <p style={{ fontSize: '.8rem', color: '#64748b' }}>Nenhuma escola parceira encontrada com esse nome. Só aparecem as escolas parceiras (novas e veteranas, com contrato). A busca aceita erro de digitação.</p>}
+          {opcoes.length === 0 && <p style={{ fontSize: '.8rem', color: '#64748b' }}>Nenhuma escola encontrada. A busca ignora acento, maiúscula e pontuação e aceita erro de digitação; procura em todas as escolas do CRM (as parceiras aparecem primeiro). Tente só uma parte do nome ou o CNPJ.</p>}
           {erro && <p style={{ color: '#b91c1c', fontSize: '.85rem' }}>{erro}</p>}
           <button type="button" disabled={!escolaId || pendente} onClick={criar}
             style={{ marginTop: '.6rem', padding: '.55rem 1.2rem', border: 'none', borderRadius: 9999, background: escolaId ? '#16a34a' : '#94a3b8', color: '#fff', fontWeight: 800, cursor: escolaId ? 'pointer' : 'not-allowed' }}>
