@@ -44,7 +44,8 @@ const extrairJson = (t: string): Record<string, unknown> | null => {
 
 /** Chamada genérica: manda o PDF/imagem + instruções e devolve o JSON que a IA respondeu. */
 export async function lerDocumentoComIA(arquivo: Buffer, extensao: string, prompt: string): Promise<{ ok: true; dados: Record<string, unknown> } | { ok: false; error: string }> {
-  const chave = process.env.ANTHROPIC_API_KEY
+  // tira espaço, quebra de linha e aspas coladas junto da chave (causa comum de "invalid x-api-key")
+  const chave = process.env.ANTHROPIC_API_KEY?.trim().replace(/^["']+|["']+$/g, '').trim()
   if (!chave) return { ok: false, error: 'A leitura automática ainda não foi ativada: falta a chave ANTHROPIC_API_KEY na Vercel (Settings › Environment Variables).' }
   const ext = extensao.toLowerCase()
   const bloco = ext === 'pdf'
@@ -59,7 +60,8 @@ export async function lerDocumentoComIA(arquivo: Buffer, extensao: string, promp
     body: JSON.stringify({ model: 'claude-sonnet-5-5', max_tokens: 8192, messages: [{ role: 'user', content: [bloco, { type: 'text', text: prompt }] }] }),
   })
   const j: any = await resp.json().catch(() => null)
-  if (!resp.ok) return { ok: false, error: `Falha ao ler o contrato (${resp.status}): ${j?.error?.message ?? 'erro desconhecido'}` }
+  if (resp.status === 401 || resp.status === 403) return { ok: false, error: 'A leitura automática está indisponível: a chave ANTHROPIC_API_KEY da Vercel foi recusada pela Anthropic (inválida ou sem permissão). Preencha à mão; o arquivo enviado será anexado ao cadastrar.' }
+  if (!resp.ok) return { ok: false, error: `Falha ao ler o contrato (${resp.status}): ${j?.error?.message ?? 'erro desconhecido'}. Preencha à mão; o arquivo enviado será anexado ao cadastrar.` }
   const texto = (j?.content ?? []).filter((c: any) => c.type === 'text').map((c: any) => c.text).join('\n')
   const dados = extrairJson(texto)
   if (!dados) return { ok: false, error: 'A leitura não devolveu dados no formato esperado. Tente de novo.' }

@@ -91,8 +91,9 @@ export function ContratoForm({ modo, escolas, inicial }: { modo: 'novo' | 'edita
     setLendo('Lendo o contrato… (pode levar até 1 minuto)')
     const r = await lerContratoNovo(prep.path)
     setLendo('')
-    if (!r.ok || !r.dados) { setAviso({ tipo: 'erro', texto: r.error ?? 'Não consegui ler o contrato. Preencha à mão.' }); return }
+    // O arquivo já subiu: guarda para anexar ao cadastrar, mesmo que a leitura automática falhe.
     setAnexo({ path: prep.path, nome: file.name })
+    if (!r.ok || !r.dados) { setAviso({ tipo: 'erro', texto: r.error ?? 'Não consegui ler o contrato. Preencha à mão; o arquivo enviado será anexado ao cadastrar.' }); return }
     preencher(r.dados)
   }
 
