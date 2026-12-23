@@ -73,20 +73,21 @@ export function RevisaoFinal({ r, anexos, onFechar }: { r: Registro; anexos: Ane
 
         {imp.length > 0 && (
           <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 10, padding: '.6rem .8rem', fontSize: '.8rem', color: '#991b1b', marginBottom: '.8rem' }}>
-            <strong>Ainda não dá para confirmar:</strong>
+            <strong>Falta para salvar o cadastro:</strong>
             <ul style={{ margin: '.2rem 0 0 1rem', padding: 0 }}>{imp.map((m, i) => <li key={i}>{m}</li>)}</ul>
           </div>
         )}
         {erro && <p style={{ color: '#991b1b', fontSize: '.82rem', fontWeight: 700 }}>{erro}</p>}
         {ok ? (
           <div style={{ background: '#f0fdf4', border: '2px solid #86efac', borderRadius: 10, padding: '.7rem .9rem', color: '#14532d', fontWeight: 800 }}>
-            ✓ Escola validada. Avise o Renato: ele gera o pedido e os boletos.
+            ✓ Cadastro salvo com sucesso! Agora vamos fazer o cadastro da loja no B2B da Eskolare.
+            <div style={{ fontWeight: 600, fontSize: '.8rem', marginTop: 4 }}>A escola ficou como Validada. O Renato cria o acordo, gera o pedido e os boletos.</div>
             <div><button onClick={onFechar} style={{ marginTop: 6, border: 'none', background: '#16a34a', color: '#fff', fontWeight: 800, borderRadius: 999, padding: '.4rem 1.1rem', cursor: 'pointer' }}>Fechar</button></div>
           </div>
         ) : (
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button onClick={onFechar} style={{ border: '1px solid #cbd5e1', background: '#fff', color: '#334155', fontWeight: 800, borderRadius: 999, padding: '.55rem 1.2rem', cursor: 'pointer' }}>Voltar e corrigir</button>
-            <button onClick={confirmar} disabled={gravando || imp.length > 0 || r.status === 'Validado'} style={{ border: 'none', background: imp.length || r.status === 'Validado' ? '#cbd5e1' : '#16a34a', color: '#fff', fontWeight: 900, borderRadius: 999, padding: '.55rem 1.4rem', cursor: imp.length ? 'not-allowed' : 'pointer' }}>{r.status === 'Validado' ? 'Já validada' : gravando ? 'Confirmando…' : '✓ Está tudo certo: confirmar e validar'}</button>
+            <button onClick={confirmar} disabled={gravando || imp.length > 0 || r.status === 'Validado'} style={{ border: 'none', background: imp.length || r.status === 'Validado' ? '#cbd5e1' : '#16a34a', color: '#fff', fontWeight: 900, borderRadius: 999, padding: '.55rem 1.4rem', cursor: imp.length ? 'not-allowed' : 'pointer' }}>{r.status === 'Validado' ? 'Já validada' : gravando ? 'Salvando…' : '✓ Salvar cadastro e liberar para a loja B2B'}</button>
           </div>
         )}
       </div>

@@ -37,7 +37,7 @@ export const BLOCOS: Bloco[] = [
     { chave: 'razao_social', rotulo: 'Razão social', tipo: 'texto', obrig: true },
     { chave: 'nome_plataforma', rotulo: 'Nome na plataforma', tipo: 'texto', obrig: true },
     { chave: 'logo_enviada', rotulo: 'Logo enviada', tipo: 'simnao' },
-    { chave: 'inscricao_estadual', rotulo: 'Inscrição estadual (número ou "não tem")', tipo: 'texto', obrig: true },
+    { chave: 'inscricao_estadual', rotulo: 'Inscrição estadual (se tiver)', tipo: 'texto' },
   ] },
   { id: 'endereco', titulo: '3. Endereço (entrega e faturamento)', campos: [
     { chave: 'cep', rotulo: 'CEP', tipo: 'cep', obrig: true, ajuda: 'Ao informar o CEP, rua, bairro, cidade e UF são buscados.' },
