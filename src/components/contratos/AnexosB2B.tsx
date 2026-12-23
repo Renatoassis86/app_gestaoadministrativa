@@ -4,7 +4,8 @@ import { useRef, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { BUCKET_CONTRATOS } from '@/lib/contratos'
 import { fmtData } from '@/lib/b2b-escolas'
-import { prepararUploadB2B, removerArquivoB2B } from '@/lib/b2b-escolas-actions'
+import { iniciarAnexoB2B, concluirAnexoB2B, removerArquivoB2B } from '@/lib/b2b-escolas-actions'
+import { urlArquivo } from '@/lib/contratos-docs-actions'
 import type { ArquivoContrato } from '@/components/contratos/ArquivosEscola'
 import type { Registro } from '@/lib/b2b-escolas'
 
@@ -39,26 +40,21 @@ export function AnexosB2B({ r, lista, setLista, onNovo, soContrato = false }: { 
     setEnvTipo(tipo); setErro('')
     const sb = createClient()
     const rotuloArq = desc.trim() ? `${desc.trim()} - ${file.name}` : file.name
-    const seguro = file.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_')
-    const path = r.escola_id ? `${r.escola_id}/${Date.now()}_${seguro}` : `b2b/${r.id}/${tipo}_${Date.now()}_${seguro}`
-    const prep = await prepararUploadB2B(r.id, path)
-    if (!prep.ok || !prep.token) { setErro(prep.error ?? 'Não foi possível enviar.'); setEnvTipo(null); return }
-    const up = await sb.storage.from(BUCKET_CONTRATOS).uploadToSignedUrl(path, prep.token, file, { contentType: file.type })
+    const prep = await iniciarAnexoB2B(r.id, tipo, file.name)
+    if (!prep.ok || !prep.token || !prep.path) { setErro(prep.error ?? 'Não foi possível enviar.'); setEnvTipo(null); return }
+    const up = await sb.storage.from(BUCKET_CONTRATOS).uploadToSignedUrl(prep.path, prep.token, file, { contentType: file.type })
     if (up.error) { setErro(up.error.message); setEnvTipo(null); return }
-    let novo: Anexo = { id: path, nome: rotuloArq, path, tipo }
-    if (r.escola_id) {
-      const { data, error } = await sb.from('contratos_arquivos').insert({ escola_id: r.escola_id, nome: rotuloArq, path, tamanho: file.size, tipo: file.type, categoria: tipo }).select('id, nome, path, created_at').single()
-      if (error || !data) { await removerArquivoB2B(r.id, path, null); setErro(error?.message ?? 'Erro ao registrar o arquivo.'); setEnvTipo(null); return }
-      novo = { id: data.id, nome: data.nome, path: data.path, tipo, data: String(data.created_at).slice(0, 10) }
-    }
+    const fim = await concluirAnexoB2B(r.id, prep.path, rotuloArq, file.size, file.type, tipo)
+    if (!fim.ok) { setErro(fim.error ?? 'Erro ao registrar o arquivo.'); setEnvTipo(null); return }
+    const novo: Anexo = { id: fim.id ?? prep.path, nome: rotuloArq, path: prep.path, tipo, data: fim.data }
     setLista(l => [novo, ...l]); setEnvTipo(null); onNovo(novo)
     if (desc) setDescricao('')
     for (const el of Object.values(refs.current)) if (el) el.value = ''
   }
   async function abrir(a: Anexo) {
-    const { data, error } = await createClient().storage.from(BUCKET_CONTRATOS).createSignedUrl(a.path, 120)
-    if (error || !data) { setErro(error?.message ?? 'Não foi possível abrir o arquivo.'); return }
-    window.open(data.signedUrl, '_blank', 'noopener')
+    const res = await urlArquivo(a.path)
+    if (!res.ok) { setErro(res.error); return }
+    window.open(res.url, '_blank', 'noopener')
   }
   async function tirar(a: Anexo) {
     if (!confirm(`Remover "${a.nome}"?`)) return

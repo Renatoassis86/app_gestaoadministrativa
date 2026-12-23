@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { exigirComercial } from '@/lib/eskolare-servidor'
+import { exigirEquipe } from '@/lib/eskolare-servidor'
 import { BUCKET_CONTRATOS } from '@/lib/contratos'
 import { lerDocumentoComIA } from '@/lib/b2b-contrato-ia'
 import { PROMPT_NOVO, normalizarNovo, type DadosNovoContrato } from '@/lib/contratos-ia'
@@ -11,7 +11,7 @@ import { PROMPT_NOVO, normalizarNovo, type DadosNovoContrato } from '@/lib/contr
 const seguro = (n: string) => n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-120)
 
 async function quem() {
-  const u = await exigirComercial(); if (!u) return { erro: 'Sem permissão (somente comercial).' as const }
+  const u = await exigirEquipe(); if (!u) return { erro: 'Sem permissão (equipe do Hub).' as const }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { erro: 'Sessão expirada. Entre novamente.' as const }

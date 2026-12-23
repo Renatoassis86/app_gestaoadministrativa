@@ -123,14 +123,20 @@ export function B2BLista({ registros }: { registros: Registro[] }) {
                     <div style={{ fontSize: '.74rem', color: '#94a3b8', marginTop: 3 }}>
                       {[r.cidade && r.uf ? `${r.cidade}/${r.uf}` : null, r.responsavel].filter(Boolean).join(' · ') || '—'}
                     </div>
-                    {faltam.length > 0 && <div style={{ fontSize: '.72rem', color: '#b91c1c', marginTop: 3 }}>Falta: {faltam.slice(0, 2).map(rotuloCurto).join(', ')}{faltam.length > 2 ? ` +${faltam.length - 2}` : ''}</div>}
+                    {(faltam.length > 0 || !r.contrato_anexado) && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
+                        {!r.contrato_anexado && <span style={{ fontSize: '.66rem', fontWeight: 700, color: '#fff', background: '#dc2626', borderRadius: 999, padding: '.08rem .5rem' }}>Contrato</span>}
+                        {faltam.slice(0, 8).map(f => <span key={f.chave} style={{ fontSize: '.66rem', fontWeight: 600, color: '#b91c1c', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 999, padding: '.08rem .5rem' }}>{rotuloCurto(f)}</span>)}
+                        {faltam.length > 8 && <span style={{ fontSize: '.66rem', color: '#b91c1c', fontWeight: 600 }}>+{faltam.length - 8}</span>}
+                      </div>
+                    )}
                   </td>
                   <td style={cel}><span style={{ fontSize: '.72rem', fontWeight: 600, padding: '.22rem .7rem', borderRadius: 999, color: cor.fg, background: cor.bg, border: `1px solid ${cor.bd}`, whiteSpace: 'nowrap' }}>{r.status}</span></td>
                   <td style={cel}><div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><div style={{ width: 84, height: 5, background: '#eef2f7', borderRadius: 6 }}><div style={{ width: `${pct}%`, height: 5, borderRadius: 6, background: pct === 100 ? '#22c55e' : NAVY }} /></div><span style={{ fontSize: '.74rem', color: '#64748b' }}>{pct}%</span></div></td>
                   <td style={cel}><Marca ok={!!r.contrato_anexado} rotulo={r.contrato_anexado ? 'Anexado' : 'Pendente'} /></td>
                   <td style={cel}><Marca ok={!!r.logo_enviada} rotulo={r.logo_enviada ? 'Enviada' : 'Pendente'} /></td>
                   <td style={{ ...cel, whiteSpace: 'nowrap', color: al ? '#b91c1c' : '#334155', fontWeight: al ? 600 : 400 }} title={al ?? undefined}>{fmtData(r.primeira_parcela) || '—'}{al ? ' ⚠' : ''}</td>
-                  <td style={{ ...cel, textAlign: 'right', whiteSpace: 'nowrap', color: NAVY, fontWeight: 600 }}>{c.valorPedido > 0 ? fmtMoeda(c.valorPedido) : <span style={{ color: '#cbd5e1' }}>—</span>}</td>
+                  <td style={{ ...cel, textAlign: 'right', whiteSpace: 'nowrap', color: NAVY, fontWeight: 600 }}>{c.valorPedido > 0 ? fmtMoeda(c.valorPedido) : <span style={{ color: '#cbd5e1' }}>—</span>}<div><Link href={`/contratos/b2b/${r.id}`} onClick={e => e.stopPropagation()} style={{ display: 'inline-block', marginTop: 6, fontSize: '.7rem', fontWeight: 700, color: '#fff', background: faltam.length || !r.contrato_anexado ? '#dc2626' : '#16a34a', borderRadius: 999, padding: '.18rem .7rem', textDecoration: 'none' }}>{faltam.length || !r.contrato_anexado ? 'Preencher →' : 'Abrir →'}</Link></div></td>
                 </tr>
               )
             })}

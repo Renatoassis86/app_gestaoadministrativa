@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { exigirComercial } from '@/lib/eskolare-servidor'
+import { exigirEquipe } from '@/lib/eskolare-servidor'
 import { BUCKET_CONTRATOS } from '@/lib/contratos'
 import { lerDocumentoComIA } from '@/lib/b2b-contrato-ia'
 
@@ -14,7 +14,7 @@ const MIME: Record<string, string> = { pdf: 'application/pdf', png: 'image/png',
 const SQL_FALTA = 'Falta rodar o SQL do Bilinguismo (coluna bilingue_id em contratos_arquivos). Peça ao administrador para executá-lo no Supabase.'
 
 async function quem() {
-  const u = await exigirComercial(); if (!u) return { erro: 'Sem permissão (somente comercial).' as const }
+  const u = await exigirEquipe(); if (!u) return { erro: 'Sem permissão (equipe do Hub).' as const }
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) return { erro: 'Sessão expirada. Entre novamente.' as const }

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/lib/supabase/server'
+import { createAdminClient } from '@/lib/supabase/admin'
+import { exigirEquipe } from '@/lib/eskolare-servidor'
 import { soDigitos } from '@/lib/contratos'
 
 export interface ContratoResult { ok: boolean; error?: string; escolaId?: string }
@@ -157,9 +159,10 @@ export async function salvarContrato(formData: FormData): Promise<ContratoResult
 }
 
 export async function criarAditivo(formData: FormData): Promise<ContratoResult> {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return { ok: false, error: 'Sessão expirada.' }
+  const eq = await exigirEquipe()
+  if (!eq) return { ok: false, error: 'Sessão expirada ou sem permissão. Entre novamente.' }
+  const user = eq.user
+  const supabase = createAdminClient()   // o servidor já validou a equipe; não depende de a pessoa ser supervisor no banco
   const escolaId = txt(formData, 'escola_id'); const titulo = txt(formData, 'titulo')
   if (!escolaId || !titulo) return { ok: false, error: 'Informe o título do aditivo.' }
   const { data: c } = await supabase.from('contratos').select('id').eq('escola_id', escolaId).maybeSingle()
@@ -174,7 +177,8 @@ export async function criarAditivo(formData: FormData): Promise<ContratoResult> 
 }
 
 export async function removerAditivo(id: string): Promise<ContratoResult> {
-  const supabase = await createClient()
+  if (!(await exigirEquipe())) return { ok: false, error: 'Sessão expirada ou sem permissão. Entre novamente.' }
+  const supabase = createAdminClient()
   const { error } = await supabase.from('contratos_aditivos').delete().eq('id', id)
   if (error) return { ok: false, error: error.message }
   revalidatePath('/contratos', 'layout')

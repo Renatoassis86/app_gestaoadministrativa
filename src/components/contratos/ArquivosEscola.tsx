@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { prepararUploadBilingue, anexarBilingue, removerArquivoBilingue } from '@/lib/contratos-bilinguismo-ia'
+import { prepararUploadEscola, registrarArquivoEscola, urlArquivo, removerArquivoEscola } from '@/lib/contratos-docs-actions'
 import { BUCKET_CONTRATOS, CATEGORIAS_ARQUIVO, fmtData } from '@/lib/contratos'
 
 export interface ArquivoContrato { id: string; nome: string; path: string; tamanho: number | null; categoria: string; created_at: string }
@@ -39,39 +40,27 @@ export function ArquivosEscola({ escolaId, inicial, compacto = false, linha = 'p
       else router.refresh()
       setEnviando(false); if (ref.current) ref.current.value = ''; return
     }
-    const seguro = file.name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_')
-    const path = `${escolaId}/${Date.now()}_${seguro}`
-    const up = await sb.storage.from(BUCKET_CONTRATOS).upload(path, file, { contentType: file.type, upsert: false })
+    const prep = await prepararUploadEscola(escolaId, file.name)
+    if (!prep.ok) { setErro(prep.error); setEnviando(false); return }
+    const up = await sb.storage.from(BUCKET_CONTRATOS).uploadToSignedUrl(prep.path, prep.token, file, { contentType: file.type })
     if (up.error) { setErro(up.error.message); setEnviando(false); return }
-    const { data, error } = await sb.from('contratos_arquivos')
-      .insert({ escola_id: escolaId, nome: file.name, path, tamanho: file.size, tipo: file.type, categoria, ...(linha === 'bilinguismo' ? { linha } : {}) })
-      .select('id, nome, path, tamanho, categoria, created_at').single()
-    if (error || !data) {
-      await sb.storage.from(BUCKET_CONTRATOS).remove([path])
-      setErro(error?.message ?? 'Erro ao registrar o arquivo.'); setEnviando(false); return
-    }
-    setArquivos(a => [data as ArquivoContrato, ...a]); setEnviando(false)
-    if ((data as ArquivoContrato).categoria === 'contrato') aoEnviar?.(data as ArquivoContrato)
+    const reg = await registrarArquivoEscola({ escolaId, path: prep.path, nome: file.name, tamanho: file.size, tipo: file.type, categoria, linha })
+    if (!reg.ok) { setErro(reg.error); setEnviando(false); return }
+    setArquivos(a => [reg.arquivo, ...a]); setEnviando(false)
+    if (reg.arquivo.categoria === 'contrato') aoEnviar?.(reg.arquivo)
     if (ref.current) ref.current.value = ''
   }
 
   async function abrir(a: ArquivoContrato) {
-    const { data, error } = await createClient().storage.from(BUCKET_CONTRATOS).createSignedUrl(a.path, 120)
-    if (error || !data) { setErro(error?.message ?? 'Não foi possível abrir o arquivo.'); return }
-    window.open(data.signedUrl, '_blank', 'noopener')
+    const r = await urlArquivo(a.path)
+    if (!r.ok) { setErro(r.error); return }
+    window.open(r.url, '_blank', 'noopener')
   }
 
   async function remover(a: ArquivoContrato) {
     if (!confirm(`Remover "${a.nome}"?`)) return
-    const sb = createClient()
-    if (bilingueId) {
-      const r = await removerArquivoBilingue(a.id)
-      if (!r.ok) { setErro(r.error ?? 'Erro ao remover.'); return }
-      setArquivos(l => l.filter(x => x.id !== a.id)); return
-    }
-    const { error } = await sb.from('contratos_arquivos').delete().eq('id', a.id)
-    if (error) { setErro(error.message); return }
-    await sb.storage.from(BUCKET_CONTRATOS).remove([a.path])
+    const r = bilingueId ? await removerArquivoBilingue(a.id) : await removerArquivoEscola(a.id)
+    if (!r.ok) { setErro(('error' in r && r.error) || 'Erro ao remover.'); return }
     setArquivos(l => l.filter(x => x.id !== a.id))
   }
 

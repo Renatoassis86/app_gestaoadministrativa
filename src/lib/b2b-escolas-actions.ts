@@ -9,7 +9,7 @@ import {
   erroDeFormato, fmtCep, fmtCnpj, fmtTel, impedimentosParaValidar, type Campo,
 } from '@/lib/b2b-escolas'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { exigirComercial } from '@/lib/eskolare-servidor'
+import { exigirEquipe } from '@/lib/eskolare-servidor'
 import { montarPrefill } from '@/lib/eskolare-prefill'
 import { lerContratoComIA, CAMPOS_CONTRATO } from '@/lib/b2b-contrato-ia'
 import { BUCKET_CONTRATOS } from '@/lib/contratos'
@@ -145,8 +145,8 @@ export interface RelatorioBusca { escola: string; vinculo: string; preenchidos: 
 /** Procura na plataforma (escola, contrato, formulários, previsão de pedidos, ficha Eskolare, contatos) o que já se sabe de cada escola B2B
  *  e preenche SÓ os campos em branco. Nada que já esteja preenchido é alterado. O que entra fica "a conferir" (amarelo) e todos os campos seguem editáveis. */
 export async function buscarDadosNaPlataforma(): Promise<{ ok: boolean; error?: string; relatorio?: RelatorioBusca[] }> {
-  const u = await exigirComercial()
-  if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const u = await exigirEquipe()
+  if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
   const { supabase, user, nome } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
   const admin = createAdminClient()
@@ -211,7 +211,7 @@ const caminhoLogo = (id: string) => `b2b/${id}/logo.png`
 
 /** Anexa a logo da escola (PNG até 5 MB) e marca "Logo enviada". Guardada no bucket privado do Cadastro Eskolare. */
 export async function enviarLogoB2B(id: string, fd: FormData): R {
-  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
   const { supabase, user, nome } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
   const f = fd.get('arquivo')
@@ -230,7 +230,7 @@ export async function enviarLogoB2B(id: string, fd: FormData): R {
 
 /** Link temporário (2 min) para abrir a logo anexada. */
 export async function urlLogoB2B(id: string): Promise<{ ok: boolean; url?: string; error?: string }> {
-  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão.' }
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão.' }
   const { data, error } = await createAdminClient().storage.from(BUCKET_LOGOS).createSignedUrl(caminhoLogo(id), 120)
   if (error || !data) return { ok: false, error: 'Logo não encontrada no armazenamento (marcada como enviada, mas sem arquivo).' }
   return { ok: true, url: data.signedUrl }
@@ -247,7 +247,7 @@ const igual = (c: Campo, a: unknown, b: unknown) => {
 
 /** Lê o contrato anexado (PDF/imagem) com IA e DEVOLVE UMA PROPOSTA. Nada é gravado: a pessoa revê o resumo e confirma (aplicarContratoB2B). */
 export async function extrairContratoB2B(id: string, path: string): Promise<{ ok: boolean; error?: string; naoEhDaEscola?: { mensagem: string; cnpjContrato?: string }; novos?: PropostaContrato[]; diferentes?: PropostaContrato[]; nada?: boolean }> {
-  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
   const { supabase, user, nome } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
   const { data: r, error: e1 } = await supabase.from('b2b_escolas').select('*').eq('id', id).single()
@@ -291,7 +291,7 @@ export async function extrairContratoB2B(id: string, path: string): Promise<{ ok
 
 /** Grava os campos que a pessoa marcou no resumo do contrato (confirmação). Cada valor é validado de novo aqui. */
 export async function aplicarContratoB2B(id: string, itens: { chave: string; valor: string }[]): Promise<{ ok: boolean; error?: string; aplicados?: number }> {
-  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
   const { supabase, user, nome } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
   const { data: r, error: e1 } = await supabase.from('b2b_escolas').select('*').eq('id', id).single()
@@ -322,7 +322,7 @@ async function caminhoDaEscola(supabase: Awaited<ReturnType<typeof createClient>
 
 /** Gera a autorização para o navegador enviar o arquivo direto ao armazenamento (sem limite de 6 MB do servidor). */
 export async function prepararUploadB2B(id: string, path: string): Promise<{ ok: boolean; token?: string; error?: string }> {
-  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
   const { supabase, user } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
   if (!(await caminhoDaEscola(supabase, id, path))) return { ok: false, error: 'Caminho inválido para esta escola.' }
@@ -333,9 +333,56 @@ export async function prepararUploadB2B(id: string, path: string): Promise<{ ok:
   return { ok: true, token: data.token }
 }
 
+const nomeSeguro = (n: string) => n.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(-120)
+
+/** Passo 1 do anexo: garante o vínculo da ficha com a escola do cadastro (CRM) e autoriza o envio.
+ *  Com o vínculo, o arquivo entra em contratos_arquivos e aparece sozinho em Escolas e contratos Paideia, Repositório e nesta ficha (um anexo só). */
+export async function iniciarAnexoB2B(id: string, tipo: string, nomeArquivo: string): Promise<{ ok: boolean; path?: string; token?: string; escolaId?: string | null; error?: string }> {
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
+  const { supabase, user } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  const admin = createAdminClient()
+  const { data: r } = await supabase.from('b2b_escolas').select('id, escola, cnpj, razao_social, escola_id').eq('id', id).maybeSingle()
+  if (!r) return { ok: false, error: 'Escola não encontrada.' }
+  let escolaId: string | null = r.escola_id ?? null
+  if (!escolaId) {
+    const { data: escolas } = await admin.from('escolas').select('id, nome, razao_social, nome_fantasia, cnpj').limit(5000)
+    escolaId = acharEscola(r, (escolas ?? []) as any).id
+    const dig = soDigitos(r.cnpj ?? '')
+    if (!escolaId && validarCnpj(dig)) {
+      const { data: nova } = await admin.from('escolas').insert({ nome: r.escola, cnpj: dig, created_by: user.id }).select('id').single()
+      escolaId = nova?.id ?? null
+    }
+    if (escolaId) await admin.from('b2b_escolas').update({ escola_id: escolaId }).eq('id', id)
+  }
+  const path = escolaId ? `${escolaId}/${Date.now()}_${nomeSeguro(nomeArquivo)}` : `b2b/${id}/${tipo}_${Date.now()}_${nomeSeguro(nomeArquivo)}`
+  const { data, error } = await admin.storage.from(BUCKET_CONTRATOS).createSignedUploadUrl(path)
+  if (error || !data) return { ok: false, error: error?.message ?? 'Não foi possível preparar o envio.' }
+  return { ok: true, path, token: data.token, escolaId }
+}
+
+/** Passo 2 do anexo: registra o arquivo enviado (contratos_arquivos, quando a escola tem vínculo) e anota no histórico. */
+export async function concluirAnexoB2B(id: string, path: string, nome: string, tamanho: number, mime: string, tipo: string): Promise<{ ok: boolean; error?: string; id?: string; data?: string }> {
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
+  const { supabase, user } = await contexto()
+  if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
+  if (!(await caminhoDaEscola(supabase, id, path))) return { ok: false, error: 'Caminho inválido para esta escola.' }
+  const admin = createAdminClient()
+  const { data: r } = await supabase.from('b2b_escolas').select('escola_id').eq('id', id).maybeSingle()
+  let novoId = path, data: string | undefined
+  if (r?.escola_id && path.startsWith(`${r.escola_id}/`)) {
+    const ins = await admin.from('contratos_arquivos').insert({ escola_id: r.escola_id, nome, path, tamanho, tipo: mime, categoria: tipo, created_by: user.id }).select('id, created_at').single()
+    if (ins.error || !ins.data) { await admin.storage.from(BUCKET_CONTRATOS).remove([path]); return { ok: false, error: ins.error?.message ?? 'Erro ao registrar o arquivo.' } }
+    novoId = ins.data.id; data = String(ins.data.created_at).slice(0, 10)
+  }
+  await registrar(supabase, id, [{ campo: 'arquivo', antes: null, depois: `anexou: ${nome}` }], user.id, `${u.nome || user.email} <${user.email}>`)
+  rev(); revalidatePath('/contratos', 'layout')
+  return { ok: true, id: novoId, data }
+}
+
 /** Remove o arquivo do armazenamento e, se houver, o registro em contratos_arquivos. */
 export async function removerArquivoB2B(id: string, path: string, arquivoId?: string | null): Promise<{ ok: boolean; error?: string }> {
-  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
   const { supabase, user } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
   if (!(await caminhoDaEscola(supabase, id, path))) return { ok: false, error: 'Arquivo não pertence a esta escola.' }
@@ -349,7 +396,7 @@ export async function removerArquivoB2B(id: string, path: string, arquivoId?: st
 
 /** Cadastro guiado de escola nova: só nome e CNPJ. O resto vem do contrato anexado em seguida. Liga ao cadastro do Comercial pelo CNPJ, se existir. */
 export async function criarB2BGuiado(nome: string, cnpj: string): Promise<{ ok: boolean; error?: string; registro?: Record<string, any> }> {
-  const u = await exigirComercial(); if (!u) return { ok: false, error: 'Sem permissão (somente comercial).' }
+  const u = await exigirEquipe(); if (!u) return { ok: false, error: 'Sem permissão (equipe do Hub).' }
   const { supabase, user } = await contexto()
   if (!user) return { ok: false, error: 'Sessão expirada. Entre novamente.' }
   const n = nome.trim(); const dig = soDigitos(cnpj)
