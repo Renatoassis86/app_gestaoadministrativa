@@ -5,7 +5,7 @@ import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { NovaEscolaB2B } from '@/components/contratos/NovaEscolaB2B'
 import { buscarDadosNaPlataforma, type RelatorioBusca } from '@/lib/b2b-escolas-actions'
-import { RESPONSAVEIS, SITUACOES, STATUS, alertaPrazo, calcular, diasAte, fmtData, fmtMoeda, obrigatoriosEmBranco, percentualPreenchido, rotuloCurto, type Registro } from '@/lib/b2b-escolas'
+import { aptaParaLoja, RESPONSAVEIS, SITUACOES, STATUS, alertaPrazo, calcular, diasAte, fmtData, fmtMoeda, obrigatoriosEmBranco, percentualPreenchido, rotuloCurto, type Registro } from '@/lib/b2b-escolas'
 
 export const COR_STATUS: Record<string, { fg: string; bg: string; bd: string }> = {
   'A validar': { fg: '#475569', bg: '#f8fafc', bd: '#e2e8f0' }, 'Em validação': { fg: '#1d4ed8', bg: '#eff6ff', bd: '#bfdbfe' },
@@ -49,6 +49,7 @@ export function B2BLista({ registros }: { registros: Registro[] }) {
   const [menu, setMenu] = useState(false)
   const validadas = registros.filter(r => r.status === 'Validado').length
   const comContrato = registros.filter(r => r.contrato_anexado).length
+  const aptas = registros.filter(r => aptaParaLoja(r)).length
   const pendentes = registros.filter(r => obrigatoriosEmBranco(r).filter(f => f.tipo !== 'arquivo').length > 0).length
   const kpi = (n: number | string, t: string) => <div style={{ background: '#fff', border: '1px solid #eef2f7', borderRadius: 14, padding: '.9rem 1.2rem', minWidth: 150 }}><div style={{ fontSize: '1.55rem', fontWeight: 600, color: NAVY, fontFamily: 'var(--font-cormorant, Georgia, serif)', lineHeight: 1 }}>{n}</div><div style={{ fontSize: '.72rem', color: '#64748b', marginTop: 6 }}>{t}</div></div>
   return (
@@ -73,7 +74,7 @@ export function B2BLista({ registros }: { registros: Registro[] }) {
       </div>
 
       <div style={{ display: 'flex', gap: '.7rem', flexWrap: 'wrap', marginBottom: '1.2rem' }}>
-        {kpi(registros.length, 'escolas')}{kpi(comContrato, 'com contrato anexado')}{kpi(pendentes, 'com dados faltando')}{kpi(validadas, 'validadas')}
+        {kpi(registros.length, 'escolas')}{kpi(comContrato, 'com contrato anexado')}{kpi(pendentes, 'com dados faltando')}{kpi(aptas, 'aptas para criar a loja')}{kpi(validadas, 'validadas')}
       </div>
 
       {erro && <p style={{ color: '#991b1b', fontSize: '.82rem' }}>{erro}</p>}
@@ -123,6 +124,7 @@ export function B2BLista({ registros }: { registros: Registro[] }) {
                     <div style={{ fontSize: '.74rem', color: '#94a3b8', marginTop: 3 }}>
                       {[r.cidade && r.uf ? `${r.cidade}/${r.uf}` : null, r.responsavel].filter(Boolean).join(' · ') || '—'}
                     </div>
+                    {aptaParaLoja(r) && <div style={{ marginTop: 6 }}><span style={{ fontSize: '.7rem', fontWeight: 800, color: '#14532d', background: '#dcfce7', border: '1px solid #86efac', borderRadius: 999, padding: '.12rem .6rem' }}>✓ DADOS OK · APTA PARA CRIAR A LOJA</span></div>}
                     {(faltam.length > 0 || !r.contrato_anexado) && (
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginTop: 6 }}>
                         {!r.contrato_anexado && <span style={{ fontSize: '.66rem', fontWeight: 700, color: '#fff', background: '#dc2626', borderRadius: 999, padding: '.08rem .5rem' }}>Contrato</span>}
@@ -136,7 +138,7 @@ export function B2BLista({ registros }: { registros: Registro[] }) {
                   <td style={cel}><Marca ok={!!r.contrato_anexado} rotulo={r.contrato_anexado ? 'Anexado' : 'Pendente'} /></td>
                   <td style={cel}><Marca ok={!!r.logo_enviada} rotulo={r.logo_enviada ? 'Enviada' : 'Pendente'} /></td>
                   <td style={{ ...cel, whiteSpace: 'nowrap', color: al ? '#b91c1c' : '#334155', fontWeight: al ? 600 : 400 }} title={al ?? undefined}>{fmtData(r.primeira_parcela) || '—'}{al ? ' ⚠' : ''}</td>
-                  <td style={{ ...cel, textAlign: 'right', whiteSpace: 'nowrap', color: NAVY, fontWeight: 600 }}>{c.valorPedido > 0 ? fmtMoeda(c.valorPedido) : <span style={{ color: '#cbd5e1' }}>—</span>}<div><Link href={`/contratos/b2b/${r.id}`} onClick={e => e.stopPropagation()} style={{ display: 'inline-block', marginTop: 6, fontSize: '.7rem', fontWeight: 700, color: '#fff', background: faltam.length || !r.contrato_anexado ? '#dc2626' : '#16a34a', borderRadius: 999, padding: '.18rem .7rem', textDecoration: 'none' }}>{faltam.length || !r.contrato_anexado ? 'Preencher →' : 'Abrir →'}</Link></div></td>
+                  <td style={{ ...cel, textAlign: 'right', whiteSpace: 'nowrap', color: NAVY, fontWeight: 600 }}>{c.valorPedido > 0 ? fmtMoeda(c.valorPedido) : <span style={{ color: '#cbd5e1' }}>—</span>}<div><Link href={`/contratos/b2b/${r.id}`} onClick={e => e.stopPropagation()} style={{ display: 'inline-block', marginTop: 6, fontSize: '.7rem', fontWeight: 700, color: '#fff', background: aptaParaLoja(r) ? '#16a34a' : '#dc2626', borderRadius: 999, padding: '.18rem .7rem', textDecoration: 'none' }}>{aptaParaLoja(r) ? 'Abrir →' : 'Preencher →'}</Link></div></td>
                 </tr>
               )
             })}

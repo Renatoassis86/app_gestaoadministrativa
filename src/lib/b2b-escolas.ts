@@ -186,6 +186,9 @@ export function impedimentosParaValidar(r: Record<string, any>): string[] {
   if (c.semPrecoParaKits) m.push('Há kits sem o preço correspondente')
   return m
 }
+/** Dados completos e conferidos: a loja já pode ser criada na Eskolare (mesmas regras do botão de salvar o cadastro). */
+export const aptaParaLoja = (r: Record<string, any>) => impedimentosParaValidar(r).length === 0
+
 /** Dias até a 1ª parcela (negativo = já venceu). */
 export function diasAte(iso: string | null | undefined, hoje = new Date()): number | null {
   if (!iso) return null

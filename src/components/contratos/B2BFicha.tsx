@@ -63,7 +63,7 @@ export function B2BFicha({ r, historico, arquivos, mostrarHistorico = false }: {
   const calc = calcular(r)
   const pct = percentualPreenchido(r)
   const faltam = new Set(obrigatoriosEmBranco(r).map(c => c.chave))
-  const imp = impedimentosParaValidar(r)
+  const imp = impedimentosParaValidar({ ...r, contrato_anexado: r.contrato_anexado || anexos.some(a => a.tipo === 'contrato') })
   const alerta = alertaPrazo(r)
   const cor = COR_STATUS[r.status] ?? COR_STATUS['A validar']
 
@@ -121,6 +121,7 @@ export function B2BFicha({ r, historico, arquivos, mostrarHistorico = false }: {
         </div>
       </div>
 
+      {imp.length === 0 && <div style={{ background: '#f0fdf4', border: '2px solid #86efac', borderRadius: 12, padding: '.6rem .9rem', fontSize: '.86rem', color: '#14532d', fontWeight: 800 }}>✓ Dados desta escola OK: a loja B2B já pode ser criada na Eskolare.{r.status !== 'Validado' ? ' Clique em “Revisar e confirmar o cadastro” para salvar.' : ''}</div>}
       {alerta && <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 12, padding: '.6rem .9rem', fontSize: '.82rem', color: '#991b1b', fontWeight: 700 }}>⚠ {alerta}</div>}
       {r.status !== 'Validado' && imp.length > 0 && (
         <div style={{ background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 12, padding: '.6rem .9rem', fontSize: '.8rem', color: '#92400e' }}>
