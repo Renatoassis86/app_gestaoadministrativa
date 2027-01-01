@@ -173,9 +173,10 @@ function PainelPrincipal({ retratos }: { retratos: Retrato[] }) {
         <Kpi rotulo="Saldo disponível" valor={tem(disponivel, fmtMoeda)} nota={`À compensar ${tem(aCompensar, fmtMoeda)}`} />
         <Kpi rotulo="Comissão futura" valor={tem(comissaoFutura, fmtMoeda)} nota="Soma de todas as contas de comissão" />
         <Kpi rotulo="Aprovação de pagamentos" valor={tem(aprov, v => `${v.toFixed(1).replace('.', ',')}%`)} nota={`${tem(aut, String)} aprovados · ${tem(naut, String)} não aprovados`} cor={aprov !== undefined && aprov < 80 ? VERMELHO : undefined} />
-        <Kpi rotulo="Carrinhos abandonados" valor={tem(g('Valor carrinhos abandonados'), fmtMoeda)} nota={`${tem(g('Qtd carrinhos abandonados'), String)} carrinhos no ciclo`} />
+        <Kpi rotulo="Carrinhos abandonados" valor={tem(g('Valor carrinhos abandonados'), fmtMoeda)} nota={`${tem(g('Qtd carrinhos abandonados'), String)} carrinhos no ciclo · recuperação ${tem(valorAtual(retratos, 'Carrinhos abandonados', '-', '% recuperação'), v => `${v.toFixed(1).replace('.', ',')}%`)} (histórico)`} />
         <Kpi rotulo="Inadimplência B2B" valor={tem(atraso, fmtMoeda)} nota={`${tem(escolasAtraso, String)} escola(s) em atraso`} cor={atraso ? VERMELHO : VERDE} />
         <Kpi rotulo="Acordos: realizado" valor={tem(realizado, v => `${v.toFixed(1).replace('.', ',')}%`)} nota={`Previsto ${tem(previsto, fmtMoeda)}`} />
+        <Kpi rotulo="Avaliação dos clientes (NPS)" valor={tem(ciclo ? valorAtual(retratos, 'Avaliações', ciclo, 'NPS') : undefined, v => v.toFixed(0))} nota={`Nota média ${tem(ciclo ? valorAtual(retratos, 'Avaliações', ciclo, 'Nota média') : undefined, v => v.toFixed(1).replace('.', ','))} · ${tem(ciclo ? valorAtual(retratos, 'Avaliações', ciclo, 'Qtd avaliações') : undefined, String)} avaliações`} />
         <Kpi rotulo="Reembolsos" valor={tem(reemb, fmtMoeda)} nota={`${tem(valorAtual(retratos, 'Reembolsos e contestações', '-', 'Qtd contestações (chargebacks)'), String)} contestação(ões)`} cor={reemb ? VERMELHO : undefined} />
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(380px,1fr))', gap: 14 }}>
@@ -184,6 +185,7 @@ function PainelPrincipal({ retratos }: { retratos: Retrato[] }) {
         <GraficoBarras titulo="Comissão futura por escola" sub="Maiores contas de comissão" dados={ranking(retratos, 'Comissões', 'Futura')} formato={fmtMoeda} retratos={retratos} quadro="Comissões" horizontal />
         <GraficoBarras titulo="Taxa de sucesso por escola" sub="Pedidos pagos sobre o total de pedidos (%)" dados={ranking(retratos, 'Conversão por escola', 'Taxa de sucesso %', 10)} formato={v => `${v.toFixed(1).replace('.', ',')}%`} retratos={retratos} quadro="Conversão por escola" horizontal cor={NAVY} />
         <GraficoBarras titulo="Vendas por meio de pagamento" sub="Valor autorizado no ciclo" dados={ranking(retratos, 'Pagamentos por meio', 'Valor autorizado')} formato={fmtMoeda} retratos={retratos} quadro="Pagamentos por meio" horizontal cor={VERDE} />
+        <GraficoBarras titulo="Carrinhos por situação" sub="Valor por situação do carrinho (histórico da conta)" dados={porChave(retratos, 'Carrinhos por situação', 'Valor')} formato={fmtMoeda} retratos={retratos} quadro="Carrinhos por situação" cor={VERMELHO} />
         <GraficoBarras titulo="Acordos por escola: vendas previstas" sub="Valor previsto nos acordos de vendas" dados={ranking(retratos, 'Acordos por escola', 'Vendas previstas', 10)} formato={fmtMoeda} retratos={retratos} quadro="Acordos por escola" horizontal cor={OURO} />
       </div>
     </div>

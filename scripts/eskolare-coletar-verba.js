@@ -22,6 +22,13 @@
   const A = 'analytics/financial/accounts/' + conta.uid + '/'
   const linhas = []
   const add = (quadro, chave, metrica, valor) => linhas.push({ quadro, chave, metrica, valor: Math.round(n(valor) * 100) / 100 })
+  // soma valores que se repetem na mesma chave e métrica (ex.: várias aprovações do mesmo solicitante)
+  const somas = new Map()
+  const add2 = (quadro, chave, metrica, valor) => {
+    const k = quadro + '|' + chave + '|' + metrica, atual = somas.get(k)
+    if (atual) atual.valor = Math.round((atual.valor + n(valor)) * 100) / 100
+    else { const l = { quadro, chave, metrica, valor: Math.round(n(valor) * 100) / 100 }; somas.set(k, l); linhas.push(l) }
+  }
 
   const s = await get(A + 'balance/')
   add('Saldo', '-', 'Disponível', s.available); add('Saldo', '-', 'Consolidado', s.cleared); add('Saldo', '-', 'Pedidos não faturados', s.invoicing)
@@ -120,6 +127,51 @@
     add('Reembolsos e contestações', '-', 'Qtd contestações (chargebacks)', cb)
   })
   // o mesmo mês pode vir em dois ciclos: fica o último valor de cada quadro, chave e métrica
+  await tenta('Carrinhos abandonados', async () => {
+    const r = await get(AN + 'abandoned-baskets-indicators/?page=1&page_size=100')
+    add('Carrinhos abandonados', '-', 'Valor abandonado (GMV)', r.totalGmvAbandoned); add('Carrinhos abandonados', '-', 'Valor recuperado (GMV)', r.totalGmvRecoveredAttributed)
+    add('Carrinhos abandonados', '-', 'Qtd carrinhos abandonados', r.totalAbandonedBaskets); add('Carrinhos abandonados', '-', 'Qtd carrinhos recuperados', r.totalRecoveredAttributedBaskets)
+    add('Carrinhos abandonados', '-', '% abandono', r.totalAbandonmentRate); add('Carrinhos abandonados', '-', '% recuperação', r.totalRecoveryRate)
+    const d = await get(AN + 'abandoned-baskets-dashboard/?page=1&page_size=100')
+    const ROT = { open: 'Aberto', abandoned: 'Abandonado', paid: 'Pago', lost: 'Perdido', notPaid: 'Não pago', recovered: 'Recuperado' }
+    for (const [k, rot] of Object.entries(ROT)) if (d[k]) { add('Carrinhos por situação', rot, 'Valor', d[k].total); add('Carrinhos por situação', rot, 'Qtd alunos', d[k].countStudents); add('Carrinhos por situação', rot, 'Qtd pedidos', d[k].countOrders) }
+  })
+  await tenta('Informe anual', async () => {
+    for (const ano of ciclos) {
+      const j = await get('financial/income-report/' + ano + '/'), k = String(ano)
+      const soma = f => (j.accounts || []).reduce((t, a) => t + n(f(a)), 0)
+      add('Informe anual', k, 'Saldo do ano anterior', soma(a => a.previousYear && a.previousYear.balance)); add('Informe anual', k, 'Créditos', soma(a => a.currentYear.credits))
+      add('Informe anual', k, 'Custos e comissões', soma(a => a.currentYear.costsAndCommissions)); add('Informe anual', k, 'Saques', soma(a => a.currentYear.withdrawals))
+      add('Informe anual', k, 'Chargebacks', soma(a => a.currentYear.chargebacks)); add('Informe anual', k, 'Saldo no fim do ano', soma(a => a.currentYear.balance)); add('Informe anual', k, 'Saldo futuro', soma(a => a.currentYear.futureBalance))
+      add('Informe anual', k, 'Notas fiscais da plataforma (valor)', (j.platformInvoices || []).reduce((t, x) => t + n(x.invoiceAmount), 0))
+      add('Informe anual', k, 'Notas fiscais de comissão (valor)', (j.commissionInvoices || []).reduce((t, x) => t + n(x.invoiceAmount), 0))
+    }
+  })
+  await tenta('Aprovações de comissionamento', async () => {
+    const a = await get('financial/commission-invoices/?page=1&page_size=100&ordering=-date_created'), todas2 = [...a.results]
+    for (let i = 2; i <= Math.ceil(a.count / 100); i++) todas2.push(...(await get('financial/commission-invoices/?page=' + i + '&page_size=100&ordering=-date_created')).results)
+    for (const c of todas2) { const k = (c.requestedBy && c.requestedBy.displayName) || 'Sem solicitante', st = c.statusDisplay || c.status; add2('Aprovações de comissionamento', k, 'Qtd ' + st, 1); add2('Aprovações de comissionamento', k, 'Valor ' + st, c.amount) }
+  })
+  await tenta('Avaliações', async () => {
+    for (const c of ciclos) {
+      const a = await get('platform-reviews/?page=1&page_size=100&cycle=' + c), rs = [...a.results]
+      for (let i = 2; i <= Math.ceil(a.count / 100); i++) rs.push(...(await get('platform-reviews/?page=' + i + '&page_size=100&cycle=' + c)).results)
+      const nota = rs.filter(r => r.score !== null && r.score !== undefined && r.score !== ''), k = String(c)
+      if (!nota.length) continue
+      const pro = nota.filter(r => n(r.score) >= 9).length, det = nota.filter(r => n(r.score) <= 6).length
+      add('Avaliações', k, 'Qtd avaliações', nota.length); add('Avaliações', k, 'Nota média', nota.reduce((t, r) => t + n(r.score), 0) / nota.length)
+      add('Avaliações', k, '% promotores', pro / nota.length * 100); add('Avaliações', k, '% detratores', det / nota.length * 100); add('Avaliações', k, 'NPS', (pro - det) / nota.length * 100)
+      if (c === ANO) {
+        const por = new Map()
+        for (const r of nota) { const e = (r.institutions && r.institutions[0] && (r.institutions[0].displayName || r.institutions[0].name)) || 'Sem escola'; const x = por.get(e) || []; x.push(n(r.score)); por.set(e, x) }
+        por.forEach((v, e) => { add('Avaliações por escola', e, 'Qtd avaliações', v.length); add('Avaliações por escola', e, 'Nota média', v.reduce((t, x) => t + x, 0) / v.length) })
+      }
+    }
+  })
+  await tenta('Suporte', async () => {
+    const g = await get(AN + 'support/tickets-general-dashboard/?cycle=' + ANO), k = String(ANO)
+    for (const [campo, rot] of [['countGeneral', 'Qtd chamados'], ['countSolved', 'Qtd resolvidos'], ['countClosed', 'Qtd encerrados'], ['countNew', 'Qtd novos'], ['countOpen', 'Qtd abertos'], ['countPending', 'Qtd pendentes'], ['countOnHold', 'Qtd em espera']]) add('Suporte (Eskolare Desk)', k, rot, g[campo])
+  })
   const unicas = [...new Map(linhas.map(l => [l.quadro + '|' + l.chave + '|' + l.metrica, l])).values()]
 
   const out = { origem: 'tela', escopo: 'geral', linhas: unicas }

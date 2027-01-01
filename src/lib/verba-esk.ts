@@ -11,6 +11,7 @@ export const QUADROS = [
   'Saldo', 'Saldo a receber', 'Comissões', 'Fluxo de caixa', 'Pagamentos aprovados',
   'Geral', 'Vendas por mês', 'Pagamentos por meio', 'Pagamentos por parcelas', 'Pagamentos por bandeira', 'Aprovação de pagamentos', 'Conversão por escola',
   'Inadimplência B2B', 'Risco de inadimplência B2B', 'Acordos de vendas', 'Acordos por escola', 'Acordos por série', 'Acordos por produto', 'Reembolsos e contestações',
+  'Carrinhos abandonados', 'Carrinhos por situação', 'Informe anual', 'Aprovações de comissionamento', 'Avaliações', 'Avaliações por escola', 'Suporte (Eskolare Desk)',
 ] as const
 
 const ESCOPOS: Escopo[] = ['geral', 'b2b', 'b2c']
