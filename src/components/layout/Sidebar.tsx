@@ -51,13 +51,14 @@ const NAV_TOOLS = [
   { href: '/pesquisa-mercado',    label: 'Pesquisa CIECC',   icon: TrendingUp      },
   { href: '/calculadora',         label: 'Calculadora',      icon: Calculator      },
   { href: '/exports',             label: 'Downloads',        icon: Download        },
+  { href: '/financeiro/b2b',      label: 'Financeiro B2B',   icon: DollarSign      },
+  { href: '/financeiro/b2c',      label: 'Financeiro B2C',   icon: DollarSign      },
 ]
 
 const NAV_WIP = [
   { href: '/estoque',    label: 'Estoque',       icon: FlaskConical },
   { href: '/dashboards', label: 'BI / Analytics',icon: BarChart2  },
   { href: '/ai-bob',     label: 'ALMA — IA',     icon: Bot        },
-  { href: '/financeiro', label: 'Financeiro',    icon: DollarSign },
 ]
 
 // ── Subcomponents ─────────────────────────────────────────────────────────────
