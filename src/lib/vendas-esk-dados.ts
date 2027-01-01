@@ -14,7 +14,7 @@ export async function podeVerFamilias(supabase: Cliente): Promise<boolean> {
   return !!data && data.is_active !== false && PERFIS_FAMILIAS.includes(String(data.role))
 }
 
-async function todas<T>(consulta: (de: number, ate: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
+export async function todas<T>(consulta: (de: number, ate: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
   const saida: T[] = []
   for (let de = 0; de < 50000; de += 1000) {
     const { data, error } = await consulta(de, de + 999)

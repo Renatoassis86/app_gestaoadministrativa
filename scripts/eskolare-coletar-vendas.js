@@ -16,10 +16,15 @@
   const cent = v => Math.round(v * 100)
 
   const acordos = (await get('sales-agreements/?limit=200')).results.filter(a => a.type === 'b2b')
-  const contratos = (await get('contracts/?limit=200')).results
-  const lista = (await get('contracts/templates/?limit=200')).results
-  const modelos = new Map()
-  for (const m of lista) { const d = await get('contracts/templates/' + m.uid + '/'); modelos.set(d.label, d) }
+  // Parcelas reais: cada pagamento de pedido do tipo contrato (vencimento, valor e situação vêm da própria Eskolare).
+  const lerTodas = async p => {
+    const a = await get(p + '?limit=100'), out = [...a.results], n = Math.ceil(a.count / 100)
+    for (let i = 2; i <= n; i += 4) (await Promise.all(Array.from({ length: Math.min(4, n - i + 1) }, (_, k) => get(p + '?limit=100&page=' + (i + k))))).forEach(j => out.push(...j.results))
+    return out
+  }
+  const pagamentos = (await lerTodas('payments/')).filter(p => p.order && p.order.type === 'contract' && p.isActive && p.order.saleAgreement)
+  const do_acordo = new Map()
+  for (const p of pagamentos) { const c = p.order.saleAgreement.code || p.order.saleAgreement; (do_acordo.get(c) || do_acordo.set(c, []).get(c)).push(p) }
 
   const out = { fonte: 'raspagem', acordos: [], parcelas: [] }
   for (const a of acordos) {
@@ -31,18 +36,10 @@
       valor_contratado: Number(a.plannedSales), valor_realizado: Number(a.performedSales),
       pedido_numero: pedido ? pedido.orderNumber : null, pedido_status: pedido ? pedido.status : null,
     })
-    const ct = pedido && contratos.find(c => c.orderNumber === pedido.orderNumber)
-    const modelo = ct && modelos.get(ct.templateLabel)
-    if (!pedido || !modelo) continue
-    const total = Number(pedido.orderTotal)
-    const datas = [...modelo.paymentTemplates].sort((x, y) => x.referenceDate.localeCompare(y.referenceDate))
-    let somado = 0, resto = cent(Number(a.performedSales))
-    datas.forEach((d, i) => {
-      const v = i === datas.length - 1 ? (cent(total) - somado) / 100 : Math.round(total * Number(d.pricePercent) * 100) / 100
-      somado += cent(v)
-      const pago = Math.min(cent(v), Math.max(resto, 0)); resto -= pago // recebido do acordo vai da parcela mais antiga para a mais nova
-      out.parcelas.push({ acordo_codigo: a.code, numero: i + 1, vencimento: d.referenceDate.slice(0, 10), valor_previsto: v, valor_pago: pago / 100, pago_em: null, cancelada: false })
-    })
+    for (const p of (do_acordo.get(a.code) || []).sort((x, y) => x.code.localeCompare(y.code))) {
+      const pago = p.status === 'authorized' ? Number(p.totalCapturedAmount || p.total) : 0
+      out.parcelas.push({ acordo_codigo: a.code, numero: Number(p.code.split('-').pop()), vencimento: p.dueDate.slice(0, 10), valor_previsto: Number(p.total), valor_pago: pago, pago_em: p.status === 'authorized' && p.authDate ? p.authDate.slice(0, 10) : null, cancelada: false })
+    }
   }
 
   const soma = k => out.acordos.filter(a => a.status_acordo === 'active').reduce((s, a) => s + a[k], 0)

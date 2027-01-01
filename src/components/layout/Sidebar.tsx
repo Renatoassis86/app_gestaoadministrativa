@@ -53,6 +53,7 @@ const NAV_TOOLS = [
   { href: '/exports',             label: 'Downloads',        icon: Download        },
   { href: '/financeiro/b2b',      label: 'Financeiro B2B',   icon: DollarSign      },
   { href: '/financeiro/b2c',      label: 'Financeiro B2C',   icon: DollarSign      },
+  { href: '/financeiro/verba',    label: 'Financeiro Verba', icon: DollarSign      },
 ]
 
 const NAV_WIP = [
