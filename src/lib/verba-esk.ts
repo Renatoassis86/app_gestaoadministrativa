@@ -7,7 +7,11 @@ export type LinhaVerba = { quadro: string; chave: string; metrica: string; valor
 export type PayloadVerba = { origem: 'tela' | 'importacao'; escopo: Escopo; linhas: LinhaVerba[] }
 
 /** Quadros conhecidos, na ordem da tela. Quadros novos vindos de importação aparecem depois. */
-export const QUADROS = ['Saldo', 'Saldo a receber', 'Comissões', 'Fluxo de caixa', 'Pagamentos aprovados'] as const
+export const QUADROS = [
+  'Saldo', 'Saldo a receber', 'Comissões', 'Fluxo de caixa', 'Pagamentos aprovados',
+  'Geral', 'Vendas por mês', 'Pagamentos por meio', 'Pagamentos por parcelas', 'Pagamentos por bandeira', 'Aprovação de pagamentos', 'Conversão por escola',
+  'Inadimplência B2B', 'Risco de inadimplência B2B', 'Acordos de vendas', 'Acordos por escola', 'Acordos por série', 'Acordos por produto', 'Reembolsos e contestações',
+] as const
 
 const ESCOPOS: Escopo[] = ['geral', 'b2b', 'b2c']
 
@@ -153,4 +157,33 @@ export function linhasSerie(retratos: Retrato[], quadro: string): Record<string,
     .filter(r => r.quadro === quadro)
     .sort((a, b) => a.coletado_em.localeCompare(b.coletado_em) || a.chave.localeCompare(b.chave, 'pt-BR') || a.metrica.localeCompare(b.metrica))
     .map(r => ({ 'Data da coleta': dataBR(r.coletado_em), Item: r.chave, Métrica: r.metrica, Valor: r.valor, Origem: r.origem === 'importacao' ? 'Importação' : 'Tela da Eskolare', Escopo: r.escopo }))
+}
+
+/** Valor mais recente de um item do quadro (ou undefined se nunca foi coletado). */
+export function valorAtual(retratos: Retrato[], quadro: string, chave: string, metrica: string): number | undefined {
+  return posicaoAtual(retratos, quadro).find(r => r.chave === chave && r.metrica === metrica)?.valor
+}
+
+/** Soma de uma métrica em todos os itens do quadro (posição atual). */
+export function somaMetrica(retratos: Retrato[], quadro: string, metrica: string): number | undefined {
+  const v = posicaoAtual(retratos, quadro).filter(r => r.metrica === metrica)
+  return v.length ? v.reduce((t, r) => t + r.valor, 0) : undefined
+}
+
+/** Itens do quadro para uma métrica, do maior para o menor (gráfico de barras). Cortado em `limite`. */
+export function ranking(retratos: Retrato[], quadro: string, metrica: string, limite = 8): { chave: string; valor: number }[] {
+  return posicaoAtual(retratos, quadro).filter(r => r.metrica === metrica).map(r => ({ chave: r.chave, valor: r.valor }))
+    .sort((a, b) => b.valor - a.valor).slice(0, limite)
+}
+
+/** Itens do quadro em ordem de chave (meses em ordem cronológica), para uma métrica. */
+export function porChave(retratos: Retrato[], quadro: string, metrica: string): { chave: string; valor: number }[] {
+  return posicaoAtual(retratos, quadro).filter(r => r.metrica === metrica).map(r => ({ chave: r.chave, valor: r.valor }))
+    .sort((a, b) => a.chave.localeCompare(b.chave))
+}
+
+/** Ciclo mais recente presente num quadro cuja chave é o ano (ex.: Geral, Acordos de vendas). */
+export function cicloAtual(retratos: Retrato[], quadro: string): string | undefined {
+  const anos = posicaoAtual(retratos, quadro).map(r => r.chave).filter(c => /^\d{4}$/.test(c)).sort()
+  return anos[anos.length - 1]
 }

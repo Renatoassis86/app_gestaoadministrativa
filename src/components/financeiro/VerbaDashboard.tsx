@@ -2,11 +2,11 @@
 
 import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { baixarExcel, type AbaExcel } from '@/lib/excel-download'
 import { fmtMoeda } from '@/lib/vendas-b2b'
 import {
-  lerImportacao, linhasPosicao, linhasSerie, nomesDeQuadros, posicaoAtual, serieHistorica, tabelaAtual,
+  cicloAtual, lerImportacao, linhasPosicao, linhasSerie, nomesDeQuadros, porChave, posicaoAtual, ranking, serieHistorica, somaMetrica, tabelaAtual, valorAtual,
   type Escopo, type LinhaVerba, type Retrato,
 } from '@/lib/verba-esk'
 
@@ -109,11 +109,93 @@ function Quadro({ nome, retratos }: { nome: string; retratos: Retrato[] }) {
   )
 }
 
+const eixo = (v: number) => (Math.abs(v) >= 1_000_000 ? `${(v / 1_000_000).toFixed(1).replace('.', ',')} mi` : Math.abs(v) >= 1000 ? `${Math.round(v / 1000)} mil` : String(v))
+const curto = (t: string, n = 22) => (t.length > n ? t.slice(0, n - 1) + '…' : t)
+
+function Kpi({ rotulo, valor, nota, cor, destaque }: { rotulo: string; valor: string; nota?: string; cor?: string; destaque?: boolean }) {
+  return (
+    <div style={{ ...card, padding: '1rem 1.1rem', borderTop: `3px solid ${destaque ? OURO : '#e8edf4'}`, minWidth: 0 }}>
+      <div style={{ fontSize: '.64rem', fontWeight: 700, letterSpacing: '.1em', color: '#94a3b8', textTransform: 'uppercase' }}>{rotulo}</div>
+      <div style={{ fontSize: '1.3rem', fontWeight: 800, color: cor ?? NAVY, marginTop: 4, lineHeight: 1.15 }}>{valor}</div>
+      {nota && <div style={{ fontSize: '.72rem', color: '#64748b', marginTop: 4 }}>{nota}</div>}
+    </div>
+  )
+}
+
+function GraficoBarras({ titulo, sub, dados, formato, retratos, quadro, horizontal, cor = OURO }: {
+  titulo: string; sub: string; dados: { chave: string; valor: number }[]; formato: (v: number) => string; retratos: Retrato[]; quadro: string; horizontal?: boolean; cor?: string
+}) {
+  const linhas = dados.map(d => ({ nome: rotuloChave(d.chave), valor: d.valor }))
+  return (
+    <section style={{ ...card, padding: '1rem 1.1rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+        <div><h3 style={{ margin: 0, fontSize: '.9rem', color: NAVY }}>{titulo}</h3><div style={{ fontSize: '.72rem', color: '#64748b', marginTop: 2 }}>{sub}</div></div>
+        <BotaoExcel onClick={() => baixarExcel(`verba-${quadro.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, [{ nome: 'Posição atual', linhas: linhasPosicao(retratos, quadro) }, { nome: 'Série histórica', linhas: linhasSerie(retratos, quadro) }])} rotulo="Excel" />
+      </div>
+      {linhas.length === 0 ? <div style={{ fontSize: '.8rem', color: '#94a3b8', padding: '1rem 0' }}>Sem dados coletados.</div> : (
+        <div style={{ height: horizontal ? Math.max(180, linhas.length * 32) : 220, marginTop: 8 }}>
+          <ResponsiveContainer>
+            <BarChart data={linhas.map(l => ({ ...l, nome: horizontal ? curto(l.nome, 26) : l.nome }))} layout={horizontal ? 'vertical' : 'horizontal'} margin={{ top: 6, right: 16, left: 0, bottom: 0 }}>
+              <CartesianGrid stroke="#eef2f7" horizontal={!horizontal} vertical={!!horizontal} />
+              {horizontal
+                ? (<><XAxis type="number" tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={eixo} /><YAxis type="category" dataKey="nome" tick={{ fontSize: 11, fill: '#334155' }} width={150} /></>)
+                : (<><XAxis dataKey="nome" tick={{ fontSize: 11, fill: '#64748b' }} /><YAxis tick={{ fontSize: 11, fill: '#64748b' }} width={56} tickFormatter={eixo} /></>)}
+              <Tooltip formatter={(v) => formato(Number(v))} />
+              <Bar dataKey="valor" fill={cor} radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** Painel com os indicadores principais, lidos da coleta mais recente. Cada gráfico tem Excel. */
+function PainelPrincipal({ retratos }: { retratos: Retrato[] }) {
+  const ciclo = cicloAtual(retratos, 'Geral')
+  const g = (m: string) => (ciclo ? valorAtual(retratos, 'Geral', ciclo, m) : undefined)
+  const disponivel = valorAtual(retratos, 'Saldo', '-', 'Disponível')
+  const aCompensar = valorAtual(retratos, 'Saldo', '-', 'À compensar')
+  const comissaoFutura = somaMetrica(retratos, 'Comissões', 'Futura')
+  const aut = valorAtual(retratos, 'Aprovação de pagamentos', ciclo ?? '', 'Qtd autorizados'), naut = valorAtual(retratos, 'Aprovação de pagamentos', ciclo ?? '', 'Qtd não autorizados')
+  const aprov = aut !== undefined && naut !== undefined && aut + naut > 0 ? (aut / (aut + naut)) * 100 : undefined
+  const atraso = ciclo ? valorAtual(retratos, 'Inadimplência B2B', ciclo, 'Valor em atraso') : undefined
+  const escolasAtraso = ciclo ? valorAtual(retratos, 'Inadimplência B2B', ciclo, 'Qtd escolas em atraso') : undefined
+  const realizado = ciclo ? valorAtual(retratos, 'Acordos de vendas', ciclo, '% vendas realizadas') : undefined
+  const previsto = ciclo ? valorAtual(retratos, 'Acordos de vendas', ciclo, 'Vendas previstas') : undefined
+  const reemb = valorAtual(retratos, 'Reembolsos e contestações', '-', 'Valor reembolsado')
+  const tem = (v: number | undefined, f: (x: number) => string) => (v === undefined ? '—' : f(v))
+  return (
+    <div style={{ display: 'grid', gap: 14 }}>
+      <div style={{ fontSize: '.78rem', color: '#64748b' }}>Números do ciclo {ciclo ?? '—'} e da coleta mais recente. Onde a tela traz o ciclo, os quadros do Eskolare seguem o ciclo atual.</div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(200px,1fr))', gap: 12 }}>
+        <Kpi destaque rotulo="Vendas do ciclo" valor={tem(g('Vendas totais'), fmtMoeda)} nota={`${tem(g('Qtd pedidos'), String)} pedidos · ticket ${tem(g('Ticket médio'), fmtMoeda)}`} />
+        <Kpi rotulo="Saldo disponível" valor={tem(disponivel, fmtMoeda)} nota={`À compensar ${tem(aCompensar, fmtMoeda)}`} />
+        <Kpi rotulo="Comissão futura" valor={tem(comissaoFutura, fmtMoeda)} nota="Soma de todas as contas de comissão" />
+        <Kpi rotulo="Aprovação de pagamentos" valor={tem(aprov, v => `${v.toFixed(1).replace('.', ',')}%`)} nota={`${tem(aut, String)} aprovados · ${tem(naut, String)} não aprovados`} cor={aprov !== undefined && aprov < 80 ? VERMELHO : undefined} />
+        <Kpi rotulo="Carrinhos abandonados" valor={tem(g('Valor carrinhos abandonados'), fmtMoeda)} nota={`${tem(g('Qtd carrinhos abandonados'), String)} carrinhos no ciclo`} />
+        <Kpi rotulo="Inadimplência B2B" valor={tem(atraso, fmtMoeda)} nota={`${tem(escolasAtraso, String)} escola(s) em atraso`} cor={atraso ? VERMELHO : VERDE} />
+        <Kpi rotulo="Acordos: realizado" valor={tem(realizado, v => `${v.toFixed(1).replace('.', ',')}%`)} nota={`Previsto ${tem(previsto, fmtMoeda)}`} />
+        <Kpi rotulo="Reembolsos" valor={tem(reemb, fmtMoeda)} nota={`${tem(valorAtual(retratos, 'Reembolsos e contestações', '-', 'Qtd contestações (chargebacks)'), String)} contestação(ões)`} cor={reemb ? VERMELHO : undefined} />
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(380px,1fr))', gap: 14 }}>
+        <GraficoBarras titulo="Vendas autorizadas por mês" sub="Valor autorizado dos pedidos" dados={porChave(retratos, 'Vendas por mês', 'Valor autorizado')} formato={fmtMoeda} retratos={retratos} quadro="Vendas por mês" />
+        <GraficoBarras titulo="Saldo a receber por mês" sub="Parcelas a liquidar na conta" dados={porChave(retratos, 'Saldo a receber', 'Saldo')} formato={fmtMoeda} retratos={retratos} quadro="Saldo a receber" cor={VERDE} />
+        <GraficoBarras titulo="Comissão futura por escola" sub="Maiores contas de comissão" dados={ranking(retratos, 'Comissões', 'Futura')} formato={fmtMoeda} retratos={retratos} quadro="Comissões" horizontal />
+        <GraficoBarras titulo="Taxa de sucesso por escola" sub="Pedidos pagos sobre o total de pedidos (%)" dados={ranking(retratos, 'Conversão por escola', 'Taxa de sucesso %', 10)} formato={v => `${v.toFixed(1).replace('.', ',')}%`} retratos={retratos} quadro="Conversão por escola" horizontal cor={NAVY} />
+        <GraficoBarras titulo="Vendas por meio de pagamento" sub="Valor autorizado no ciclo" dados={ranking(retratos, 'Pagamentos por meio', 'Valor autorizado')} formato={fmtMoeda} retratos={retratos} quadro="Pagamentos por meio" horizontal cor={VERDE} />
+        <GraficoBarras titulo="Acordos por escola: vendas previstas" sub="Valor previsto nos acordos de vendas" dados={ranking(retratos, 'Acordos por escola', 'Vendas previstas', 10)} formato={fmtMoeda} retratos={retratos} quadro="Acordos por escola" horizontal cor={OURO} />
+      </div>
+    </div>
+  )
+}
+
 type Props = { retratos: Retrato[] }
 
 export function VerbaDashboard({ retratos }: Props) {
   const router = useRouter()
   const [escopo, setEscopo] = useState<Escopo | 'todos'>('todos')
+  const [aba, setAba] = useState<'principal' | 'todos'>('principal')
   const [modal, setModal] = useState<'colar' | 'importar' | null>(null)
   const [texto, setTexto] = useState('')
   const [escopoImp, setEscopoImp] = useState<Escopo>('geral')
@@ -123,7 +205,6 @@ export function VerbaDashboard({ retratos }: Props) {
 
   const filtrados = useMemo(() => (escopo === 'todos' ? retratos : retratos.filter(r => r.escopo === escopo)), [retratos, escopo])
   const quadros = useMemo(() => nomesDeQuadros(filtrados), [filtrados])
-  const saldo = useMemo(() => Object.fromEntries(posicaoAtual(filtrados, 'Saldo').map(r => [r.metrica, r.valor])), [filtrados])
   const ultima = filtrados.reduce((m, r) => (r.coletado_em > m ? r.coletado_em : m), '')
   const coletas = new Set(filtrados.map(r => r.coletado_em.slice(0, 10))).size
 
@@ -204,18 +285,12 @@ export function VerbaDashboard({ retratos }: Props) {
             ))}
           </div>
 
-          {Object.keys(saldo).length > 0 && (
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: 12 }}>
-              {['Disponível', 'Consolidado', 'À compensar', 'Bloqueado', 'Pedidos não faturados', 'Resgate solicitado'].filter(m => m in saldo).map(m => (
-                <div key={m} style={{ ...card, padding: '1rem 1.1rem', borderTop: `3px solid ${m === 'Disponível' ? OURO : '#e8edf4'}` }}>
-                  <div style={{ fontSize: '.64rem', fontWeight: 700, letterSpacing: '.1em', color: '#94a3b8', textTransform: 'uppercase' }}>{m}</div>
-                  <div style={{ fontSize: '1.3rem', fontWeight: 800, color: m === 'Bloqueado' && saldo[m] > 0 ? VERMELHO : NAVY, marginTop: 4 }}>{fmtMoeda(saldo[m])}</div>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {quadros.map(q => <Quadro key={`${escopo}-${q}`} nome={q} retratos={filtrados} />)}
+          <div style={{ display: 'inline-flex', gap: 4, padding: 4, background: '#eef2f7', borderRadius: 12, width: 'fit-content' }}>
+            {([['principal', 'Painel principal'], ['todos', `Todos os indicadores (${quadros.length})`]] as const).map(([id, nome]) => (
+              <button key={id} onClick={() => setAba(id)} style={{ padding: '.5rem 1.1rem', borderRadius: 10, border: 'none', cursor: 'pointer', fontFamily: 'inherit', fontWeight: 700, fontSize: '.82rem', background: aba === id ? NAVY : 'transparent', color: aba === id ? '#fff' : '#475569' }}>{nome}</button>
+            ))}
+          </div>
+          {aba === 'principal' ? <PainelPrincipal key={escopo} retratos={filtrados} /> : quadros.map(q => <Quadro key={`${escopo}-${q}`} nome={q} retratos={filtrados} />)}
         </>
       )}
 

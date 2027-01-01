@@ -89,3 +89,18 @@ test('Excel da série lista toda coleta em ordem de data', () => {
 test('quadros conhecidos vêm na ordem da tela e os novos depois', () => {
   assert.deepEqual(nomesDeQuadros(base), ['Saldo', 'Comissões', 'Outro quadro'])
 })
+
+import { valorAtual, somaMetrica, ranking, porChave, cicloAtual } from '../src/lib/verba-esk.ts'
+
+test('leitura para o painel principal: valor, soma, ranking, meses e ciclo', () => {
+  assert.equal(valorAtual(base, 'Comissões', 'Escola A', 'Futura'), 100)
+  assert.equal(valorAtual(base, 'Comissões', 'Escola Z', 'Futura'), undefined)
+  assert.equal(somaMetrica(base, 'Comissões', 'Futura'), 150)
+  assert.equal(somaMetrica(base, 'Nada', 'Futura'), undefined)
+  assert.deepEqual(ranking(base, 'Comissões', 'Futura', 1), [{ chave: 'Escola A', valor: 100 }])
+  const m = [R('2027-01-08T10:00:00Z', 'Vendas por mês', '2027-02', 'V', 2), R('2027-01-08T10:00:00Z', 'Vendas por mês', '2027-01', 'V', 1)]
+  assert.deepEqual(porChave(m, 'Vendas por mês', 'V').map(x => x.chave), ['2027-01', '2027-02'])
+  const g = [R('2027-01-08T10:00:00Z', 'Geral', '2026', 'V', 1), R('2027-01-08T10:00:00Z', 'Geral', '2027', 'V', 2)]
+  assert.equal(cicloAtual(g, 'Geral'), '2027')
+  assert.equal(cicloAtual(base, 'Comissões'), undefined)
+})
