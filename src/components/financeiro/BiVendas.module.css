@@ -1,6 +1,6 @@
 /* BI de vendas: layout fluido (celular, tablet, notebook, retrato e paisagem). Sem largura fixa, sem rolagem lateral na página. */
 .raiz { --navy: #0f1b33; --navy2: #1b2b4d; --ouro: #b08d4c; --areia: #e6dcc4; --papel: #f6f3ec; --linha: #e8edf4; --txt: #0f1b33; --sub: #64748b;
-  --verde: #15803d; --ambar: #b45309; --verm: #b91c1c; color: var(--txt); max-width: 1320px; margin: 0 auto; padding: 0 0 3rem; min-width: 0; }
+  --verde: #15803d; --ambar: #b45309; --verm: #b91c1c; color: var(--txt); width: 100%; max-width: 1320px; margin: 0 auto; padding: .75rem clamp(.6rem, 2.5vw, 1.5rem) 3rem; min-width: 0; box-sizing: border-box; }
 .raiz * { box-sizing: border-box; }
 .hero { background: radial-gradient(1200px 400px at 90% -20%, rgba(176,141,76,.35), transparent 60%), linear-gradient(135deg, var(--navy), var(--navy2)); color: #fff; border-radius: 20px; padding: clamp(1.1rem, 3vw, 2rem); display: flex; gap: 1rem; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; }
 .kicker { font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: #d9c08a; font-weight: 700; }
