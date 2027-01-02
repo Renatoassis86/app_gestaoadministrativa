@@ -10,7 +10,7 @@
     "test:robo": "node test-robo-registros.js",
     "test:eskolare": "node --test tests/eskolare.test.mjs",
     "test:b2b": "node --test tests/b2b-escolas.test.mjs",
-    "test:vendas": "node --test tests/vendas-b2b.test.mjs tests/vendas-esk.test.mjs tests/verba-esk.test.mjs"
+    "test:vendas": "node --test tests/vendas-b2b.test.mjs tests/vendas-esk.test.mjs tests/verba-esk.test.mjs tests/bi-vendas.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

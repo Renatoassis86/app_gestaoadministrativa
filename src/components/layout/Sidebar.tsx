@@ -51,9 +51,14 @@ const NAV_TOOLS = [
   { href: '/pesquisa-mercado',    label: 'Pesquisa CIECC',   icon: TrendingUp      },
   { href: '/calculadora',         label: 'Calculadora',      icon: Calculator      },
   { href: '/exports',             label: 'Downloads',        icon: Download        },
-  { href: '/financeiro/b2b',      label: 'Financeiro B2B',   icon: DollarSign      },
-  { href: '/financeiro/b2c',      label: 'Financeiro B2C',   icon: DollarSign      },
-  { href: '/financeiro/verba',    label: 'Financeiro Verba', icon: DollarSign      },
+]
+
+// Módulo de Gestão Financeira: menu próprio, separado do Comercial
+const NAV_FINANCEIRO = [
+  { href: '/financeiro/bi',    label: 'BI de Vendas',   icon: BarChart2  },
+  { href: '/financeiro/b2b',   label: 'Financeiro B2B', icon: DollarSign },
+  { href: '/financeiro/b2c',   label: 'Financeiro B2C', icon: DollarSign },
+  { href: '/financeiro/verba', label: 'Financeiro Verba', icon: DollarSign },
 ]
 
 const NAV_WIP = [
@@ -216,6 +221,7 @@ export default function Sidebar({ profile }: SidebarProps) {
     '/contratos/repositorio': Database, '/contratos/reajustes': TrendingUp,
     '/contratos/bilinguismo/painel': LayoutDashboard, '/contratos/bilinguismo/escolas': Globe,
   }
+  const noFinanceiro = pathname.startsWith('/financeiro')
   const isGerente = profile?.role === 'gerente'
   // Gestão de Usuários visível apenas para o administrador principal
   const isAdmin = profile?.email === 'renato.consultoria@cidadeviva.org'
@@ -280,14 +286,14 @@ export default function Sidebar({ profile }: SidebarProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '.4rem', marginTop: '.55rem' }}>
           <span style={{
             display: 'inline-block',
-            width: 6, height: 6, borderRadius: '50%', background: noContratos ? '#16a34a' : '#d97706', flexShrink: 0,
+            width: 6, height: 6, borderRadius: '50%', background: noContratos || noFinanceiro ? '#16a34a' : '#d97706', flexShrink: 0,
           }} />
           <span style={{
             fontSize: '.6rem', fontWeight: 700, letterSpacing: '.1em',
-            textTransform: 'uppercase', color: noContratos ? 'rgba(34,197,94,.9)' : 'rgba(217,119,6,.85)',
+            textTransform: 'uppercase', color: noContratos || noFinanceiro ? 'rgba(34,197,94,.9)' : 'rgba(217,119,6,.85)',
             fontFamily: 'var(--font-montserrat, sans-serif)',
           }}>
-            {noContratos ? 'Gestão de Contratos' : 'Gestão Comercial'}
+            {noContratos ? 'Gestão de Contratos' : noFinanceiro ? 'Gestão Financeira' : 'Gestão Comercial'}
           </span>
         </div>
       </div>
@@ -295,7 +301,16 @@ export default function Sidebar({ profile }: SidebarProps) {
       {/* ── Nav ───────────────────────────────────────────────── */}
       <nav style={{ flex: 1, overflowY: 'auto', padding: '.5rem 0 1rem' }}>
 
-        {noContratos ? (
+        {noFinanceiro ? (
+          <>
+            <SectionLabel>Gestão Financeira</SectionLabel>
+            {NAV_FINANCEIRO.map(item => (
+              <NavItem key={item.href} href={item.href} label={item.label} icon={item.icon} active={isActive(item.href)} verde />
+            ))}
+            <NavDivider />
+            <NavItem href="/" label="Voltar ao Hub" icon={Globe} active={false} verde />
+          </>
+        ) : noContratos ? (
           <>
             {Array.from(new Set(MODULO_CONTRATOS.paginas.map(pg => pg.secao))).map((sec, i) => (
               <div key={sec}>
