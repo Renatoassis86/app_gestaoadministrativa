@@ -102,3 +102,21 @@
 
 /* o botão fixo do menu no celular fica sobre o topo da página: reserva o espaço */
 @media (max-width: 768px) { .raiz { padding-top: 3.4rem; } }
+
+/* Impressão / PDF em A4: mesma página, sem botões, com blocos inteiros e tabelas legíveis */
+@media print {
+  @page { size: A4; margin: 9mm; }
+  .raiz { padding: 0; max-width: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .raiz * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .btnExcel, .chips button, .btn { display: none; }
+  .kpis { grid-template-columns: repeat(3, 1fr); }
+  .grade2 { grid-template-columns: repeat(2, 1fr); }
+  .insights { grid-template-columns: repeat(2, 1fr); }
+  .bloco, .insight, .kpi, .rLinha, .tab tr { break-inside: avoid; }
+  .tw { overflow: visible; }
+  .tab { min-width: 0; font-size: .66rem; }
+  .tab th, .tab td { padding: .28rem .4rem; }
+  .tab th { white-space: normal; }
+  .tab td:first-child, .tab th:first-child { min-width: 110px; }
+  .secao { box-shadow: none; }
+}
