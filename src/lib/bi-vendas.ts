@@ -1,8 +1,9 @@
 // BI de vendas Eskolare (B2B + B2C): monta o modelo da tela a partir dos dados já carregados. Funções puras (testadas em tests/bi-vendas.test.mjs).
 import type { Acordo, Parcela } from './vendas-b2b.ts'
-import { porMes, resumir } from './vendas-b2b.ts'
+import type { StatusParcela } from './vendas-b2b.ts'
+import { porMes, resumir, statusParcela } from './vendas-b2b.ts'
 import type { Carrinho, Pedido } from './vendas-esk.ts'
-import { ehVenda, idadeCarrinhos, porEscolaEsk, porMeio, porParcelas, resumirEsk } from './vendas-esk.ts'
+import { ehVenda, idadeCarrinhos, rotuloMeio, porEscolaEsk, porMeio, porParcelas, resumirEsk } from './vendas-esk.ts'
 import type { Retrato } from './verba-esk.ts'
 import { tabelaAtual } from './verba-esk.ts'
 
@@ -17,6 +18,17 @@ export type LinhaRegua = { escola: string; canal: Canal; alunosPrevistos: number
 export type Tom = 'atencao' | 'oportunidade' | 'info'
 export type Insight = { titulo: string; texto: string; tom: Tom }
 export type Pendencia = { escola: string; motivo: string }
+
+export type Boleto = { escola: string; codigo: string; numero: number; total: number; vencimento: string; valor: number; pago: number; pagoEm: string | null; status: StatusParcela }
+export type BoletosB2B = {
+  resumo: { contratado: number; recebido: number; emAtraso: number; aVencer: number; aVencer30: number; pagas: number; atrasadas: number; aVencerQtd: number; total: number }
+  meses: { mes: string; previsto: number; pago: number; emAtraso: number; aVencer: number }[]
+  escolas: { escola: string; contratado: number; pago: number; emAtraso: number; aVencer: number; proximoVenc: string | null; proximoValor: number; pagas: number; total: number }[]
+  lista: Boleto[]
+}
+
+export type FamiliaCompra = { responsavel: string; alunos: string; kits: string; pedidos: number; total: number; primeira: string; ultima: string; pagamento: string }
+export type FamiliasEscola = { escola: string; familias: FamiliaCompra[]; pedidos: number; total: number }
 
 export type BiVendas = {
   hoje: string
@@ -33,6 +45,8 @@ export type BiVendas = {
   kits: { kit: string; quantidade: number }[]
   cancel: { cancelados: number; valor: number; taxa: number | null; recusados: number; reembolsado: number }
   mesesB2B: { mes: string; previsto: number; realizado: number }[]
+  boletos: BoletosB2B
+  familias: FamiliasEscola[]
   escolasB2C: { escola: string; pedidos: number; valor: number; abandonados: number; valorAbandonado: number; conversao: number | null; cancelados: number; taxaCancelamento: number | null }[]
   insights: Insight[]
 }
@@ -60,6 +74,55 @@ export function acordosPorEscola(retratos: Retrato[]) {
     escola: l.chave, previsto: l.valores['Vendas previstas'] ?? 0, vendido: l.valores['Vendas realizadas'] ?? 0,
     alunosPrevistos: l.valores['Alunos previstos'] ?? 0, alunosRealizados: l.valores['Alunos realizados'] ?? 0,
   })).filter(l => l.previsto > 0 || l.vendido > 0)
+}
+
+/** Boletos do B2B: cada parcela com situação (paga, atrasada, a vencer), por mês e por escola. A baixa vem da coleta da Eskolare (valor pago e data). */
+export function montarBoletos(acordos: Acordo[], parcelas: Parcela[], hoje: string): BoletosB2B {
+  const nome = new Map(acordos.map(a => [a.codigo, a.escola]))
+  const vivas = parcelas.filter(p => !p.cancelada)
+  const totalPor = new Map<string, number>(); for (const p of vivas) totalPor.set(p.acordo_codigo, (totalPor.get(p.acordo_codigo) ?? 0) + 1)
+  const lista: Boleto[] = vivas.map(p => ({ escola: nome.get(p.acordo_codigo) ?? p.acordo_codigo, codigo: p.acordo_codigo, numero: p.numero, total: totalPor.get(p.acordo_codigo) ?? 0, vencimento: p.vencimento, valor: r2(p.valor_previsto), pago: r2(p.valor_pago), pagoEm: p.pago_em, status: statusParcela(p, hoje) }))
+    .sort((a, b) => a.vencimento.localeCompare(b.vencimento) || a.escola.localeCompare(b.escola))
+  const falta = (b: Boleto) => Math.max(b.valor - b.pago, 0)
+  const meses = new Map<string, { previsto: number; pago: number; emAtraso: number; aVencer: number }>()
+  const escolas = new Map<string, BoletosB2B['escolas'][number]>()
+  for (const b of lista) {
+    const m = meses.get(b.vencimento.slice(0, 7)) ?? { previsto: 0, pago: 0, emAtraso: 0, aVencer: 0 }
+    m.previsto += b.valor; m.pago += b.pago
+    if (b.status === 'atrasada') m.emAtraso += falta(b); else if (b.status !== 'paga') m.aVencer += falta(b)
+    meses.set(b.vencimento.slice(0, 7), m)
+    const e = escolas.get(b.escola) ?? { escola: b.escola, contratado: 0, pago: 0, emAtraso: 0, aVencer: 0, proximoVenc: null, proximoValor: 0, pagas: 0, total: 0 }
+    e.contratado += b.valor; e.pago += b.pago; e.total++
+    if (b.status === 'paga') e.pagas++
+    else if (b.status === 'atrasada') e.emAtraso += falta(b)
+    else { e.aVencer += falta(b); if (!e.proximoVenc) { e.proximoVenc = b.vencimento; e.proximoValor = falta(b) } }
+    escolas.set(b.escola, e)
+  }
+  const res = resumir(acordos, parcelas, hoje)
+  return {
+    resumo: { contratado: res.contratado, recebido: res.realizado, emAtraso: res.emAtraso, aVencer: r2(soma(lista.filter(b => b.status !== 'paga' && b.status !== 'atrasada').map(falta))), aVencer30: res.aVencer30, pagas: res.parcelasPagas, atrasadas: res.parcelasAtrasadas, aVencerQtd: lista.filter(b => b.status === 'a_vencer' || b.status === 'parcial').length, total: lista.length },
+    meses: [...meses.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([mes, v]) => ({ mes, previsto: r2(v.previsto), pago: r2(v.pago), emAtraso: r2(v.emAtraso), aVencer: r2(v.aVencer) })),
+    escolas: [...escolas.values()].map(e => ({ ...e, contratado: r2(e.contratado), pago: r2(e.pago), emAtraso: r2(e.emAtraso), aVencer: r2(e.aVencer), proximoValor: r2(e.proximoValor) })).sort((a, b) => b.contratado - a.contratado),
+    lista,
+  }
+}
+
+/** Famílias que compraram, por escola (responsável, alunos, kits, valor e datas). Só entra venda válida; a tela é restrita a gerente e supervisor. */
+export function familiasPorEscola(pedidos: Pedido[]): FamiliasEscola[] {
+  const porEsc = new Map<string, Map<string, Pedido[]>>()
+  for (const p of pedidos.filter(ehVenda)) {
+    const esc = p.escola || 'Sem escola', fam = (p.responsavel ?? '').trim() || '(sem nome)'
+    const m = porEsc.get(esc) ?? new Map<string, Pedido[]>(); const l = m.get(fam.toLowerCase()) ?? []; l.push(p); m.set(fam.toLowerCase(), l); porEsc.set(esc, m)
+  }
+  const uniq = (a: (string | null)[]) => [...new Set(a.map(x => (x ?? '').trim()).filter(Boolean))]
+  return [...porEsc.entries()].map(([escola, m]) => {
+    const familias: FamiliaCompra[] = [...m.values()].map(l => {
+      const ord = [...l].sort((a, b) => a.criado_em.localeCompare(b.criado_em))
+      return { responsavel: (l[0].responsavel ?? '').trim() || '(sem nome)', alunos: uniq(l.map(x => x.aluno)).join(', '), kits: uniq(l.flatMap(x => (x.kit ?? '').split('+'))).map(ROTULO_KIT).join(', '),
+        pedidos: l.length, total: r2(soma(l.map(x => x.total))), primeira: ord[0].criado_em.slice(0, 10), ultima: ord[ord.length - 1].criado_em.slice(0, 10), pagamento: uniq(l.map(x => rotuloMeio(x.meio))).join(', ') }
+    }).sort((a, b) => a.responsavel.localeCompare(b.responsavel, 'pt-BR'))
+    return { escola, familias, pedidos: soma(familias.map(f => f.pedidos)), total: r2(soma(familias.map(f => f.total))) }
+  }).sort((a, b) => b.total - a.total)
 }
 
 export function montarBi(e: { acordos: Acordo[]; parcelas: Parcela[]; pedidos: Pedido[]; carrinhos: Carrinho[]; retratos: Retrato[]; hoje: string; agora: number; ciclo?: number }): BiVendas {
@@ -120,6 +183,8 @@ export function montarBi(e: { acordos: Acordo[]; parcelas: Parcela[]; pedidos: P
     funil: { alunosPrevistos: sum(regB2C, 'alunosPrevistos'), alunosComprados, pedidos: res.vendas, carrinhos: res.carrinhosAbandonados, valorCarrinhos: r2(res.valorAbandonado), conversao: res.conversao },
     idade, dias, meios, parcelas: parcelasMix, kits,
     cancel: { cancelados: res.cancelados, valor: r2(res.valorCancelado), taxa: res.taxaCancelamento, recusados: res.recusados, reembolsado: r2(res.reembolsado) },
+    boletos: montarBoletos(ativos, parcelas, e.hoje),
+    familias: familiasPorEscola(ped),
     mesesB2B: meses.map(m => ({ mes: m.mes, previsto: m.previsto, realizado: m.realizado })),
     escolasB2C, insights: [],
   }
@@ -163,8 +228,8 @@ function gerarInsights(b: BiVendas, ped: Pedido[], contratadoB2B: number): Insig
     out.push({ tom: 'info', titulo: 'Controle de livros: kits vendidos por série', texto: `${totalKits} kits em ${b.b2c.pedidos} pedidos${multi ? `, sendo ${multi} pedidos com mais de um kit` : ''}. ${b.kits.map(k => `${k.kit} ${k.quantidade}`).join(', ')}. Serve para conferir o pedido à gráfica e o estoque.` })
   }
   const fam = new Map<string, number>(); for (const p of ped.filter(ehVenda)) { const k = (p.responsavel ?? '').trim().toLowerCase(); if (k) fam.set(k, (fam.get(k) ?? 0) + 1) }
-  if (fam.size) out.push({ tom: 'info', titulo: 'Famílias', texto: `${fam.size} famílias compraram. ${[...fam.values()].filter(v => v > 1).length} delas fizeram mais de um pedido. Os nomes dos responsáveis e a relação com cada aluno ficam na aba Famílias do Financeiro B2C, restrita a gerente e supervisor, e no Excel exportável.` })
-  if (b.b2b.previsto > 0) out.push({ tom: 'atencao', titulo: 'Carteira B2B', texto: `${brl(contratadoB2B)} contratados e ${b.b2b.vendido > 0 ? `${brl(b.b2b.vendido)} recebidos` : 'nada recebido ainda'}. ${b.b2b.janeiro > 0 ? `Em janeiro vencem ${brl(b.b2b.janeiro)} (${pct1(b.b2b.janeiro / b.b2b.previsto)} da carteira), e os quatro primeiros meses concentram ${pct1(b.b2b.quatroMeses / b.b2b.previsto)}. ` : ''}A cobrança de janeiro é o primeiro teste de adimplência dos ${b.b2b.acordos} acordos.` })
+  if (fam.size) out.push({ tom: 'info', titulo: 'Famílias', texto: `${fam.size} famílias compraram. ${[...fam.values()].filter(v => v > 1).length} delas fizeram mais de um pedido. A lista com o nome dos responsáveis, o aluno e os kits de cada escola está no quadro “Famílias que compraram”, com Excel por escola.` })
+  if (b.b2b.previsto > 0) out.push({ tom: 'atencao', titulo: 'Carteira B2B', texto: `${brl(contratadoB2B)} contratados e ${b.b2b.vendido > 0 ? `${brl(b.b2b.vendido)} recebidos` : 'nada recebido ainda'}. ${b.b2b.janeiro > 0 ? `Em janeiro vencem ${brl(b.b2b.janeiro)} (${pct1(b.b2b.janeiro / b.b2b.previsto)} da carteira), e os quatro primeiros meses concentram ${pct1(b.b2b.quatroMeses / b.b2b.previsto)}. ` : ''}${b.boletos.resumo.atrasadas > 0 ? `Há ${b.boletos.resumo.atrasadas} boletos vencidos e não pagos, somando ${brl(b.boletos.resumo.emAtraso)}. ` : 'Nenhum boleto está vencido em aberto. '}A cobrança de janeiro é o primeiro teste de adimplência dos ${b.b2b.acordos} acordos.` })
   return out
 }
 
@@ -177,3 +242,11 @@ export const linhasKits = (b: BiVendas) => b.kits.map(k => ({ Kit: k.kit, Quanti
 export const linhasPagamento = (b: BiVendas) => [...b.meios.map(m => ({ Tipo: 'Meio', Item: m.meio, Pedidos: m.pedidos, '%': Math.round(m.pct * 1000) / 10 })), ...b.parcelas.map(p => ({ Tipo: 'Parcelas no cartão', Item: p.rotulo, Pedidos: p.pedidos, '%': Math.round(p.pct * 1000) / 10 }))]
 export const linhasEscolasB2C = (b: BiVendas) => b.escolasB2C.map(l => ({ Escola: l.escola, Pedidos: l.pedidos, 'Vendido (R$)': l.valor, 'Carrinhos abertos': l.abandonados, 'Valor em carrinhos (R$)': l.valorAbandonado, 'Conversão %': l.conversao === null ? '' : Math.round(l.conversao * 1000) / 10, Cancelados: l.cancelados }))
 
+
+export const linhasBoletos = (b: BiVendas) => b.boletos.lista.map(x => ({ Escola: x.escola, Parcela: `${x.numero}/${x.total}`, Vencimento: x.vencimento.split('-').reverse().join('/'), 'Valor (R$)': x.valor, 'Pago (R$)': x.pago, 'Pago em': x.pagoEm ? x.pagoEm.slice(0, 10).split('-').reverse().join('/') : '', Situação: { paga: 'Pago', parcial: 'Pago em parte', atrasada: 'Vencido', a_vencer: 'A vencer', cancelada: 'Cancelado' }[x.status] }))
+export const linhasBoletosEscola = (b: BiVendas) => b.boletos.escolas.map(e => ({ Escola: e.escola, 'Contratado (R$)': e.contratado, 'Pago (R$)': e.pago, 'Vencido (R$)': e.emAtraso, 'A vencer (R$)': e.aVencer, 'Próximo vencimento': e.proximoVenc ? e.proximoVenc.split('-').reverse().join('/') : '', 'Valor do próximo (R$)': e.proximoValor, 'Parcelas pagas': `${e.pagas}/${e.total}` }))
+export const linhasBoletosMes = (b: BiVendas) => b.boletos.meses.map(m => ({ Mês: m.mes.slice(5) + '/' + m.mes.slice(0, 4), 'Previsto (R$)': m.previsto, 'Pago (R$)': m.pago, 'Vencido (R$)': m.emAtraso, 'A vencer (R$)': m.aVencer }))
+
+const dataBr = (iso: string) => iso.split('-').reverse().join('/')
+export const linhasFamiliasEscola = (f: FamiliasEscola) => f.familias.map(x => ({ Escola: f.escola, Responsável: x.responsavel, Aluno: x.alunos, Kits: x.kits, Pedidos: x.pedidos, 'Total (R$)': x.total, 'Primeira compra': dataBr(x.primeira), 'Última compra': dataBr(x.ultima), Pagamento: x.pagamento }))
+export const linhasFamilias = (b: BiVendas) => b.familias.flatMap(linhasFamiliasEscola)

@@ -57,3 +57,24 @@ test('sem dados de acordos B2C não quebra', () => {
   const b = montarBi({ acordos: [], parcelas: [], pedidos: [], carrinhos: [], retratos: [], hoje: '2027-01-01', agora })
   assert.equal(b.temAcordosB2C, false); assert.equal(b.total.previsto, 0); assert.equal(b.total.pct, 0); assert.deepEqual(acordosPorEscola([]), [])
 })
+
+test('boletos B2B: pago, vencido e a vencer por mes e por escola', () => {
+  const ac = [{ codigo: 'SAT-1', escola: 'Escola Gauss', ciclo: 2027, status_acordo: 'active', alunos_previstos: 20, alunos_realizados: 0, valor_contratado: 3000, valor_realizado: 1000, pedido_numero: null, pedido_status: null, fonte: 'api', atualizado_em: null }]
+  const pa = [
+    { acordo_codigo: 'SAT-1', numero: 1, vencimento: '2027-01-11', valor_previsto: 1000, valor_pago: 1000, pago_em: '2027-01-10T10:00:00Z', cancelada: false },
+    { acordo_codigo: 'SAT-1', numero: 2, vencimento: '2027-02-11', valor_previsto: 1000, valor_pago: 0, pago_em: null, cancelada: false },
+    { acordo_codigo: 'SAT-1', numero: 3, vencimento: '2027-03-11', valor_previsto: 1000, valor_pago: 0, pago_em: null, cancelada: false },
+  ]
+  const b = montarBi({ acordos: ac, parcelas: pa, pedidos: [], carrinhos: [], retratos: [], hoje: '2027-02-20', agora })
+  const r = b.boletos.resumo
+  assert.equal(r.contratado, 3000); assert.equal(r.recebido, 1000); assert.equal(r.emAtraso, 1000); assert.equal(r.aVencer, 1000); assert.equal(r.pagas, 1); assert.equal(r.atrasadas, 1)
+  assert.equal(b.boletos.meses.length, 3); assert.equal(b.boletos.meses[1].emAtraso, 1000)
+  assert.equal(b.boletos.escolas[0].proximoVenc, '2027-03-11'); assert.equal(b.boletos.lista[0].status, 'paga')
+})
+
+test('familias que compraram por escola', () => {
+  const b = montarBi({ acordos: [], parcelas: [], pedidos, carrinhos: [], retratos, hoje: '2027-01-01', agora })
+  assert.equal(b.familias.length, 1); assert.equal(b.familias[0].escola, 'Escola Cristã Trinum')
+  assert.equal(b.familias[0].pedidos, 2); assert.equal(b.familias[0].total, 500)
+  assert.equal(b.familias[0].familias.length, 1); assert.ok(b.familias[0].familias[0].kits.includes('Infantil III')); assert.equal(b.familias[0].familias[0].pedidos, 2)
+})

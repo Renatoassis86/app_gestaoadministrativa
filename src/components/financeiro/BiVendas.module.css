@@ -120,3 +120,29 @@
   .tab td:first-child, .tab th:first-child { min-width: 110px; }
   .secao { box-shadow: none; }
 }
+
+.grupoTit { margin: 1.1rem 0 .5rem; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--ouro); }
+.grupoTit + .kpis { margin-top: 0; }
+
+/* Famílias por escola (clique para abrir) */
+.famLista { display: grid; gap: .5rem; }
+.famItem { border: 1px solid var(--linha); border-radius: 14px; background: #fff; overflow: hidden; min-width: 0; }
+.famCab { width: 100%; display: grid; grid-template-columns: 1fr auto auto; gap: .6rem; align-items: center; padding: .8rem 1rem; background: #fff; border: 0; cursor: pointer; font-family: inherit; text-align: left; color: var(--navy); min-height: 48px; }
+.famCabOn { background: var(--papel); }
+.famNome { font-size: .86rem; font-weight: 800; min-width: 0; overflow-wrap: anywhere; }
+.famNum { font-size: .76rem; color: var(--sub); font-weight: 600; text-align: right; }
+.famSeta { color: var(--ouro); font-weight: 800; }
+.famCorpo { padding: .9rem 1rem 1rem; border-top: 1px solid var(--linha); min-width: 0; }
+@media (max-width: 520px) { .famCab { grid-template-columns: 1fr auto; } .famNum { grid-column: 1 / 2; text-align: left; grid-row: 2; } .famSeta { grid-row: 1; grid-column: 2; } }
+@media print { .famCorpo { display: none; } .famNum { display: none; } }
+
+/* Botões do topo no celular: atalhos quebram em linhas (sem rolar de lado) e toques maiores */
+@media (max-width: 720px) {
+  .nav { position: static; flex-wrap: wrap; overflow: visible; gap: .45rem; padding: .2rem 0; background: transparent; backdrop-filter: none; }
+  .nav a { flex: 1 1 calc(33.333% - .45rem); min-width: 96px; display: flex; align-items: center; justify-content: center; min-height: 42px; text-align: center; padding: .4rem .6rem; font-size: .76rem; }
+  .acoes .btnExcel { width: 100%; min-height: 46px; justify-content: center; font-size: .86rem; }
+  .btnExcel { min-height: 40px; }
+  .chip { min-height: 40px; padding: .4rem .9rem; }
+  .secCab { align-items: stretch; }
+}
+@media (max-width: 400px) { .nav a { flex-basis: calc(50% - .45rem); } }
