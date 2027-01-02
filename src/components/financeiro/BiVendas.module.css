@@ -98,7 +98,7 @@
 }
 @media (max-width: 420px) { .kpis { grid-template-columns: 1fr 1fr; } .kpiVal { font-size: 1.05rem; } .kpi { padding: .8rem; } }
 @media (orientation: landscape) and (max-height: 520px) { .nav { position: static; } }
-@media print { .nav, .acoes { display: none; } .secao, .kpi { break-inside: avoid; } }
+@media print { .nav, .acoes { display: none; } .kpi { break-inside: avoid; } }
 
 /* o botão fixo do menu no celular fica sobre o topo da página: reserva o espaço */
 @media (max-width: 768px) { .raiz { padding-top: 3.4rem; } }
