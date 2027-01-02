@@ -224,6 +224,7 @@ export function BiVendasDashboard({ bi, pendencias, pendenciasPosicao, atualizad
           </table>
         </div>
 
+        <div className={s.soTela}>
         <h3 className={s.blocoTit} style={{ marginTop: '1.2rem' }}>Todos os boletos</h3>
         <div className={s.chips} role="group" aria-label="Filtrar boletos" style={{ marginBottom: '.6rem' }}>
           {([['todos', 'Todos'], ['vencidos', 'Vencidos'], ['a_vencer', 'A vencer'], ['pagos', 'Pagos']] as const).map(([k, r]) => <button key={k} className={`${s.chip} ${filtroBoleto === k ? s.chipOn : ''}`} onClick={() => setFiltroBoleto(k)}>{r}</button>)}
@@ -239,6 +240,7 @@ export function BiVendasDashboard({ bi, pendencias, pendenciasPosicao, atualizad
                   <td><span style={{ color: COR_STATUS[x.status], fontWeight: 700 }}>● {ROTULO_STATUS[x.status]}</span></td></tr>))}
             </tbody>
           </table>
+        </div>
         </div>
       </Secao>
 

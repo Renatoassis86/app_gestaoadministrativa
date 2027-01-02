@@ -146,3 +146,11 @@
   .secCab { align-items: stretch; }
 }
 @media (max-width: 400px) { .nav a { flex-basis: calc(50% - .45rem); } }
+
+/* Impressão: gráficos cabem na página; lista de boletos e famílias ficam só na tela (estão no Excel) */
+@media print {
+  .soTela { display: none; }
+  section[id="familias"] { display: none; }
+  .graf { overflow: visible; }
+  .graf svg, .graf .recharts-wrapper { max-width: 100% !important; height: auto !important; }
+}
